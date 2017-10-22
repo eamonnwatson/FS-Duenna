@@ -7,6 +7,7 @@ using FSUIPC;
 using System.Timers;
 using System.Threading;
 using Duenna.Data;
+using System.Diagnostics;
 
 namespace Duenna.Connector
 {
@@ -50,7 +51,8 @@ namespace Duenna.Connector
         Offset<ushort> ofslew                   = new Offset<ushort>("~monitor", 0x05DC); // RW
         Offset<byte> ofengineType               = new Offset<byte>("~monitor", 0x0609); // READ ONLY
         Offset<uint> ofapAvail                  = new Offset<uint>("~monitor", 0x0764);
-        Offset<uint> ofapMaster                 = new Offset<uint>("~ap", 0x07BC);
+        Offset<uint> ofMonitorAP                = new Offset<uint>("~monitor", 0x07BC);
+        Offset<uint> ofSetAP                    = new Offset<uint>("~ap", 0x07BC);
         Offset<ushort> ofcrashDetection         = new Offset<ushort>("~monitor", 0x0830); // RW
         Offset<byte> ofcrashDetectionFSX        = new Offset<byte>("~monitor", 0x0832); // READ ONLY
         Offset<short> ofcrashed                 = new Offset<short>("~monitor", 0x0840); // READ ONLY
@@ -83,35 +85,59 @@ namespace Duenna.Connector
 
         System.Timers.Timer timer;
         int syncObject;
+        PayloadServices payload;
+        Statistics stats;
+        Version fsuipcVersion;
+        string fsuipcVersionString;
 
-        Random rnd = new Random();
-
+        public event EventHandler<SimEventArgs> SimulatorDataReceived;
+        
+        /// <summary>
+        /// The Version of Flight simulator currently connected to.  Will return UNKNONW if not connected.
+        /// </summary>
         public FlightSimVersion FSVersion { get; private set; }
 
+        /// <summary>
+        /// The Path of Flight Simulator currently connected to.
+        /// </summary>
+        public string FlightSimulatorPath { get; private set; }
+
+        /// <summary>
+        /// Creates new instance of Flight Simulator Connector with default polling time of 50 ms
+        /// </summary>
         public FlightSimulator() : this(50)
         { }
 
+        /// <summary>
+        /// Creates new instance of flight simulator connector.
+        /// </summary>
+        /// <param name="pollingInterval">Custom polling interval in milliseconds</param>
         public FlightSimulator(double pollingInterval)
         {
             timer = new System.Timers.Timer(pollingInterval) { AutoReset = true };
             timer.Elapsed += Timer_Elapsed;
         }
 
-        private void Timer_Elapsed(object sender, ElapsedEventArgs e)
-        {
-            int sync = Interlocked.CompareExchange(ref syncObject, 1, 0);
-            if (sync == 0)
-            {
-                FSUIPCConnection.Process("~monitor");
-                syncObject = 0;
-            }
-        }
-
+        /// <summary>
+        /// Opens connection to Flight Simulator and starts polling data.
+        /// Note: Polling occurs on the thread pool.
+        /// </summary>
         public void Open()
         {
             try
             {
                 FSUIPCConnection.Open();
+                FSUIPCConnection.Process("~initial");
+
+                FSVersion = GetSimVersion(ofSimVersion.Value, ofSimSpecificVersion.Value);
+                FlightSimulatorPath = ofFSLocation.Value;
+
+                payload = FSUIPCConnection.PayloadServices;
+                stats = FSUIPCConnection.Statistics;
+
+                fsuipcVersion = new Version(FSUIPCConnection.FSUIPCVersion.Major, FSUIPCConnection.FSUIPCVersion.Minor, FSUIPCConnection.FSUIPCVersion.Build);
+                fsuipcVersionString = FSUIPCConnection.FSUIPCVersion.ToString();
+
                 timer.Start();
             }
             catch (FSUIPCException ex)
@@ -120,6 +146,9 @@ namespace Duenna.Connector
             }
         }
 
+        /// <summary>
+        /// Closes connection to flight simulator.  Stops polling data.
+        /// </summary>
         public void Close()
         {
             timer.Stop();
@@ -128,14 +157,158 @@ namespace Duenna.Connector
             {
                 Thread.Sleep(1);
             }
+
+            if (FSUIPCConnection.IsConnectionOpen())
+                FSUIPCConnection.Close();
         }
 
+        /// <summary>
+        /// Releases resources consumed by the connector.
+        /// Please use this only when quitting application as FSUIPC connection is not garbage collected.
+        /// </summary>
         public void Dispose()
         {
+            if (timer.Enabled)
+                Close();
+
             FSUIPCConnection.DeleteGroup("~initial");
             FSUIPCConnection.DeleteGroup("~monitor");
-            throw new NotImplementedException();
+            FSUIPCConnection.DeleteGroup("~ap");
+
+            payload = null;
+            stats = null;
+
+            timer.Dispose();
+
         }
-        
+
+        /// <summary>
+        /// Toggles the Aircraft Autopilot
+        /// </summary>
+        /// <param name="value">True to turn on, false to turn off</param>
+        public void SetAutopilot(bool value)
+        {
+            ofSetAP.Value = value ? (uint)1 : (uint)0;
+            FSUIPCConnection.Process("~ap");
+        }
+
+
+        private void Timer_Elapsed(object sender, ElapsedEventArgs e)
+        {
+            int sync = Interlocked.CompareExchange(ref syncObject, 1, 0);
+            if (sync == 0)
+            {
+                var simData = GetSimulatorData();
+                var eventargs = new SimEventArgs(simData);
+                SimulatorDataReceived?.Invoke(this, eventargs);
+                syncObject = 0;
+            }
+        }
+
+        private SimulatorData GetSimulatorData()
+        {
+            var sw = new Stopwatch();
+            sw.Start();
+
+            FSUIPCConnection.Process("~monitor");
+
+            var values = new Dictionary<string, object>();
+
+            var dtZulu = GetDateTimeZulu(FSVersion, ofzuluYear.Value, ofzuluMonth.Value, ofzuluDay.Value, ofZuluHour.Value, ofZuluMinute.Value, ofSecond.Value, ofdayOfYear.Value);
+            var dtLocal = dtZulu.AddMinutes(-oftimeOffset.Value);
+            var tod = GetTimeOfDay(FSVersion, oftod.Value, dtLocal);
+
+            var builder = new SimDataBuilder(FSVersion);
+
+            var data = builder
+                .AddFSUIPCData(fsuipcVersion, fsuipcVersionString, FSUIPCConnection.DLLVersion, FSUIPCConnection.IsConnectedToWideClient)
+                .AddTimeData(dtZulu, dtLocal, tod, (Season)ofseason.Value)
+                .AddSimulatorData(ofpaused.Value.IsTrue(), ofslew.Value.IsTrue(), ofready.Value.IsTrue(), ofcrashed.Value.IsTrue(), Convert.ToInt16(ofsimulationRate.Value / 256), ofairportNameDisplay.Value)
+                .AddAircraft(ofaircraftName.Value, ofairFile.Value, ofairFileChange.Value, ofonGround.Value.IsTrue(), ofstallWarning.Value.IsTrue(), ofoverspeed.Value.IsTrue())
+                .AddPosition(new Latitude(ofcurrentLatitude.Value), new Longitude(ofcurrentLongitude.Value), Altitude.FromMetres(ofcurrentGA.Value / 256D), Altitude.FromMetres(ofcurrentAltitude.Value / (65536D * 65536D)), Altitude.FromMetres(ofcurrentPressureAlt.Value))
+                .AddSpeeds(Velocity.FromMetresPS(ofcurrentGS.Value / 65536D), ofcurrentTAS.Value / 128D, ofcurrentIAS.Value / 128D, ofcurrentBPA.Value / 128D, Velocity.FromMetresPS(ofcurrentVS.Value / 256D), Velocity.FromMach(ofcurrentMach.Value / 20480D))
+                .AddOrientation(ofcurrentHDG.Value * 360D / (65536D * 65536D), ofcurrentMagVar.Value * 360D / 65536D, ofcurrentPitch.Value * 360D / (65536D * 65536D), ofcurrentBank.Value * 360D / (65536D * 65536D))
+                .AddEngines(ofengineCount.Value, (EngineType)ofengineType.Value)
+                .AddWeights(Mass.FromKilograms(payload.FuelWeightKgs), Mass.FromKilograms(payload.AircraftWeightKgs))
+                .AddAutopilot(ofapAvail.Value.IsTrue(), ofMonitorAP.Value.IsTrue())
+                .AddWinds(ofwindSpeed.Value, ofwindDirection.Value * 360D / 65536D, ofsurfaceTurbuluence.Value / 255D, ofsurfaceGusts.Value)
+                .AddClouds(Convert.ToUInt16(ofcloudCover.Value / 8192D), GetCloudOktaFromInt(Convert.ToUInt16(ofcloudCover.Value / 8192D)), Altitude.FromMetres(ofcloudBase.Value), Distance.FromStatuteMiles(ofvisibility.Value / 100D))
+                .AddTemperature(ofoat.Value / 256D, ofdewPoint.Value / 256D)
+                .AddPressure(Pressure.FromHectopascals(ofpressure.Value / 16D))
+                .Build(sw.ElapsedMilliseconds);
+
+            sw.Stop();
+
+            return data;
+            
+        }
+
+        private CloudOkta GetCloudOktaFromInt(ushort oktas)
+        {
+            switch (oktas)
+            {
+                case 0: return CloudOkta.SKC;
+                case 1:
+                case 2: return CloudOkta.FEW;
+                case 3:
+                case 4: return CloudOkta.SCT;
+                case 5:
+                case 6:
+                case 7: return CloudOkta.BKN;
+                case 8: return CloudOkta.OVC;
+            }
+            return CloudOkta.SKC;
+        }
+
+        private TimeofDay GetTimeOfDay(FlightSimVersion fSVersion, byte tod, DateTime dtLocal)
+        {
+            switch (tod)
+            {
+                case 0: return TimeofDay.DAWN;
+                case 1: return TimeofDay.DAY;
+                case 2:
+                    if (fSVersion == FlightSimVersion.FS9 && dtLocal.Hour <= 12) return TimeofDay.DAWN;
+                    return TimeofDay.DUSK;
+                case 3: case 4: default: return TimeofDay.NIGHT;
+            }
+
+        }
+
+        private DateTime GetDateTimeZulu(FlightSimVersion fSVersion, ushort year, byte month, byte day, byte hour, byte minute, byte second, ushort doy)
+        {
+            return FSVersion == FlightSimVersion.FS9 ?
+                new DateTime(year, 1, 1, hour, minute, second).AddDays(doy - 1) :
+                new DateTime(year, month, day, hour, minute, second);
+        }
+
+        private FlightSimVersion GetSimVersion(ushort simVersion, byte simSpecificVersion)
+        {
+            switch (simVersion)
+            {
+                case 7:
+                    return FlightSimVersion.FS9;
+                case 8:
+                    if (simSpecificVersion < 10)
+                        return FlightSimVersion.FSX;
+                    else
+                        return FlightSimVersion.FSX_SE;
+                case 9:
+                    return FlightSimVersion.P3Dv1;
+                case 10:
+                    if (simSpecificVersion.Between(30, 39))
+                        return FlightSimVersion.P3Dv3;
+                    else if (simSpecificVersion.Between(20, 29))
+                        return FlightSimVersion.P3Dv2;
+                    else
+                        return FlightSimVersion.UNKNOWN;
+                case 12:
+                    if (simSpecificVersion.Between(40, 49))
+                        return FlightSimVersion.P3Dv4;
+                    else
+                        return FlightSimVersion.UNKNOWN;
+                default:
+                    return FlightSimVersion.UNKNOWN;
+            }
+        }
     }
 }

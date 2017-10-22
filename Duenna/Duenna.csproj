@@ -47,9 +47,21 @@
   <ItemGroup>
     <Compile Include="Connector\FlightSimulator.cs" />
     <Compile Include="Connector\FlightSimulatorException.cs" />
+    <Compile Include="Connector\SimEventArgs.cs" />
+    <Compile Include="Data\Altitude.cs" />
     <Compile Include="Data\Distance.cs" />
     <Compile Include="Data\Enums.cs" />
     <Compile Include="Connector\IFlightSimulator.cs" />
+    <Compile Include="Data\GeoPosition.cs" />
+    <Compile Include="Data\Latitude.cs" />
+    <Compile Include="Data\Longtitude.cs" />
+    <Compile Include="Data\Mass.cs" />
+    <Compile Include="Data\Pressure.cs" />
+    <Compile Include="Data\SimDataBuilder.cs" />
+    <Compile Include="Data\SimulatorData.cs" />
+    <Compile Include="Data\Temperature.cs" />
+    <Compile Include="Data\Velocity.cs" />
+    <Compile Include="Extensions.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

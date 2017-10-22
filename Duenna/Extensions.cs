@@ -1,0 +1,62 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Duenna
+{
+    internal static class Extensions
+    {
+        public static bool IsTrue(this byte value)
+        {
+            return value == 1 ? true : false;
+        }
+
+        public static bool IsTrue(this short value)
+        {
+            return value == 1 ? true : false;
+        }
+
+        public static bool IsTrue(this ushort value)
+        {
+            return value == 1 ? true : false;
+        }
+
+        public static bool IsTrue(this uint value)
+        {
+            return value == 1 ? true : false;
+        }
+
+        public static bool Between(this int value, int v1, int v2)
+        {
+            return value >= v1 && value <= v2;
+        }
+
+        public static bool Between(this byte value, byte v1, byte v2)
+        {
+            return value >= v1 && value <= v2;
+        }
+
+        /// <summary>
+        /// Will convert an angle to radians
+        /// </summary>
+        /// <param name="input">Angle in degrees</param>
+        /// <returns>Angle in Radians</returns>
+        public static double ToRadians(this double input)
+        {
+            return input * (Math.PI / 180.0);
+        }
+
+        /// <summary>
+        /// Will convert an angle to degrees
+        /// </summary>
+        /// <param name="angle">Angle in Radians</param>
+        /// <returns>Angle in Degrees</returns>
+        public static double ToDegrees(this double angle)
+        {
+            return angle * (180.0 / Math.PI);
+        }
+
+    }
+}

@@ -8,7 +8,7 @@ namespace Duenna.Data
 {
     public enum FlightSimVersion
     {
-        Any,
+        UNKNOWN,
         FS9,
         FSX,
         FSX_SE,

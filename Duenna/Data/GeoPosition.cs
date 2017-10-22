@@ -1,0 +1,82 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Duenna.Data
+{
+    public struct GeoPosition
+    {
+        public Latitude Lat { get; private set; }
+        public Longitude Long { get; private set; }
+        private const double EARTH_RADIUS_NM = 3440.06479482;
+
+        public GeoPosition(Latitude latitude, Longitude longitude)
+        {
+            Lat = latitude;
+            Long = longitude;
+        }
+
+        public override string ToString()
+        {
+            return Lat.ToString(true, "s", 3) + ", " + Long.ToString(true, "s", 3);
+        }
+
+        public Distance DistanceTo(GeoPosition target)
+        {
+            var dLat = (target.Lat.DecimalDegrees - Lat.DecimalDegrees).ToRadians();
+            var dLong = (target.Long.DecimalDegrees - Long.DecimalDegrees).ToRadians();
+
+            var a = Math.Pow(Math.Sin(dLat / 2), 2) +
+                    Math.Cos(Lat.DecimalDegrees.ToRadians()) * Math.Cos(target.Lat.DecimalDegrees.ToRadians()) *
+                    Math.Pow(Math.Sin(dLong / 2), 2);
+
+            var c = 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
+
+            return Distance.FromNauticalMiles(EARTH_RADIUS_NM * c);
+        }
+
+        public double BearingTo(GeoPosition target)
+        {
+
+            var lat1 = Lat.RadiansDegrees;
+            var long1 = Long.RadiansDegrees;
+            var lat2 = target.Lat.RadiansDegrees;
+            var long2 = target.Long.RadiansDegrees;
+
+            var deltaLong = long2 - long1;
+
+            var y = Math.Sin(deltaLong) * Math.Cos(lat2);
+            var x = Math.Cos(lat1) * Math.Sin(lat2) - Math.Sin(lat1) * Math.Cos(lat2) * Math.Cos(deltaLong);
+            var bearing = Math.Atan2(y, x).ToDegrees();
+
+            return bearing < 0 ? bearing + 360 : bearing;
+
+        }
+
+        public Cardinal DirectionFrom(double bearing)
+        {
+            if (bearing < 11.25) { return Cardinal.S; }
+            else if (bearing < 33.75) { return Cardinal.SSW; }
+            else if (bearing < 56.25) { return Cardinal.SW; }
+            else if (bearing < 78.75) { return Cardinal.WSW; }
+            else if (bearing < 101.25) { return Cardinal.W; }
+            else if (bearing < 123.75) { return Cardinal.WNW; }
+            else if (bearing < 146.25) { return Cardinal.NW; }
+            else if (bearing < 168.75) { return Cardinal.NNW; }
+            else if (bearing < 191.25) { return Cardinal.N; }
+            else if (bearing < 213.75) { return Cardinal.NNE; }
+            else if (bearing < 236.25) { return Cardinal.NE; }
+            else if (bearing < 258.75) { return Cardinal.ENE; }
+            else if (bearing < 281.25) { return Cardinal.E; }
+            else if (bearing < 303.75) { return Cardinal.ESE; }
+            else if (bearing < 326.25) { return Cardinal.SE; }
+            else if (bearing < 348.75) { return Cardinal.SSE; }
+            else { return Cardinal.S; }
+        }
+
+
+
+    }
+}
