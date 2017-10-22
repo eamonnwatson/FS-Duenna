@@ -47,7 +47,8 @@
   <ItemGroup>
     <Compile Include="Connector\FlightSimulator.cs" />
     <Compile Include="Connector\FlightSimulatorException.cs" />
-    <Compile Include="Connector\FlightSimVersion.cs" />
+    <Compile Include="Data\Distance.cs" />
+    <Compile Include="Data\Enums.cs" />
     <Compile Include="Connector\IFlightSimulator.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>

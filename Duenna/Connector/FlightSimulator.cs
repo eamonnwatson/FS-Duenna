@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using FSUIPC;
 using System.Timers;
 using System.Threading;
+using Duenna.Data;
 
 namespace Duenna.Connector
 {
