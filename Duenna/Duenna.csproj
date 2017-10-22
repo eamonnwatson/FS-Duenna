@@ -45,7 +45,8 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Baton.cs" />
-    <Compile Include="DuennaConfiguration.cs" />
+    <Compile Include="Enums\DuennaMode.cs" />
+    <Compile Include="Enums\FlightStatus.cs" />
     <Compile Include="InternetDateTime.cs" />
     <Compile Include="Logger\ILogger.cs" />
     <Compile Include="Map\GoogleMapProvider.cs" />
@@ -54,11 +55,18 @@
     <Compile Include="Map\Marker.cs" />
     <Compile Include="Map\Point.cs" />
     <Compile Include="Map\Polyline.cs" />
+    <Compile Include="MaxValue.cs" />
     <Compile Include="Monitor.cs" />
     <Compile Include="MonitorData.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="SimFiles\INIParser.cs" />
+    <Compile Include="SimFiles\ISimConfig.cs" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\FlightSimulator.AirportFinder\FlightSimulator.AirportFinder.csproj">
+      <Project>{AAFEED49-32BC-4E99-AC5B-9884A68939A3}</Project>
+      <Name>FlightSimulator.AirportFinder</Name>
+    </ProjectReference>
     <ProjectReference Include="..\FlightSimulator.Common\FlightSimulator.Common.csproj">
       <Project>{D23B32C5-FBC0-4832-AFCF-F2B36B797332}</Project>
       <Name>FlightSimulator.Common</Name>
