@@ -1,7 +1,7 @@
 ﻿using System;
-using EW.Duenna.Data;
+using EW.FlightSimulator.Common.Data;
 
-namespace EW.Duenna.Connector
+namespace EW.FlightSimulator.Common.Connector
 {
     public class SimEventArgs : EventArgs
     {

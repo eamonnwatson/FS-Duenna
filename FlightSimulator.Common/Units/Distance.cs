@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace EW.Duenna.Data
+namespace EW.FlightSimulator.Common.Units
 {
     /// <summary>
     /// Distance Value Type

@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace EW.Duenna.Data
+namespace EW.FlightSimulator.Common.Enums
 {
     public enum FlightSimVersion
     {

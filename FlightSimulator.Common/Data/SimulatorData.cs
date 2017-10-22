@@ -1,6 +1,8 @@
-﻿using System;
+﻿using EW.FlightSimulator.Common.Enums;
+using EW.FlightSimulator.Common.Units;
+using System;
 
-namespace EW.Duenna.Data
+namespace EW.FlightSimulator.Common.Data
 {
     public class SimulatorData
     {

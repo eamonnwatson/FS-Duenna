@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace EW.Duenna.Data
+namespace EW.FlightSimulator.Common.Units
 {
     public struct Pressure : IComparable, IComparable<Pressure>, IEquatable<Pressure>
     {

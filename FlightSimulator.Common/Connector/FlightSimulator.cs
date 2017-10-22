@@ -1,5 +1,6 @@
-﻿using EW.Duenna.Data;
-using EW.Duenna.Logger;
+﻿using EW.FlightSimulator.Common.Data;
+using EW.FlightSimulator.Common.Enums;
+using EW.FlightSimulator.Common.Units;
 using FSUIPC;
 using System;
 using System.Collections.Generic;
@@ -7,12 +8,12 @@ using System.Diagnostics;
 using System.Threading;
 using System.Timers;
 
-namespace EW.Duenna.Connector
+namespace EW.FlightSimulator.Common.Connector
 {
     /// <summary>
     /// Connects to Flight Simulator using FSUIPC Interface
     /// </summary>
-    public sealed class FlightSimulator : IFlightSimulator, IDisposable
+    public sealed class FSUIPCConnector : IFlightSimulator, IDisposable
     {
         #region OFFSETS
         Offset<int> ofcurrentGA                 = new Offset<int>("~monitor", 0x0020); // READ ONLY
@@ -107,14 +108,14 @@ namespace EW.Duenna.Connector
         /// <summary>
         /// Creates new instance of Flight Simulator Connector with default polling time of 50 ms
         /// </summary>
-        public FlightSimulator() : this(50)
+        public FSUIPCConnector() : this(50)
         { }
 
         /// <summary>
         /// Creates new instance of flight simulator connector.
         /// </summary>
         /// <param name="pollingInterval">Custom polling interval in milliseconds</param>
-        public FlightSimulator(double pollingInterval)
+        public FSUIPCConnector(double pollingInterval)
         {
             timer = new System.Timers.Timer(pollingInterval) { AutoReset = true };
             timer.Elapsed += Timer_Elapsed;

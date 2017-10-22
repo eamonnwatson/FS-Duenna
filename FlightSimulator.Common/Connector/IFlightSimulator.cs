@@ -1,11 +1,12 @@
-﻿using EW.Duenna.Data;
+﻿using EW.FlightSimulator.Common.Data;
+using EW.FlightSimulator.Common.Enums;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace EW.Duenna.Connector
+namespace EW.FlightSimulator.Common.Connector
 {
     public interface IFlightSimulator
     {
