@@ -11,4 +11,13 @@ namespace Duenna.Connector
             Data = data;
         }
     }
+
+    public class SimErrorArgs : EventArgs
+    {
+        public FlightSimulatorException Exception { get; }
+        public SimErrorArgs(FlightSimulatorException ex)
+        {
+            Exception = ex;
+        }
+    }
 }

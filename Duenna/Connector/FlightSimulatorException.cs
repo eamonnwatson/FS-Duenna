@@ -9,9 +9,20 @@ namespace Duenna.Connector
     [Serializable]
     public class FlightSimulatorException : Exception
     {
-        public FlightSimulatorException() { }
-        public FlightSimulatorException(string message) : base(message) { }
-        public FlightSimulatorException(string message, Exception inner) : base(message, inner) { }
+        public DateTime ExceptionTime { get; }
+
+        public FlightSimulatorException()
+        {
+            ExceptionTime = DateTime.UtcNow;
+        }
+        public FlightSimulatorException(string message) : base(message)
+        {
+            ExceptionTime = DateTime.UtcNow;
+        }
+        public FlightSimulatorException(string message, Exception inner) : base(message, inner)
+        {
+            ExceptionTime = DateTime.UtcNow;
+        }
         protected FlightSimulatorException(
             System.Runtime.Serialization.SerializationInfo info,
             System.Runtime.Serialization.StreamingContext context) : base(info, context) { }

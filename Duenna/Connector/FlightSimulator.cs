@@ -1,13 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Duenna.Data;
+using Duenna.Logger;
 using FSUIPC;
-using System.Timers;
-using System.Threading;
-using Duenna.Data;
+using System;
+using System.Collections.Generic;
 using System.Diagnostics;
+using System.Threading;
+using System.Timers;
 
 namespace Duenna.Connector
 {
@@ -89,11 +87,15 @@ namespace Duenna.Connector
         Statistics stats;
         Version fsuipcVersion;
         string fsuipcVersionString;
+        List<FlightSimulatorException> exceptionList;
+        bool errorOccured;
+        DateTime errorStarted;
 
         public event EventHandler<SimEventArgs> SimulatorDataReceived;
+        public event EventHandler<SimErrorArgs> SimulatorError;
         
         /// <summary>
-        /// The Version of Flight simulator currently connected to.  Will return UNKNONW if not connected.
+        /// The Version of Flight simulator currently connected to.  Will return UNKNOWN if not connected.
         /// </summary>
         public FlightSimVersion FSVersion { get; private set; }
 
@@ -120,15 +122,20 @@ namespace Duenna.Connector
 
         /// <summary>
         /// Opens connection to Flight Simulator and starts polling data.
-        /// Note: Polling occurs on the thread pool.
+        /// Note: Polling occurs on the thread pool.  If error occurs during polling a Simulator Error event is raised.
         /// </summary>
+        /// <exception cref="FlightSimulatorException">Connection Error, polling will not run</exception>
         public void Open()
         {
+            exceptionList = new List<FlightSimulatorException>();
+            errorOccured = false;
+            errorStarted = default(DateTime);
+
             try
             {
                 FSUIPCConnection.Open();
                 FSUIPCConnection.Process("~initial");
-
+                
                 FSVersion = GetSimVersion(ofSimVersion.Value, ofSimSpecificVersion.Value);
                 FlightSimulatorPath = ofFSLocation.Value;
 
@@ -137,6 +144,11 @@ namespace Duenna.Connector
 
                 fsuipcVersion = new Version(FSUIPCConnection.FSUIPCVersion.Major, FSUIPCConnection.FSUIPCVersion.Minor, FSUIPCConnection.FSUIPCVersion.Build);
                 fsuipcVersionString = FSUIPCConnection.FSUIPCVersion.ToString();
+
+                if (FSVersion == FlightSimVersion.UNKNOWN)
+                {
+                    throw new FlightSimulatorException($"Unknown Flight Simulator. Offset 3308 = {ofSimVersion.Value}, Offset 3124 = {ofSimSpecificVersion.Value}");
+                }
 
                 timer.Start();
             }
@@ -186,21 +198,60 @@ namespace Duenna.Connector
         /// Toggles the Aircraft Autopilot
         /// </summary>
         /// <param name="value">True to turn on, false to turn off</param>
+        /// <exception cref="FlightSimulatorException">An Error occured setting value</exception>
         public void SetAutopilot(bool value)
         {
-            ofSetAP.Value = value ? (uint)1 : (uint)0;
-            FSUIPCConnection.Process("~ap");
+            ofSetAP.Value = value ? (uint)1 : 0;
+            try
+            {
+                FSUIPCConnection.Process("~ap");
+            }
+            catch (FSUIPCException ex)
+            {
+                var fsEX = new FlightSimulatorException("Error occured setting Autopilot Value", ex);
+                exceptionList.Add(fsEX);
+                throw fsEX;
+            }
         }
-
-
+        
         private void Timer_Elapsed(object sender, ElapsedEventArgs e)
         {
             int sync = Interlocked.CompareExchange(ref syncObject, 1, 0);
             if (sync == 0)
             {
-                var simData = GetSimulatorData();
-                var eventargs = new SimEventArgs(simData);
-                SimulatorDataReceived?.Invoke(this, eventargs);
+                try
+                {
+                    var simData = GetSimulatorData();
+                    var eventargs = new SimEventArgs(simData);
+                    SimulatorDataReceived?.Invoke(this, eventargs);
+                    if (errorOccured)
+                    {
+                        errorOccured = false;
+                        errorStarted = default(DateTime);
+                    }
+                }
+                catch (FlightSimulatorException ex)
+                {
+                    if (!errorOccured)
+                    {
+                        errorOccured = true;
+                        errorStarted = DateTime.UtcNow;
+                        exceptionList.Add(ex);
+                        var eventargs = new SimErrorArgs(ex);
+                        SimulatorError?.Invoke(this, eventargs);
+                    }
+                    else
+                    {
+                        if (errorStarted <= DateTime.UtcNow.AddSeconds(-30))
+                        {
+                            Close();
+                            var newEX = new FlightSimulatorException("Connection Lost");
+                            var eventargs = new SimErrorArgs(newEX);
+                            SimulatorError?.Invoke(this, eventargs);
+
+                        }
+                    }
+                }
                 syncObject = 0;
             }
         }
@@ -210,7 +261,14 @@ namespace Duenna.Connector
             var sw = new Stopwatch();
             sw.Start();
 
-            FSUIPCConnection.Process("~monitor");
+            try
+            {
+                FSUIPCConnection.Process("~monitor");
+            }
+            catch (FSUIPCException ex)
+            {
+                throw new FlightSimulatorException("An Error occured processing the data", ex);
+            }
 
             var values = new Dictionary<string, object>();
 
@@ -310,5 +368,6 @@ namespace Duenna.Connector
                     return FlightSimVersion.UNKNOWN;
             }
         }
+
     }
 }
