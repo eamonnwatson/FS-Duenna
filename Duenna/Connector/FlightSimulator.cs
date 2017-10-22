@@ -1,5 +1,5 @@
-﻿using Duenna.Data;
-using Duenna.Logger;
+﻿using EW.Duenna.Data;
+using EW.Duenna.Logger;
 using FSUIPC;
 using System;
 using System.Collections.Generic;
@@ -7,7 +7,7 @@ using System.Diagnostics;
 using System.Threading;
 using System.Timers;
 
-namespace Duenna.Connector
+namespace EW.Duenna.Connector
 {
     /// <summary>
     /// Connects to Flight Simulator using FSUIPC Interface

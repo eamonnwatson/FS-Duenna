@@ -7,7 +7,7 @@
     <ProjectGuid>{96BDEC40-C928-429A-99C9-696EEDDD8890}</ProjectGuid>
     <OutputType>Library</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>Duenna</RootNamespace>
+    <RootNamespace>EW.Duenna</RootNamespace>
     <AssemblyName>Duenna</AssemblyName>
     <TargetFrameworkVersion>v4.5</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
@@ -61,8 +61,11 @@
     <Compile Include="Data\SimulatorData.cs" />
     <Compile Include="Data\Temperature.cs" />
     <Compile Include="Data\Velocity.cs" />
+    <Compile Include="DuennaConfiguration.cs" />
     <Compile Include="Extensions.cs" />
     <Compile Include="Logger\ILogger.cs" />
+    <Compile Include="Monitor.cs" />
+    <Compile Include="MonitorData.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

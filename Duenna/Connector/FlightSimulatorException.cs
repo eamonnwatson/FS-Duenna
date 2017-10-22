@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Duenna.Connector
+namespace EW.Duenna.Connector
 {
     [Serializable]
     public class FlightSimulatorException : Exception

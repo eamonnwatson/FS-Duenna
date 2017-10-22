@@ -1,7 +1,7 @@
 ﻿using System;
-using Duenna.Data;
+using EW.Duenna.Data;
 
-namespace Duenna.Connector
+namespace EW.Duenna.Connector
 {
     public class SimEventArgs : EventArgs
     {

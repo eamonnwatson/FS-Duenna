@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Duenna.Logger
+namespace EW.Duenna.Logger
 {
     interface ILogger
     {

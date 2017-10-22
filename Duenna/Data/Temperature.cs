@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Duenna.Data
+namespace EW.Duenna.Data
 {
     public struct Temperature : IComparable, IComparable<Temperature>, IEquatable<Temperature>
     {

@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Duenna.Data
+namespace EW.Duenna.Data
 {
     /// <summary>
     /// Distance Value Type
