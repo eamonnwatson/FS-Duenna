@@ -33,11 +33,10 @@
     <Prefer32Bit>false</Prefer32Bit>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="FSUIPCClient">
-      <HintPath>..\Library\FSUIPCClient.dll</HintPath>
-    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Net.Http" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
@@ -45,28 +44,25 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Connector\FlightSimulator.cs" />
-    <Compile Include="Connector\FlightSimulatorException.cs" />
-    <Compile Include="Connector\SimEventArgs.cs" />
-    <Compile Include="Data\Altitude.cs" />
-    <Compile Include="Data\Distance.cs" />
-    <Compile Include="Data\Enums.cs" />
-    <Compile Include="Connector\IFlightSimulator.cs" />
-    <Compile Include="Data\GeoPosition.cs" />
-    <Compile Include="Data\Latitude.cs" />
-    <Compile Include="Data\Longtitude.cs" />
-    <Compile Include="Data\Mass.cs" />
-    <Compile Include="Data\Pressure.cs" />
-    <Compile Include="Data\SimDataBuilder.cs" />
-    <Compile Include="Data\SimulatorData.cs" />
-    <Compile Include="Data\Temperature.cs" />
-    <Compile Include="Data\Velocity.cs" />
+    <Compile Include="Baton.cs" />
     <Compile Include="DuennaConfiguration.cs" />
-    <Compile Include="Extensions.cs" />
+    <Compile Include="InternetDateTime.cs" />
     <Compile Include="Logger\ILogger.cs" />
+    <Compile Include="Map\GoogleMapProvider.cs" />
+    <Compile Include="Map\IMapProvider.cs" />
+    <Compile Include="Map\MapEnums.cs" />
+    <Compile Include="Map\Marker.cs" />
+    <Compile Include="Map\Point.cs" />
+    <Compile Include="Map\Polyline.cs" />
     <Compile Include="Monitor.cs" />
     <Compile Include="MonitorData.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\FlightSimulator.Common\FlightSimulator.Common.csproj">
+      <Project>{D23B32C5-FBC0-4832-AFCF-F2B36B797332}</Project>
+      <Name>FlightSimulator.Common</Name>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

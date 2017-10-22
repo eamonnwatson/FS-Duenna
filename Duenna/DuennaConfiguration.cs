@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace EW.Duenna
 {
-    class DuennaConfiguration
+    public class DuennaConfiguration
     {
         public bool AutoBaton { get; set; }
         public bool BatonWingman { get; set; }

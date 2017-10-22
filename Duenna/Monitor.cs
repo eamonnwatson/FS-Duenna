@@ -1,4 +1,4 @@
-﻿using EW.Duenna.Connector;
+﻿using EW.FlightSimulator.Common.Connector;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace EW.Duenna
 {
-    class Monitor
+    public class Monitor
     {
         DuennaConfiguration config;
         IFlightSimulator sim;
