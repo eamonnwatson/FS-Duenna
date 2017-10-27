@@ -1,4 +1,5 @@
 ﻿using EW.Duenna.Enums;
+using EW.Duenna.SimFiles;
 using EW.FlightSimulator.AirportFinder;
 using EW.FlightSimulator.Common.Connector;
 using EW.FlightSimulator.Common.Data;
@@ -33,6 +34,9 @@ namespace EW.Duenna
             sim.SimulatorError += Sim_SimulatorError;
 
             mode = DuennaMode.PRE_BATON;
+
+            var config = new FS9Config(@"c:\Users\Eamonn\AppData\Roaming\Microsoft\FS9\fs9.cfg");
+            config.Parse();
         }
 
         public void Start()

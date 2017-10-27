@@ -59,6 +59,10 @@
     <Compile Include="Monitor.cs" />
     <Compile Include="MonitorData.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="SimFiles\Config.cs" />
+    <Compile Include="SimFiles\ConfigComparer.cs" />
+    <Compile Include="SimFiles\FS9Config.cs" />
+    <Compile Include="SimFiles\FSXConfig.cs" />
     <Compile Include="SimFiles\INIParser.cs" />
     <Compile Include="SimFiles\ISimConfig.cs" />
   </ItemGroup>
