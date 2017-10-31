@@ -47,18 +47,23 @@
     <Compile Include="Baton.cs" />
     <Compile Include="Enums\DuennaMode.cs" />
     <Compile Include="Enums\FlightStatus.cs" />
+    <Compile Include="ImageBuilder.cs" />
     <Compile Include="InternetDateTime.cs" />
     <Compile Include="Logger\ILogger.cs" />
     <Compile Include="Map\GoogleMapProvider.cs" />
     <Compile Include="Map\IMapProvider.cs" />
     <Compile Include="Map\MapEnums.cs" />
     <Compile Include="Map\Marker.cs" />
-    <Compile Include="Map\Point.cs" />
+    <Compile Include="Map\MapPoint.cs" />
     <Compile Include="Map\Polyline.cs" />
-    <Compile Include="MaxValue.cs" />
     <Compile Include="Monitor.cs" />
     <Compile Include="MonitorData.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Properties\Resources.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
     <Compile Include="SimFiles\Config.cs" />
     <Compile Include="SimFiles\ConfigComparer.cs" />
     <Compile Include="SimFiles\FS9Config.cs" />
@@ -75,6 +80,15 @@
       <Project>{D23B32C5-FBC0-4832-AFCF-F2B36B797332}</Project>
       <Name>FlightSimulator.Common</Name>
     </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Properties\Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\blankDuenna.png" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

@@ -7,12 +7,12 @@ using System.Threading.Tasks;
 
 namespace EW.Duenna.Map
 {
-    internal struct Point
+    internal struct MapPoint
     {
         internal Latitude Latitude { get; }
         internal Longitude Longitude { get; }
 
-        public Point(Latitude lat, Longitude @long)
+        public MapPoint(Latitude lat, Longitude @long)
         {
             Latitude = lat;
             Longitude = @long;

@@ -14,7 +14,7 @@ namespace EW.Duenna.Map
         internal int Weight { get; set; }
         internal bool Geodesic { get; set; }
         internal bool EncodePoints { get; set; }
-        internal IEnumerable<Point> Points { get; set; }
+        internal IEnumerable<MapPoint> Points { get; set; }
 
         internal string EncodePolyline()
         {

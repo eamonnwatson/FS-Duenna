@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 
 namespace EW.Duenna
 {
-    public class InternetDateTime
+    sealed class InternetDateTime
     {
         public enum DateTimeType
         {

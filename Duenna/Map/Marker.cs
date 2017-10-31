@@ -13,6 +13,6 @@ namespace EW.Duenna.Map
         internal MarkerSize Size { get; set; }
         internal Color Color { get; set; }
         internal string Label { get; set; }
-        internal Point Point { get; set; }
+        internal MapPoint Point { get; set; }
     }
 }

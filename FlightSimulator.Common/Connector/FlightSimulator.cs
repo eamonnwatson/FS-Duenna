@@ -82,15 +82,15 @@ namespace EW.FlightSimulator.Common.Connector
         Offset<string> ofFSLocation             = new Offset<string>("~initial", 0x3E00, 256);
         #endregion
 
-        System.Timers.Timer timer;
-        int syncObject;
-        PayloadServices payload;
-        Statistics stats;
-        Version fsuipcVersion;
-        string fsuipcVersionString;
-        List<FlightSimulatorException> exceptionList;
-        bool errorOccured;
-        DateTime errorStarted;
+        private readonly System.Timers.Timer timer;
+        private int syncObject;
+        private PayloadServices payload;
+        private Statistics stats;
+        private Version fsuipcVersion;
+        private string fsuipcVersionString;
+        private List<FlightSimulatorException> exceptionList;
+        private bool errorOccured;
+        private DateTime errorStarted;
 
         public event EventHandler<SimEventArgs> SimulatorDataReceived;
         public event EventHandler<SimErrorArgs> SimulatorError;

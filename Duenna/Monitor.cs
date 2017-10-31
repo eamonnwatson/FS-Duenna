@@ -14,9 +14,9 @@ namespace EW.Duenna
 {
     public class Monitor
     {
-        IFlightSimulator sim;
-        DuennaMode mode;
-        Baton baton;
+        private IFlightSimulator sim;
+        private DuennaMode mode;
+        private Baton baton;
 
         public bool AutoBaton { get; set; } = false;
         public bool BatonWingman { get; set; } = false;
@@ -47,17 +47,9 @@ namespace EW.Duenna
         private void Sim_SimulatorDataReceived(object sender, SimEventArgs e)
         {
             var data = e.Data;
-
-
-
-
             var closestAirport = Finder.FindClosestAirport(data.Aircraft.Position, data.Simulator.SimulatorVersion);
-            var monitorData = new MonitorData()
-            {
-                Aircraft = data.Aircraft,
-                ClosestAirport = closestAirport,
-                Simulator = data.Simulator
-            };
+            
+
 
 
 
