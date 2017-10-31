@@ -92,7 +92,14 @@ namespace EW.FlightSimulator.Common.Connector
         private bool errorOccured;
         private DateTime errorStarted;
 
+        /// <summary>
+        /// When Simulator data has been retrieved, this event is called.
+        /// </summary>
         public event EventHandler<SimEventArgs> SimulatorDataReceived;
+
+        /// <summary>
+        /// When a simulator error has been retreived, this event is called.
+        /// </summary>
         public event EventHandler<SimErrorArgs> SimulatorError;
         
         /// <summary>
@@ -217,39 +224,55 @@ namespace EW.FlightSimulator.Common.Connector
         
         private void Timer_Elapsed(object sender, ElapsedEventArgs e)
         {
+            // Make sure this routine is only ever entered by one thread.  If this routine hasn't completed when it runs again it will be skipped
+            // by subsequent threads until this one has completed.
             int sync = Interlocked.CompareExchange(ref syncObject, 1, 0);
             if (sync == 0)
             {
                 try
                 {
+                    // Gets simulator data and will fire the event that the data has been received.
                     var simData = GetSimulatorData();
                     var eventargs = new SimEventArgs(simData);
                     SimulatorDataReceived?.Invoke(this, eventargs);
                     if (errorOccured)
                     {
+                        // if there was an error in the last go around but none in this go around it will reset the error flag.
                         errorOccured = false;
                         errorStarted = default(DateTime);
                     }
                 }
                 catch (FlightSimulatorException ex)
                 {
+                    // An error has occured retrieving data from flight simulator.
                     if (!errorOccured)
                     {
+                        //  There was no error in the last go around, so notate that an error occured and fire off the error event.
                         errorOccured = true;
                         errorStarted = DateTime.UtcNow;
                         exceptionList.Add(ex);
-                        var eventargs = new SimErrorArgs(ex);
-                        SimulatorError?.Invoke(this, eventargs);
+                        SimulatorError?.Invoke(this, new SimErrorArgs(ex));
                     }
                     else
                     {
+                        // There was an error in the last go around, so we are to assume the error is still occuring.
+                        try
+                        {
+                            // Assume the error was possibly a lost connection and try to see if connection has been lost and if so, try to reconnect.
+                            if (!FSUIPCConnection.IsConnectionOpen())
+                                FSUIPCConnection.Open();
+                        }
+                        catch (Exception)
+                        { }
+
                         if (errorStarted <= DateTime.UtcNow.AddSeconds(-30))
                         {
+                            // 30 seconds has expired since the error started and still occuring, time to give up the ghost
+                            // close connection, invoke final error event and stop timer.  This will STOP all data collection until another 
+                            // open command is called.
                             Close();
                             var newEX = new FlightSimulatorException("Connection Lost");
-                            var eventargs = new SimErrorArgs(newEX);
-                            SimulatorError?.Invoke(this, eventargs);
-
+                            SimulatorError?.Invoke(this, new SimErrorArgs(newEX));
                         }
                     }
                 }
