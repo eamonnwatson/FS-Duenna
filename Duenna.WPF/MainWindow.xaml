@@ -5,10 +5,10 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:ignore="http://www.galasoft.ch/ignore"
         mc:Ignorable="d ignore"
-        Height="300"
-        Width="300"
-        Title="MVVM Light Application"
-        DataContext="{Binding Main, Source={StaticResource Locator}}">
+        Height="410"
+        Width="475"
+        Title="FS-Duenna"
+        DataContext="{Binding Main, Source={StaticResource Locator}}" Style="{DynamicResource MetroStyleForm}">
     
     <Window.Resources>
         <ResourceDictionary>
@@ -19,14 +19,142 @@
     </Window.Resources>
 
     <Grid x:Name="LayoutRoot">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="25"/>
+            <RowDefinition Height="60"/>
+            <RowDefinition Height="80"/>
+            <RowDefinition/>
+            <RowDefinition Height="23"/>
+        </Grid.RowDefinitions>
 
-        <TextBlock FontSize="36"
-                   FontWeight="Bold"
-                   Foreground="Purple"
-                   Text="{Binding WelcomeTitle}"
-                   VerticalAlignment="Center"
-                   HorizontalAlignment="Center"
-                   TextWrapping="Wrap" />
+        <Rectangle StrokeThickness="0" Fill="{DynamicResource Background}" />
+        <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center" Margin="5,0,0,0" FontSize="18" Text="FS-Duenna" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Height="25" Width="30" Padding="6,4" ToolTip="FS-Duenna Flight Link">
+                <Path Data="F1 M 60.1666,38L 60.0776,38C 60.0776,38 61.254,39.9002 47.2749,40.6107L 43.6589,45.9167L 44.2443,45.9167C 45.1187,45.9167 
+                      45.8276,46.6256 45.8276,47.5C 45.8276,48.3745 45.1187,49.0834 44.2443,49.0834L 41.4144,49.0834L 39.673,51.4584L 39.8901,51.4584C 
+                      40.7645,51.4584 41.4734,52.1672 41.4734,53.0417C 41.4734,53.9161 40.7645,54.625 39.8901,54.625L 37.2359,54.625C 35.1849,57.1943 
+                      33.2902,59.2888 31.9734,60.1667C 31.9734,60.1667 29.2026,60.1667 29.2026,58.5833C 29.2026,58.5833 35.6397,46.782 37.9164,40.8418C 
+                      23.6609,40.9597 23.6609,39.9792 23.6609,39.9792C 23.6609,39.9792 20.4943,45.9167 17.3276,45.9167L 19.7026,38L 19.7917,38L 
+                      17.4167,30.0833C 20.5833,30.0833 23.75,36.0208 23.75,36.0208C 23.75,36.0208 23.75,35.0403 38.0055,35.1582C 35.7288,29.218 
+                      29.2917,17.4167 29.2917,17.4167C 29.2917,15.8333 32.0625,15.8334 32.0625,15.8334C 33.3792,16.7112 35.2739,18.8058 37.325,21.375L 
+                      39.9792,21.375C 40.8536,21.375 41.5625,22.0839 41.5625,22.9583C 41.5625,23.8328 40.8536,24.5417 39.9792,24.5417L 39.7621,24.5417L 
+                      41.5034,26.9167L 44.3333,26.9167C 45.2078,26.9167 45.9167,27.6255 45.9167,28.5C 45.9167,29.3744 45.2078,30.0833 44.3333,30.0833L 
+                      43.7479,30.0833L 47.3639,35.3893C 61.343,36.0998 60.1666,38 60.1666,38 Z " Stretch="Fill" d:IsLocked="True" />
+            </Button>
+            <Button Height="25" Width="30" Padding="6,4" ToolTip="Sync Date + Time">
+                <Path Data="F1 M 41.8,47.8166L 48.45,54.4666L 58.5042,40.375L 61.3542,43.225L 48.45,60.1667L 38.95,50.6666L 41.8,47.8166 Z M 
+                      49.0833,39.5833C 49.0833,42.965 48.0232,46.099 46.2171,48.6713L 43.3606,45.8147C 44.2166,44.4288 44.7955,42.8537 45.0203,41.1667L 
+                      41.1666,41.1667L 41.1666,38L 45.0203,38C 44.3152,32.7082 40.1251,28.5181 34.8333,27.813L 34.8333,31.6667L 31.6666,31.6667L 
+                      31.6666,27.813C 26.3748,28.5181 22.1847,32.7082 21.4796,38L 25.3333,38.0001L 25.3333,41.1667L 21.4796,41.1667C 22.1847,46.4585 
+                      26.3748,50.6487 31.6666,51.3537L 31.6666,47.5L 34.8333,47.5L 34.8333,51.3537L 36.8206,50.9122L 39.8761,53.9677C 37.8603,54.8978 
+                      35.6157,55.4167 33.25,55.4167C 24.5055,55.4167 17.4167,48.3278 17.4167,39.5833C 17.4167,31.3732 23.6656,24.6226 31.6667,23.8282L 
+                      31.6667,22.1667L 26.9167,22.1667L 26.9167,17.4167L 39.5833,17.4167L 39.5833,22.1667L 34.8333,22.1667L 34.8333,23.8282C 
+                      38.0178,24.1444 40.9247,25.404 43.2705,27.3237L 44.4129,26.1813L 42.1737,23.9421L 45.5325,20.5833L 52.25,27.3008L 48.8912,30.6596L 
+                      46.6521,28.4204L 45.5097,29.5628C 47.7433,32.2923 49.0833,35.7813 49.0833,39.5833 Z M 33.25,36.4167C 34.9988,36.4167 36.4166,37.8345 
+                      36.4166,39.5834C 36.4166,41.3323 34.9988,42.75 33.25,42.75L 26.9166,47.5L 30.0833,39.5834C 30.0833,37.8345 31.5011,36.4167 
+                      33.25,36.4167 Z " Stretch="Fill" d:IsLocked="True" />
+            </Button>
+            <Button Height="25" Width="30" Padding="6,4" ToolTip="About">
+                <Path Data="F1 M 38,19C 48.4934,19 57,27.5066 57,38C 57,48.4934 48.4934,57 38,57C 27.5066,57 19,48.4934 19,38C 19,27.5066 27.5066,19 
+                      38,19 Z M 33.25,33.25L 33.25,36.4167L 36.4166,36.4167L 36.4166,47.5L 33.25,47.5L 33.25,50.6667L 44.3333,50.6667L 44.3333,47.5L 
+                      41.1666,47.5L 41.1666,36.4167L 41.1666,33.25L 33.25,33.25 Z M 38.7917,25.3333C 37.48,25.3333 36.4167,26.3967 36.4167,27.7083C 
+                      36.4167,29.02 37.48,30.0833 38.7917,30.0833C 40.1033,30.0833 41.1667,29.02 41.1667,27.7083C 41.1667,26.3967 40.1033,25.3333 
+                      38.7917,25.3333 Z " Stretch="Fill" d:IsLocked="True" />
+            </Button>
+            <Button Height="25" Width="30" Padding="8,4" ToolTip="Key Lock" Visibility="Collapsed">
+                <Path Data="F1 M 22.1698,36.4215L 25.3366,36.4215L 25.3367,31.6711C 25.3367,24.6745 31.0085,19.0027 38.0051,19.0027C 45.0017,19.0027 
+                      50.6735,24.6745 50.6735,31.6711L 45.9228,31.6711C 45.9228,27.2982 42.3779,23.7533 38.0051,23.7533C 33.6322,23.7533 30.0873,27.2982 
+                      30.0873,31.6711L 30.0873,36.4216L 53.8408,36.4215L 53.8409,57.008L 22.1698,57.008L 22.1698,36.4215 Z " Stretch="Fill" 
+                      d:IsLocked="True" />
+            </Button>
+            <Button Height="25" Width="30" Padding="8,6" ToolTip="Settings">
+                <Path Data="F1 M 27.5314,21.8628L 33.0126,19.4224L 34.7616,23.3507C 36.6693,22.9269 38.6044,22.8903 40.4668,23.2026L 42.0083,19.1868L 
+                      47.6098,21.337L 46.0683,25.3528C 47.6612,26.3669 49.0747,27.6889 50.2088,29.2803L 54.1371,27.5313L 56.5776,33.0126L 52.6493,34.7616C 
+                      53.0731,36.6693 53.1097,38.6043 52.7974,40.4668L 56.8131,42.0083L 54.6629,47.6097L 50.6472,46.0683C 49.6331,47.6613 48.3111,49.0748 
+                      46.7197,50.2089L 48.4686,54.1372L 42.9874,56.5776L 41.2384,52.6493C 39.3307,53.0731 37.3957,53.1097 35.5333,52.7974L 33.9918,56.8131L 
+                      28.3903,54.6629L 29.9318,50.6472C 28.3388,49.6331 26.9252,48.3111 25.7911,46.7196L 21.8628,48.4686L 19.4224,42.9873L 23.3507,41.2383C 
+                      22.9269,39.3307 22.8903,37.3957 23.2026,35.5332L 19.1869,33.9918L 21.3371,28.3903L 25.3528,29.9318C 26.3669,28.3388 27.6889,26.9252 
+                      29.2804,25.7911L 27.5314,21.8628 Z M 34.3394,29.7781C 29.7985,31.7998 27.7564,37.1198 29.7781,41.6606C 31.7998,46.2015 37.1198,48.2436 
+                      41.6606,46.2219C 46.2015,44.2002 48.2436,38.8802 46.2219,34.3394C 44.2002,29.7985 38.8802,27.7564 34.3394,29.7781 Z " Stretch="Fill" 
+                      d:IsLocked="True" />
+            </Button>
+            <Button Height="25" Width="30" Content="0" FontFamily="Marlett" FontSize="18.667" VerticalContentAlignment="Center" 
+                    HorizontalContentAlignment="Center" ToolTip="Minimize" />
+            <Button Height="25" Width="30" Content="r" FontFamily="Marlett" FontSize="18.667" VerticalContentAlignment="Center" 
+                    HorizontalContentAlignment="Center" ToolTip="Close Application" />
+        </StackPanel>
+
+        <Grid Margin="0" Grid.Row="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="20"/>
+                <RowDefinition Height="20"/>
+                <RowDefinition Height="20"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="220"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="100"/>
+            </Grid.ColumnDefinitions>
+            <Button Content="CONNECT" HorizontalAlignment="Center" Height="35" Margin="0" Grid.RowSpan="3" VerticalAlignment="Center" Width="200" 
+                    FontSize="16" ToolTip="Connect to FSUIPC" />
+            <Button Content="Take Baton" HorizontalAlignment="Center" Height="35" Margin="0" Grid.RowSpan="3" VerticalAlignment="Center" Width="200" 
+                    FontSize="16" ToolTip="Grab Baton/Start Flight" />
+            <Button Content="Drop Baton" HorizontalAlignment="Center" Height="35" Margin="0" Grid.RowSpan="3" VerticalAlignment="Center" Width="200" 
+                    FontSize="16" ToolTip="Drop Baton/Stop Flight" />
+            <Button Content="RESET" HorizontalAlignment="Center" Height="35" Margin="0" Grid.RowSpan="3" VerticalAlignment="Center" Width="200" 
+                    FontSize="16" ToolTip="Reset Baton" />
+            <TextBlock Grid.Column="1" HorizontalAlignment="Right" Margin="0,0,10,0"  Text="Auto-Baton" VerticalAlignment="Center" FontSize="13.333"/>
+            <TextBlock Grid.Column="1" HorizontalAlignment="Right" Margin="0,0,10,0"  Text="Baton or Wingman?" VerticalAlignment="Center" 
+                       FontSize="13.333" Grid.Row="1"/>
+            <TextBlock Grid.Column="1" HorizontalAlignment="Right" Margin="0,0,10,0"  Text="Autopilot" VerticalAlignment="Center" FontSize="13.333" 
+                       Grid.Row="2"/>
+            <ToggleButton Grid.Column="2" Margin="2,2,10,2" Grid.Row="0" ToolTip="Arm / Disarm Auto-Baton" />
+            <ToggleButton Grid.Column="2" Margin="2,2,10,2" Grid.Row="1" ToolTip="Select Baton/Wingman" />
+            <ToggleButton Grid.Column="2" Margin="2,2,10,2" Grid.Row="2" ToolTip="Enable/Disable Autopilot" />
+        </Grid>
+        <Rectangle Margin="10" Grid.Row="2" StrokeThickness="2" />
+        <TextBlock Margin="0" Grid.Row="2" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" Foreground="Black" FontSize="24" />
+        <Grid Margin="20,10" Grid.Row="3">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="20"/>
+                <RowDefinition Height="20"/>
+                <RowDefinition Height="20"/>
+                <RowDefinition Height="20"/>
+                <RowDefinition Height="20"/>
+                <RowDefinition Height="20"/>
+                <RowDefinition Height="20"/>
+                <RowDefinition Height="20"/>
+                <RowDefinition Height="20"/>
+                <RowDefinition Height="20"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="110"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock HorizontalAlignment="Left" Margin="0" Text="Location:" VerticalAlignment="Center" FontWeight="Bold" />
+            <TextBlock HorizontalAlignment="Left" Margin="0" Text="Aircraft:" VerticalAlignment="Center" FontWeight="Bold" Grid.Row="2" />
+            <TextBlock HorizontalAlignment="Left" Margin="0" Text="Max. Values:" VerticalAlignment="Center" FontWeight="Bold" Grid.Row="3" />
+            <TextBlock HorizontalAlignment="Left" Margin="0" Text="Overspeed:" VerticalAlignment="Center" FontWeight="Bold" Grid.Row="4" />
+            <TextBlock HorizontalAlignment="Left" Margin="0" Text="Inverted:" VerticalAlignment="Center" FontWeight="Bold" Grid.Row="5" />
+            <TextBlock HorizontalAlignment="Left" Margin="0" Text="Time / Date UTC:" VerticalAlignment="Center" FontWeight="Bold" Grid.Row="6" />
+            <TextBlock HorizontalAlignment="Left" Margin="0" Text="Baton:" VerticalAlignment="Center" FontWeight="Bold" Grid.Row="7" />
+            <TextBlock HorizontalAlignment="Left" Margin="0" Text="Baton Errors:" VerticalAlignment="Center" FontWeight="Bold" Grid.Row="8" />
+            <TextBlock HorizontalAlignment="Left" Margin="0" VerticalAlignment="Center" Grid.Column="1" />
+            <TextBlock HorizontalAlignment="Left" Margin="0" VerticalAlignment="Center" Grid.Column="1" Grid.Row="1" TextTrimming="CharacterEllipsis" />
+            <TextBlock HorizontalAlignment="Left" Margin="0" VerticalAlignment="Center" Grid.Column="1" Grid.Row="2" TextTrimming="CharacterEllipsis" />
+            <TextBlock HorizontalAlignment="Left" Margin="0" VerticalAlignment="Center" Grid.Column="1" Grid.Row="3" />
+            <TextBlock HorizontalAlignment="Left" Margin="0" VerticalAlignment="Center" Grid.Column="1" Grid.Row="4" />
+            <TextBlock HorizontalAlignment="Left" Margin="0" VerticalAlignment="Center" Grid.Column="1" Grid.Row="5" />
+            <TextBlock HorizontalAlignment="Left" Margin="0" VerticalAlignment="Center" Grid.Column="1" Grid.Row="6" />
+            <TextBlock HorizontalAlignment="Left" Margin="0" VerticalAlignment="Center" Grid.Column="1" Grid.Row="7" />
+            <TextBlock HorizontalAlignment="Left" Margin="0" VerticalAlignment="Center" Grid.Column="1" Grid.Row="8" FontWeight="Bold" />
+            <TextBlock HorizontalAlignment="Left" Margin="0" VerticalAlignment="Center" Grid.Column="1" Grid.Row="9" FontWeight="Bold" />
+        </Grid>
+        <TextBlock Margin="20,10" Grid.Row="3" Visibility="Collapsed" />
+        <Rectangle Grid.Row="4" StrokeThickness="0" />
+        <TextBlock Margin="0,2.633" Grid.Row="4" FontSize="13.333" HorizontalAlignment="Left" VerticalAlignment="Center" Padding="5,0,0,0" />
+        <TextBlock Margin="0,2.633" Grid.Row="4" FontSize="13.333" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="0,0,5,0" />
 
     </Grid>
 </Window>

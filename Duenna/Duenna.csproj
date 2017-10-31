@@ -69,6 +69,7 @@
     <Compile Include="SimFiles\FSXConfig.cs" />
     <Compile Include="SimFiles\INIParser.cs" />
     <Compile Include="SimFiles\ISimConfig.cs" />
+    <Compile Include="SimFiles\SimConfigUtility.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\FlightSimulator.AirportFinder\FlightSimulator.AirportFinder.csproj">

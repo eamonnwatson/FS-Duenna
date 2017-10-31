@@ -14,13 +14,18 @@ namespace EW.Duenna
 {
     public class Monitor
     {
-        private IFlightSimulator sim;
+        #region Fields
+        private readonly IFlightSimulator sim;
         private DuennaMode mode;
         private Baton baton;
+        private readonly SimConfigUtility configUtility = new SimConfigUtility();
+        private ISimConfig simConfig;
+        #endregion
 
         public bool AutoBaton { get; set; } = false;
         public bool BatonWingman { get; set; } = false;
         public bool AutopilotStatus { get; set; } = true;
+        public string ConfigPath { get; set; }
 
         public event EventHandler DataReceived;
         public event EventHandler BatonStarted;
@@ -34,14 +39,13 @@ namespace EW.Duenna
             sim.SimulatorError += Sim_SimulatorError;
 
             mode = DuennaMode.PRE_BATON;
-
-            var config = new FS9Config(@"c:\Users\Eamonn\AppData\Roaming\Microsoft\FS9\fs9.cfg");
-            config.Parse();
         }
 
         public void Start()
         {
             sim.Open();
+            simConfig = configUtility.GetConfig(sim.FSVersion, ConfigPath);
+            simConfig.Parse();
         }
 
         private void Sim_SimulatorDataReceived(object sender, SimEventArgs e)
