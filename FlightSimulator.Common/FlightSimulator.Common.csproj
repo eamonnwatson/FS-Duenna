@@ -43,8 +43,12 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Connector\FlightSimFactory.cs" />
     <Compile Include="Connector\FlightSimulator.cs" />
     <Compile Include="Connector\FlightSimulatorException.cs" />
+    <Compile Include="Connector\FSUIPCFSVersion.cs" />
+    <Compile Include="Data\FlightSimulators.cs" />
+    <Compile Include="Data\IFlightSim.cs" />
     <Compile Include="Connector\IFlightSimulator.cs" />
     <Compile Include="Connector\SimEventArgs.cs" />
     <Compile Include="Data\Airport.cs" />

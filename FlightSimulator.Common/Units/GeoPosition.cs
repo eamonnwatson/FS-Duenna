@@ -7,10 +7,11 @@ using System.Threading.Tasks;
 
 namespace EW.FlightSimulator.Common.Units
 {
-    public struct GeoPosition
+    public struct GeoPosition : IEquatable<GeoPosition>
     {
-        public Latitude Lat { get; private set; }
-        public Longitude Long { get; private set; }
+        public Latitude Lat { get; }
+        public Longitude Long { get; }
+
         private const double EARTH_RADIUS_NM = 3440.06479482;
 
         public GeoPosition(Latitude latitude, Longitude longitude)
@@ -19,10 +20,8 @@ namespace EW.FlightSimulator.Common.Units
             Long = longitude;
         }
 
-        public override string ToString()
-        {
-            return Lat.ToString(true, "s", 3) + ", " + Long.ToString(true, "s", 3);
-        }
+        public override string ToString() =>
+            Lat.ToString(true, "s", 3) + ", " + Long.ToString(true, "s", 3);
 
         public Distance DistanceTo(GeoPosition target)
         {
@@ -77,7 +76,21 @@ namespace EW.FlightSimulator.Common.Units
             else { return Cardinal.S; }
         }
 
+        public static bool operator ==(GeoPosition left, GeoPosition right) =>
+            (ReferenceEquals(left, null) && ReferenceEquals(right, null)) ||
+            (!ReferenceEquals(left, null) && left.Equals(right));
 
+        public static bool operator !=(GeoPosition left, GeoPosition right) =>
+            !(left == right);
+
+        public override bool Equals(object obj) =>
+            obj is GeoPosition && Equals((GeoPosition)obj);
+
+        public override int GetHashCode() =>
+            Lat.GetHashCode() ^ Long.GetHashCode();
+
+        public bool Equals(GeoPosition other) =>
+            other != null && Lat == other.Lat && Long == other.Long;
 
     }
 }

@@ -59,10 +59,7 @@ namespace EW.FlightSimulator.Common.Data
         /// Will give the Airport name and ICAO code
         /// </summary>
         /// <returns>ICAO (Airport Name)</returns>
-        public override string ToString()
-        {
-            return string.Format("{0} ({1})", ICAO, AirportName);
-        }
-
+        public override string ToString() =>
+            string.Format("{0} ({1})", ICAO, AirportName);
     }
 }

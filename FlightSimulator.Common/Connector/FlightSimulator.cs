@@ -91,6 +91,7 @@ namespace EW.FlightSimulator.Common.Connector
         private List<FlightSimulatorException> exceptionList;
         private bool errorOccured;
         private DateTime errorStarted;
+        private FlightSimFactory factory = new FlightSimFactory();
 
         /// <summary>
         /// When Simulator data has been retrieved, this event is called.
@@ -143,7 +144,9 @@ namespace EW.FlightSimulator.Common.Connector
             {
                 FSUIPCConnection.Open();
                 FSUIPCConnection.Process("~initial");
-                
+
+                //var fsuipcfsVersion = new FSUIPCFSVersion(ofSimVersion.Value, ofSimSpecificVersion.Value);
+
                 FSVersion = GetSimVersion(ofSimVersion.Value, ofSimSpecificVersion.Value);
                 FlightSimulatorPath = ofFSLocation.Value;
 
@@ -393,5 +396,9 @@ namespace EW.FlightSimulator.Common.Connector
             }
         }
 
+        private void PopulateFactory()
+        {
+            
+        }
     }
 }
