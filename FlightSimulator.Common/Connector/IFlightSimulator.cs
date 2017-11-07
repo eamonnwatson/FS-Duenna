@@ -13,7 +13,7 @@ namespace EW.FlightSimulator.Common.Connector
         event EventHandler<SimEventArgs> SimulatorDataReceived;
         event EventHandler<SimErrorArgs> SimulatorError;
 
-        FlightSimVersion FSVersion { get; }
+        IFlightSim FSVersion { get; }
         string FlightSimulatorPath { get; }
         void Open();
         void Close();

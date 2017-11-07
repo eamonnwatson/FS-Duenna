@@ -11,12 +11,12 @@ namespace EW.DuennaConsole
     {
         static void Main(string[] args)
         {
-            //var fs = new FSUIPCConnector();
-            //var duennaMonitor = new Monitor(fs);
+            var fs = new FSUIPCConnector();
+            var duennaMonitor = new Monitor(fs);
 
-            //duennaMonitor.DataReceived += DuennaMonitor_DataReceived;
+            duennaMonitor.DataReceived += DuennaMonitor_DataReceived;
 
-            //duennaMonitor.Start();
+            duennaMonitor.Start();
 
             
 

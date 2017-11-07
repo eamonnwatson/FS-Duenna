@@ -5,7 +5,7 @@ namespace EW.FlightSimulator.Common.Units
     /// <summary>
     /// Distance Value Type
     /// </summary>
-    public struct Distance : IEquatable<Distance>
+    public struct Distance : IEquatable<Distance>, IComparable<Distance>
     {
         // holds the actual distance in metres
         private readonly double metres;
@@ -214,6 +214,9 @@ namespace EW.FlightSimulator.Common.Units
 
         #endregion
         #endregion
+
+        public int CompareTo(Distance other) =>
+            metres.CompareTo(other.metres);
 
     }
 }

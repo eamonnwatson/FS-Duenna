@@ -16,10 +16,6 @@ namespace EW.Duenna
     {
         #region Fields
         private readonly IFlightSimulator sim;
-        private DuennaMode mode;
-        private Baton baton;
-        private readonly SimConfigUtility configUtility = new SimConfigUtility();
-        private ISimConfig simConfig;
         #endregion
 
         public bool AutoBaton { get; set; } = false;
@@ -37,15 +33,12 @@ namespace EW.Duenna
 
             sim.SimulatorDataReceived += Sim_SimulatorDataReceived;
             sim.SimulatorError += Sim_SimulatorError;
-
-            mode = DuennaMode.PRE_BATON;
         }
 
         public void Start()
         {
             sim.Open();
-            simConfig = configUtility.GetConfig(sim.FSVersion, ConfigPath);
-            simConfig.Parse();
+            
         }
 
         private void Sim_SimulatorDataReceived(object sender, SimEventArgs e)

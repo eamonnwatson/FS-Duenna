@@ -106,7 +106,7 @@ namespace EW.FlightSimulator.Common.Connector
         /// <summary>
         /// The Version of Flight simulator currently connected to.  Will return UNKNOWN if not connected.
         /// </summary>
-        public FlightSimVersion FSVersion { get; private set; }
+        public IFlightSim FSVersion { get; private set; }
 
         /// <summary>
         /// The Path of Flight Simulator currently connected to.
@@ -145,9 +145,7 @@ namespace EW.FlightSimulator.Common.Connector
                 FSUIPCConnection.Open();
                 FSUIPCConnection.Process("~initial");
 
-                //var fsuipcfsVersion = new FSUIPCFSVersion(ofSimVersion.Value, ofSimSpecificVersion.Value);
-
-                FSVersion = GetSimVersion(ofSimVersion.Value, ofSimSpecificVersion.Value);
+                FSVersion = factory.GetFlightSim(ofSimVersion.Value, ofSimSpecificVersion.Value);
                 FlightSimulatorPath = ofFSLocation.Value;
 
                 payload = FSUIPCConnection.PayloadServices;
@@ -156,7 +154,7 @@ namespace EW.FlightSimulator.Common.Connector
                 fsuipcVersion = new Version(FSUIPCConnection.FSUIPCVersion.Major, FSUIPCConnection.FSUIPCVersion.Minor, FSUIPCConnection.FSUIPCVersion.Build);
                 fsuipcVersionString = FSUIPCConnection.FSUIPCVersion.ToString();
 
-                if (FSVersion == FlightSimVersion.UNKNOWN)
+                if (FSVersion == UnknownFlightSimulator.Instance)
                 {
                     throw new FlightSimulatorException($"Unknown Flight Simulator. Offset 3308 = {ofSimVersion.Value}, Offset 3124 = {ofSimSpecificVersion.Value}");
                 }
@@ -299,7 +297,7 @@ namespace EW.FlightSimulator.Common.Connector
 
             var values = new Dictionary<string, object>();
 
-            var dtZulu = GetDateTimeZulu(FSVersion, ofzuluYear.Value, ofzuluMonth.Value, ofzuluDay.Value, ofZuluHour.Value, ofZuluMinute.Value, ofSecond.Value, ofdayOfYear.Value);
+            var dtZulu = FSVersion.GetDateTime(ofzuluYear.Value, ofzuluMonth.Value, ofzuluDay.Value, ofZuluHour.Value, ofZuluMinute.Value, ofSecond.Value, ofdayOfYear.Value);
             var dtLocal = dtZulu.AddMinutes(-oftimeOffset.Value);
             var tod = GetTimeOfDay(FSVersion, oftod.Value, dtLocal);
 
@@ -345,60 +343,19 @@ namespace EW.FlightSimulator.Common.Connector
             return CloudOkta.SKC;
         }
 
-        private TimeofDay GetTimeOfDay(FlightSimVersion fSVersion, byte tod, DateTime dtLocal)
+        private TimeofDay GetTimeOfDay(IFlightSim fSVersion, byte tod, DateTime dtLocal)
         {
             switch (tod)
             {
                 case 0: return TimeofDay.DAWN;
                 case 1: return TimeofDay.DAY;
                 case 2:
-                    if (fSVersion == FlightSimVersion.FS9 && dtLocal.Hour <= 12) return TimeofDay.DAWN;
+                    if (fSVersion is FlightSimulator9 && dtLocal.Hour <= 12) return TimeofDay.DAWN;
                     return TimeofDay.DUSK;
                 case 3: case 4: default: return TimeofDay.NIGHT;
             }
 
         }
-
-        private DateTime GetDateTimeZulu(FlightSimVersion fSVersion, ushort year, byte month, byte day, byte hour, byte minute, byte second, ushort doy)
-        {
-            return FSVersion == FlightSimVersion.FS9 ?
-                new DateTime(year, 1, 1, hour, minute, second).AddDays(doy - 1) :
-                new DateTime(year, month, day, hour, minute, second);
-        }
-
-        private FlightSimVersion GetSimVersion(ushort simVersion, byte simSpecificVersion)
-        {
-            switch (simVersion)
-            {
-                case 7:
-                    return FlightSimVersion.FS9;
-                case 8:
-                    if (simSpecificVersion < 10)
-                        return FlightSimVersion.FSX;
-                    else
-                        return FlightSimVersion.FSX_SE;
-                case 9:
-                    return FlightSimVersion.P3Dv1;
-                case 10:
-                    if (simSpecificVersion.Between(30, 39))
-                        return FlightSimVersion.P3Dv3;
-                    else if (simSpecificVersion.Between(20, 29))
-                        return FlightSimVersion.P3Dv2;
-                    else
-                        return FlightSimVersion.UNKNOWN;
-                case 12:
-                    if (simSpecificVersion.Between(40, 49))
-                        return FlightSimVersion.P3Dv4;
-                    else
-                        return FlightSimVersion.UNKNOWN;
-                default:
-                    return FlightSimVersion.UNKNOWN;
-            }
-        }
-
-        private void PopulateFactory()
-        {
-            
-        }
+        
     }
 }

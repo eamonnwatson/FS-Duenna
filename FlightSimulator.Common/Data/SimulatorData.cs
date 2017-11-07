@@ -23,7 +23,7 @@ namespace EW.FlightSimulator.Common.Data
 
     public class Simulator
     {
-        public FlightSimVersion SimulatorVersion { get; internal set; }
+        public IFlightSim SimulatorVersion { get; internal set; }
         public Version FSUIPCVersion { get; internal set; }
         public Version FSUIPCClientDLLVersion { get; internal set; }
         public string FSUIPCVersionHumanReadable { get; internal set; }

@@ -6,7 +6,8 @@ using System.Threading.Tasks;
 
 namespace EW.FlightSimulator.Common.Data
 {
-    interface IFlightSim
+    public interface IFlightSim
     {
+        DateTime GetDateTime(ushort year, byte month, byte day, byte hour, byte minute, byte second, ushort doy);
     }
 }

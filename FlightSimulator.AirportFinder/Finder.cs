@@ -19,14 +19,11 @@ namespace EW.FlightSimulator.AirportFinder
     {
         private static object lockFinder = new object();
 
-        private static byte[] fs9Airports = Resources.airportsFS9;
-        private static byte[] fsxAirports = Resources.airportsFSX;
-        private static byte[] p3dAirports = Resources.airportsP3D;
-
+        private static readonly DataFactory factory = new DataFactory();
         private static List<Airport> airportList;
         private static DateTime lastUpdated = DateTime.MinValue;
         private static Airport lastAirport;
-        private static FlightSimVersion? versionLoaded;
+        private static IFlightSim versionLoaded;
         private static long msLastRun;
 
         private const int INTERVAL = 30;
@@ -60,7 +57,7 @@ namespace EW.FlightSimulator.AirportFinder
         /// <summary>
         /// Loads the airports into a local variable
         /// </summary>
-        private static void LoadAirports(FlightSimVersion FlightSimVersion)
+        private static void LoadAirports(IFlightSim FlightSimVersion)
         {
 
             /****************************************************************************************
@@ -81,27 +78,8 @@ namespace EW.FlightSimulator.AirportFinder
 
             airportList = new List<Airport>();
 
-            MemoryStream ms;
-
-            switch (FlightSimVersion)
-            {
-                case FlightSimVersion.FS9:
-                    ms = new MemoryStream(fs9Airports);
-                    break;
-                case FlightSimVersion.P3Dv1:
-                case FlightSimVersion.P3Dv2:
-                case FlightSimVersion.P3Dv3:
-                case FlightSimVersion.P3Dv4:
-                    ms = new MemoryStream(p3dAirports);
-                    break;
-                case FlightSimVersion.FSX:
-                case FlightSimVersion.FSX_SE:
-                case FlightSimVersion.UNKNOWN:
-                default:
-                    ms = new MemoryStream(fsxAirports);
-                    break;
-            }
-
+            var ms = factory.GetMemoryStream(FlightSimVersion.GetType());
+            
             using (ms)
             {
                 using (BinaryReader br = new BinaryReader(ms))
@@ -142,7 +120,7 @@ namespace EW.FlightSimulator.AirportFinder
         /// <param name="version">The current Flightsim version you are using</param>
         /// <param name="force">Force a full check</param>
         /// <returns>The closest Airport</returns>
-        public static Airport FindClosestAirport(GeoPosition position, FlightSimVersion version, bool force = false)
+        public static Airport FindClosestAirport(GeoPosition position, IFlightSim version, bool force = false)
         {
             lock (lockFinder)
             {
