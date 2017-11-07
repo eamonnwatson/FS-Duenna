@@ -4,14 +4,142 @@
     <SolidColorBrush x:Key="Background" Color="#FF2D2D30"/>
     <SolidColorBrush x:Key="Foreground" Color="#FFF4F4F5"/>
     <SolidColorBrush x:Key="Border" Color="#FF007ACC"/>
- 
+    <SolidColorBrush x:Key="NavButton.Highlight" Color="#FF3F3F41"/>
+    <SolidColorBrush x:Key="NavButton.Clicked" Color="#FF007ACC"/>
+    <SolidColorBrush x:Key="NavButton.Disabled" Color="#FF511212"/>
+
     <Style x:Key="MetroStyleForm" TargetType="Window">
-        <Setter Property="Background" Value="{DynamicResource Background}" />
-        <Setter Property="Foreground" Value="{DynamicResource Foreground}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Border}" />
+        <Setter Property="Background" Value="{StaticResource Background}" />
+        <Setter Property="Foreground" Value="{StaticResource Foreground}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Border}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="WindowStyle" Value="None" />
         <Setter Property="ResizeMode" Value="NoResize" />
+    </Style>
+
+    <Style TargetType="{x:Type Path}">
+        <Setter Property="Fill" Value="{StaticResource Foreground}" />
+    </Style>
+
+    <Style TargetType="{x:Type Label}">
+        <Setter Property="Foreground" Value="{StaticResource Foreground}" />
+    </Style>
+    
+    <Style x:Key="NavButton" TargetType="{x:Type Button}">
+        <Setter Property="Background" Value="{StaticResource Background}"/>
+        <Setter Property="Foreground" Value="{StaticResource Foreground}"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Padding" Value="1"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border x:Name="border" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Background="{TemplateBinding Background}" SnapsToDevicePixels="true">
+                        <ContentPresenter x:Name="contentPresenter" Focusable="False" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" Margin="{TemplateBinding Padding}" RecognizesAccessKey="True" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="true">
+                            <Setter Property="Background" TargetName="border" Value="{StaticResource NavButton.Highlight}"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="true">
+                            <Setter Property="Background" TargetName="border" Value="{StaticResource NavButton.Clicked}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="false">
+                            <Setter Property="Background" TargetName="border" Value="{StaticResource NavButton.Disabled}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="checkBox" TargetType="{x:Type CheckBox}">
+        <Setter Property="Control.Foreground" Value="{StaticResource Foreground}" />
+        <Setter Property="FrameworkElement.HorizontalAlignment" Value="Center" />
+        <Setter Property="FrameworkElement.VerticalAlignment" Value="Center" />
+        <Setter Property="Control.FontSize" Value="11" />
+        <Setter Property="FrameworkElement.Height" Value="18" />
+        <Setter Property="Control.BorderBrush" Value="#55888888" />
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type CheckBox}">
+                    <Grid>
+                        <Grid Name="centerGrid" HorizontalAlignment="Left">
+                            <Border Name="hitPlate" CornerRadius="7" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Background="#00FFFFFF" />
+                            <Border Name="OutterBorder" Background="#FFBBBBBB" CornerRadius="9" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Width="28" Height="18" Margin="0" />
+                            <Border Name="InnerBorder" Background="#FFEEEEEE" CornerRadius="7" VerticalAlignment="Center" HorizontalAlignment="Center" Width="14" Height="14" Margin="-10,0,0,0" />
+                        </Grid>
+                        <TextBlock Name="CheckText" HorizontalAlignment="Left" VerticalAlignment="Center" Text="{TemplateBinding ContentControl.Content}" Margin="35,0,0,0" TextBlock.FontSize="{TemplateBinding Control.FontSize}" TextWrapping="NoWrap" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger SourceName="CheckText" Property="TextBlock.Text" Value="">
+                            <Setter TargetName="CheckText" Property="UIElement.Visibility" Value="Hidden" />
+                            <Setter TargetName="centerGrid" Property="FrameworkElement.HorizontalAlignment" Value="Center" />
+                        </Trigger>
+                        <Trigger Property="UIElement.IsEnabled" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard DesiredFrameRate="30">
+                                        <DoubleAnimation Storyboard.TargetName="InnerBorder" To="1" Duration="0:0:0.1" Storyboard.TargetProperty="Opacity" />
+                                        <DoubleAnimation Storyboard.TargetName="OutterBorder" To="1" Duration="0:0:0.1" Storyboard.TargetProperty="Opacity" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard DesiredFrameRate="30">
+                                        <DoubleAnimation Storyboard.TargetName="InnerBorder" To="0.6" Duration="0:0:0.1" Storyboard.TargetProperty="Opacity" />
+                                        <DoubleAnimation Storyboard.TargetName="OutterBorder" To="0.3" Duration="0:0:0.1" Storyboard.TargetProperty="Opacity" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="ToggleButton.IsChecked" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <MultiTrigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard DesiredFrameRate="30">
+                                        <ThicknessAnimation Storyboard.TargetName="InnerBorder" To="10,0,0,0" Duration="0:0:0.1" Storyboard.TargetProperty="Margin" />
+                                        <ColorAnimation Storyboard.TargetName="OutterBorder" To="#75bc2f" Duration="0:0:0.1" Storyboard.TargetProperty="Background.Color" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </MultiTrigger.EnterActions>
+                            <MultiTrigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard DesiredFrameRate="30">
+                                        <ThicknessAnimation Storyboard.TargetName="InnerBorder" To="-10,0,0,0" Duration="0:0:0.1" Storyboard.TargetProperty="Margin" />
+                                        <ColorAnimation Storyboard.TargetName="OutterBorder" To="#BBBBBB" Duration="0:0:0.1" Storyboard.TargetProperty="Background.Color" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </MultiTrigger.ExitActions>
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="UIElement.IsEnabled" Value="True" />
+                                <Condition Property="UIElement.IsMouseOver" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <MultiTrigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard DesiredFrameRate="30">
+                                        <ColorAnimation Storyboard.TargetName="InnerBorder" To="#FFFFFF" Duration="0:0:0.1" Storyboard.TargetProperty="Background.Color" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </MultiTrigger.EnterActions>
+                            <MultiTrigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard DesiredFrameRate="30">
+                                        <ColorAnimation Storyboard.TargetName="InnerBorder" To="#EEEEEE" Duration="0:0:0.1" Storyboard.TargetProperty="Background.Color" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </MultiTrigger.ExitActions>
+                        </MultiTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
 
