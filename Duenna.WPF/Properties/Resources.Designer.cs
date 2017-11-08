@@ -69,5 +69,25 @@ namespace Duenna.WPF.Properties {
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Byte[].
+        /// </summary>
+        internal static byte[] Futura_Heavy_font {
+            get {
+                object obj = ResourceManager.GetObject("Futura_Heavy_font", resourceCulture);
+                return ((byte[])(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Byte[].
+        /// </summary>
+        internal static byte[] futura_medium_bt {
+            get {
+                object obj = ResourceManager.GetObject("futura_medium_bt", resourceCulture);
+                return ((byte[])(obj));
+            }
+        }
     }
 }

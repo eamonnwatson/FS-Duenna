@@ -8,7 +8,7 @@
         Height="410"
         Width="475"
         Title="FS-Duenna"
-        DataContext="{Binding Main, Source={StaticResource Locator}}" Style="{DynamicResource MetroStyleForm}" TextOptions.TextRenderingMode="ClearType">
+        DataContext="{Binding Main, Source={StaticResource Locator}}" Style="{DynamicResource MetroStyleForm}" TextOptions.TextRenderingMode="ClearType" FontFamily="/Duenna.WPF;component/Resources/#Futura Md BT">
 
     <Window.Resources>
         <ResourceDictionary>
@@ -131,14 +131,14 @@
                 <ColumnDefinition Width="110"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
-            <TextBlock HorizontalAlignment="Left" Margin="0" Text="Location:" VerticalAlignment="Center" FontWeight="Bold" />
-            <TextBlock HorizontalAlignment="Left" Margin="0" Text="Aircraft:" VerticalAlignment="Center" FontWeight="Bold" Grid.Row="2" />
-            <TextBlock HorizontalAlignment="Left" Margin="0" Text="Max. Values:" VerticalAlignment="Center" FontWeight="Bold" Grid.Row="3" />
-            <TextBlock HorizontalAlignment="Left" Margin="0" Text="Overspeed:" VerticalAlignment="Center" FontWeight="Bold" Grid.Row="4" />
-            <TextBlock HorizontalAlignment="Left" Margin="0" Text="Inverted:" VerticalAlignment="Center" FontWeight="Bold" Grid.Row="5" />
-            <TextBlock HorizontalAlignment="Left" Margin="0" Text="Time / Date UTC:" VerticalAlignment="Center" FontWeight="Bold" Grid.Row="6" />
-            <TextBlock HorizontalAlignment="Left" Margin="0" Text="Baton:" VerticalAlignment="Center" FontWeight="Bold" Grid.Row="7" />
-            <TextBlock HorizontalAlignment="Left" Margin="0" Text="Baton Errors:" VerticalAlignment="Center" FontWeight="Bold" Grid.Row="8" />
+            <TextBlock HorizontalAlignment="Left" Margin="0" Text="Location:" VerticalAlignment="Center" FontFamily="/Duenna.WPF;component/Resources/#Futura Hv BT" />
+            <TextBlock HorizontalAlignment="Left" Margin="0" Text="Aircraft:" VerticalAlignment="Center" FontFamily="/Duenna.WPF;component/Resources/#Futura Hv BT" Grid.Row="2" />
+            <TextBlock HorizontalAlignment="Left" Margin="0" Text="Max. Values:" VerticalAlignment="Center" FontFamily="/Duenna.WPF;component/Resources/#Futura Hv BT" Grid.Row="3" />
+            <TextBlock HorizontalAlignment="Left" Margin="0" Text="Overspeed:" VerticalAlignment="Center" FontFamily="/Duenna.WPF;component/Resources/#Futura Hv BT" Grid.Row="4" />
+            <TextBlock HorizontalAlignment="Left" Margin="0" Text="Inverted:" VerticalAlignment="Center" FontFamily="/Duenna.WPF;component/Resources/#Futura Hv BT" Grid.Row="5" />
+            <TextBlock HorizontalAlignment="Left" Margin="0" Text="Time / Date UTC:" VerticalAlignment="Center" FontFamily="/Duenna.WPF;component/Resources/#Futura Hv BT" Grid.Row="6" />
+            <TextBlock HorizontalAlignment="Left" Margin="0" Text="Baton:" VerticalAlignment="Center" FontFamily="/Duenna.WPF;component/Resources/#Futura Hv BT" Grid.Row="7" />
+            <TextBlock HorizontalAlignment="Left" Margin="0" Text="Baton Errors:" VerticalAlignment="Center" FontFamily="/Duenna.WPF;component/Resources/#Futura Hv BT" Grid.Row="8" />
             <TextBlock HorizontalAlignment="Left" Margin="0" VerticalAlignment="Center" Grid.Column="1" />
             <TextBlock HorizontalAlignment="Left" Margin="0" VerticalAlignment="Center" Grid.Column="1" Grid.Row="1" TextTrimming="CharacterEllipsis" />
             <TextBlock HorizontalAlignment="Left" Margin="0" VerticalAlignment="Center" Grid.Column="1" Grid.Row="2" TextTrimming="CharacterEllipsis" />
@@ -156,7 +156,7 @@
             <TextBlock Margin="0,2.633" Grid.Row="4" FontSize="13.333" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="0,0,5,0" />
         </Grid>
 
-        <Grid Grid.Row="1" Grid.RowSpan="3" Width="473" Height="360" Background="{DynamicResource Background}" Visibility="Hidden">
+        <Grid Grid.Row="1" Grid.RowSpan="3" Width="473" Height="360" Background="{DynamicResource Background}">
             <CheckBox Content="Always on Top" HorizontalAlignment="Left" Height="25" Margin="10,43.62,0,0" VerticalAlignment="Top" Width="121" Style="{DynamicResource checkBox}"/>
             <CheckBox Content="Connect to FS Automatically" HorizontalAlignment="Left" Height="25" Margin="10,73.62,0,0" VerticalAlignment="Top" Width="184" Style="{DynamicResource checkBox}"/>
             <Label Content="General" HorizontalAlignment="Left" Margin="10,10,0,0" VerticalAlignment="Top" FontWeight="Bold" FontSize="14"/>
