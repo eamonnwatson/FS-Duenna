@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace EW.FlightSimulator.Common.Connector
 {
-    public interface IFlightSimulator
+    public interface IFlightSimConnector
     {
         event EventHandler<SimEventArgs> SimulatorDataReceived;
         event EventHandler<SimErrorArgs> SimulatorError;
@@ -18,6 +18,7 @@ namespace EW.FlightSimulator.Common.Connector
         void Open();
         void Close();
         void SetAutopilot(bool value);
+        void SetDateTime(DateTime value);
 
     }
 }

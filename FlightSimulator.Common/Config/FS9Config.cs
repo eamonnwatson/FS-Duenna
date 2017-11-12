@@ -1,0 +1,69 @@
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace EW.FlightSimulator.Common.Config
+{
+    class FS9Config : ISimConfig
+    {
+        private readonly INIParser parser;
+
+        public Config AllowEngineDamage { get; private set; }
+        public Config CrashDetection { get; private set; }
+        public Config CrashTolerance { get; private set; }
+        public bool FileExists { get; }
+        public Config General { get; private set; }
+        public bool IsError { get; private set; }
+        public bool IsValid { get; private set; }
+        public DateTime LastUpdated { get; private set; }
+        public string Message { get; private set; }
+        public Config StressDamage { get; private set; }
+        public Config UnlimitedFuel { get; private set; }
+
+        public FS9Config(string filePath)
+        {
+            parser = new INIParser(filePath);
+            if (File.Exists(filePath))
+                FileExists = true;
+
+            Parse();
+        }
+
+        public void Parse()
+        {
+            if (!FileExists)
+            {
+                IsError = true;
+                Message = "Config file cannot be found";
+            }
+
+            try
+            {
+                CrashDetection = new Config(parser.ReadValue("REALISM", "CrashDetection"), "1");
+                CrashTolerance = new Config(parser.ReadValue("REALISM", "CrashTolerance"), "1");
+                General = new Config(parser.ReadValue("REALISM", "General"), "1");
+                StressDamage = new Config(parser.ReadValue("REALISM", "StressDamage"), "true");
+                UnlimitedFuel = new Config(parser.ReadValue("REALISM", "UnlimitedFuel"), "false");
+
+                IsValid = CrashDetection.Compare() && CrashTolerance.Compare() && General.Compare() && StressDamage.Compare() && UnlimitedFuel.Compare();
+
+                Message = string.Join(Environment.NewLine, "CrashDetection : " + CrashDetection.Message, 
+                                                           "CrashTolerance : " + CrashTolerance.Message, 
+                                                           "General : " + General.Message, 
+                                                           "StressDamage : " + StressDamage.Message, 
+                                                           "UnlimitedFuel : " + UnlimitedFuel.Message);
+
+                LastUpdated = DateTime.UtcNow;
+            }
+            catch (Exception ex)
+            {
+                IsValid = false;
+                IsError = true;
+                Message = "There was an error parsing the config file. " + ex.Message;
+            }
+        }
+    }
+}

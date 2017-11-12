@@ -1,4 +1,5 @@
-﻿using System;
+﻿using EW.FlightSimulator.Common.Config;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -8,6 +9,9 @@ namespace EW.FlightSimulator.Common.Data
 {
     public interface IFlightSim
     {
+        string Name { get; }
+        string ShortName { get; }
+        ISimConfig SimulatorConfig { get; }
         DateTime GetDateTime(ushort year, byte month, byte day, byte hour, byte minute, byte second, ushort doy);
     }
 }

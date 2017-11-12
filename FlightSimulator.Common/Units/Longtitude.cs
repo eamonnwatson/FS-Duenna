@@ -52,9 +52,9 @@ namespace EW.FlightSimulator.Common.Units
                 output += longitude < 0.0 ? "-" : "";
 
             if (detailLevel.ToLower() == "s")
-                output += Math.Abs(Degree).ToString("000") + "° " + Math.Abs(Minute).ToString("00") + "' " + Math.Abs(DecimalSeconds).ToString("00" + (DecimalDegrees > 0 ? "." + new string('0', decimalPlaces) : "")) + "\"";
+                output += Math.Abs(Degree).ToString("000") + "° " + Math.Abs(Minute).ToString("00") + "' " + Math.Abs(DecimalSeconds).ToString("00" + (decimalPlaces > 0 ? "." + new string('0', decimalPlaces) : "")) + "\"";
             else if (detailLevel.ToLower() == "m")
-                output += Math.Abs(Degree).ToString("000") + "° " + Math.Abs(DecimalMinutes).ToString("00" + (DecimalDegrees > 0 ? "." + new string('0', decimalPlaces) : "")) + "'";
+                output += Math.Abs(Degree).ToString("000") + "° " + Math.Abs(DecimalMinutes).ToString("00" + (decimalPlaces > 0 ? "." + new string('0', decimalPlaces) : "")) + "'";
             else
                 output += Math.Abs(DecimalDegrees).ToString("000" + (DecimalDegrees > 0 ? "." + new string('0', decimalPlaces) : "")) + "*";
             return output;

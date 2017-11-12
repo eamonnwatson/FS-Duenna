@@ -2,7 +2,7 @@
 using System.Text;
 using System;
 
-namespace EW.Duenna.SimFiles
+namespace EW.FlightSimulator.Common.Config
 {
     public class INIParser
     {

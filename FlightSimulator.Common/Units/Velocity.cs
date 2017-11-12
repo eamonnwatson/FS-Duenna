@@ -66,8 +66,7 @@ namespace EW.FlightSimulator.Common.Units
         }
         #endregion
 
-        public override string ToString() =>
-            string.Format($"{knots} Knots", knots);
+        public override string ToString() => $"{knots:F1} kts";
 
         #region STATIC OPERATIONS
         /// <summary>

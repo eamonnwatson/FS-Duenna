@@ -43,8 +43,7 @@ namespace EW.FlightSimulator.Common.Units
         /// Outputs the Altitude as the raw altitude in feet
         /// </summary>
         /// <returns>Current Altitude value in feet</returns>
-        public override string ToString() =>
-            string.Format($"{feet} Feet", feet);
+        public override string ToString() => $"{feet:F1} ft";
 
         #region STATIC OPERATIONS
         /// <summary>

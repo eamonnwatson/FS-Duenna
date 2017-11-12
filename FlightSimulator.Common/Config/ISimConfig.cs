@@ -1,8 +1,8 @@
 ﻿using System;
 
-namespace EW.Duenna.SimFiles
+namespace EW.FlightSimulator.Common.Config
 {
-    interface ISimConfig
+    public interface ISimConfig
     {
         Config AllowEngineDamage { get; }
         Config CrashDetection { get; }

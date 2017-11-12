@@ -4,10 +4,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace EW.Duenna.Logger
+namespace EW.Duenna.Rules
 {
-    interface ILogger
+    interface IRule
     {
-        void Log(string action);
     }
 }

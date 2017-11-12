@@ -5,9 +5,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace EW.Duenna.SimFiles
+namespace EW.FlightSimulator.Common.Config
 {
-    class FS9Config : ISimConfig
+    class FSXConfig : ISimConfig
     {
         private readonly INIParser parser;
 
@@ -23,7 +23,7 @@ namespace EW.Duenna.SimFiles
         public Config StressDamage { get; private set; }
         public Config UnlimitedFuel { get; private set; }
 
-        public FS9Config(string filePath)
+        public FSXConfig(string filePath)
         {
             parser = new INIParser(filePath);
             if (File.Exists(filePath))
@@ -40,18 +40,20 @@ namespace EW.Duenna.SimFiles
 
             try
             {
-                CrashDetection = new Config(parser.ReadValue("REALISM", "CrashDetection"), "1");
+                AllowEngineDamage = new Config(parser.ReadValue("REALISM", "AllowEngineDamage"), "true");
+                CrashDetection = new Config(parser.ReadValue("REALISM", "CrashDetection"), "true");
                 CrashTolerance = new Config(parser.ReadValue("REALISM", "CrashTolerance"), "1");
                 General = new Config(parser.ReadValue("REALISM", "General"), "1");
                 StressDamage = new Config(parser.ReadValue("REALISM", "StressDamage"), "true");
                 UnlimitedFuel = new Config(parser.ReadValue("REALISM", "UnlimitedFuel"), "false");
 
-                IsValid = CrashDetection.Compare() && CrashTolerance.Compare() && General.Compare() && StressDamage.Compare() && UnlimitedFuel.Compare();
+                IsValid = AllowEngineDamage.Compare() && CrashDetection.Compare() && General.Compare() && StressDamage.Compare() && UnlimitedFuel.Compare();
 
-                Message = string.Join(Environment.NewLine, "CrashDetection : " + CrashDetection.Message, 
-                                                           "CrashTolerance : " + CrashTolerance.Message, 
-                                                           "General : " + General.Message, 
-                                                           "StressDamage : " + StressDamage.Message, 
+                Message = string.Join(Environment.NewLine, "AllowEngineDamage : " + AllowEngineDamage.Message,
+                                                           "CrashDetection : " + CrashDetection.Message,
+                                                           "CrashTolerance : " + CrashTolerance.Message,
+                                                           "General : " + General.Message,
+                                                           "StressDamage : " + StressDamage.Message,
                                                            "UnlimitedFuel : " + UnlimitedFuel.Message);
 
                 LastUpdated = DateTime.UtcNow;

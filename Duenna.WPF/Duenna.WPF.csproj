@@ -118,8 +118,8 @@
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
     </None>
     <AppDesigner Include="Properties\" />
-    <None Include="Resources\Futura Heavy font.ttf" />
-    <None Include="Resources\futura medium bt.ttf" />
+    <Resource Include="Resources\Futura Heavy font.ttf" />
+    <Resource Include="Resources\futura medium bt.ttf" />
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />

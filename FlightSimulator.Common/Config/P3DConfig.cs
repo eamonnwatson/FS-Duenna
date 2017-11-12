@@ -5,9 +5,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace EW.Duenna.SimFiles
+namespace EW.FlightSimulator.Common.Config
 {
-    class FSXConfig : ISimConfig
+    class P3DConfig : ISimConfig
     {
         private readonly INIParser parser;
 
@@ -23,7 +23,7 @@ namespace EW.Duenna.SimFiles
         public Config StressDamage { get; private set; }
         public Config UnlimitedFuel { get; private set; }
 
-        public FSXConfig(string filePath)
+        public P3DConfig(string filePath)
         {
             parser = new INIParser(filePath);
             if (File.Exists(filePath))
@@ -65,5 +65,6 @@ namespace EW.Duenna.SimFiles
                 Message = "There was an error parsing the config file. " + ex.Message;
             }
         }
+
     }
 }

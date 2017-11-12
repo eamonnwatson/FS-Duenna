@@ -7,6 +7,7 @@
     <SolidColorBrush x:Key="NavButton.Highlight" Color="#FF3F3F41"/>
     <SolidColorBrush x:Key="NavButton.Clicked" Color="#FF007ACC"/>
     <SolidColorBrush x:Key="NavButton.Disabled" Color="#FF511212"/>
+    
 
     <Style x:Key="MetroStyleForm" TargetType="Window">
         <Setter Property="Background" Value="{StaticResource Background}" />
@@ -15,6 +16,7 @@
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="WindowStyle" Value="None" />
         <Setter Property="ResizeMode" Value="NoResize" />
+        <Setter Property="FontFamily" Value="/Resources/#Futura Md BT" />
     </Style>
 
     <Style TargetType="{x:Type Path}">
@@ -54,7 +56,9 @@
         </Setter>
     </Style>
 
-    <Style x:Key="checkBox" TargetType="{x:Type CheckBox}">
+    
+    
+    <!--<Style x:Key="checkBox" TargetType="{x:Type CheckBox}">
         <Setter Property="Control.Foreground" Value="{StaticResource Foreground}" />
         <Setter Property="FrameworkElement.HorizontalAlignment" Value="Center" />
         <Setter Property="FrameworkElement.VerticalAlignment" Value="Center" />
@@ -140,7 +144,7 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
-    </Style>
+    </Style>-->
 
 
 </ResourceDictionary>

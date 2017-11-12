@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace EW.Duenna.SimFiles
+namespace EW.FlightSimulator.Common.Config
 {
     class ConfigComparer : IEqualityComparer<string>
     {

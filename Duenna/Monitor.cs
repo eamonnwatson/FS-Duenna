@@ -1,5 +1,4 @@
 ﻿using EW.Duenna.Enums;
-using EW.Duenna.SimFiles;
 using EW.FlightSimulator.AirportFinder;
 using EW.FlightSimulator.Common.Connector;
 using EW.FlightSimulator.Common.Data;
@@ -15,7 +14,8 @@ namespace EW.Duenna
     public class Monitor
     {
         #region Fields
-        private readonly IFlightSimulator sim;
+        private readonly IFlightSimConnector connector;
+        private IState state;
         #endregion
 
         public bool AutoBaton { get; set; } = false;
@@ -23,38 +23,45 @@ namespace EW.Duenna
         public bool AutopilotStatus { get; set; } = true;
         public string ConfigPath { get; set; }
 
-        public event EventHandler DataReceived;
+        public event EventHandler<MonitorEventArgs> DataReceived;
         public event EventHandler BatonStarted;
         public event EventHandler BatonDropped;
 
-        public Monitor(IFlightSimulator simulator)
+        public Monitor(IFlightSimConnector sim)
         {
-            sim = simulator;
+            state = new PreBatonState();
+            connector = sim;
 
-            sim.SimulatorDataReceived += Sim_SimulatorDataReceived;
-            sim.SimulatorError += Sim_SimulatorError;
+            connector.SimulatorDataReceived += Sim_SimulatorDataReceived;
+            connector.SimulatorError += Sim_SimulatorError;
         }
 
         public void Start()
         {
-            sim.Open();
-            
+            connector.Open();
         }
 
         private void Sim_SimulatorDataReceived(object sender, SimEventArgs e)
         {
-            var data = e.Data;
-            var closestAirport = Finder.FindClosestAirport(data.Aircraft.Position, data.Simulator.SimulatorVersion);
-            
+            var data = state.UpdateState(e.Data);
+            state = data.Item1;
+
+            DataReceived?.Invoke(this, new MonitorEventArgs(data.Item2));
+
+//            var data = e.Data;
+  //          var closestAirport = Finder.FindClosestAirport(data.Aircraft.Position, data.Simulator.SimulatorVersion);
 
 
 
 
+
+           // SetupMonitorData(data, closestAirport);
         }
 
         private void Sim_SimulatorError(object sender, SimErrorArgs e)
         {
             throw new NotImplementedException();
         }
+
     }
 }

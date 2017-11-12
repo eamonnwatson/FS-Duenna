@@ -13,7 +13,7 @@ namespace EW.FlightSimulator.Common.Connector
     /// <summary>
     /// Connects to Flight Simulator using FSUIPC Interface
     /// </summary>
-    public sealed class FSUIPCConnector : IFlightSimulator, IDisposable
+    public sealed class FSUIPCConnector : IFlightSimConnector, IDisposable
     {
         #region OFFSETS
         Offset<int> ofcurrentGA                 = new Offset<int>("~monitor", 0x0020); // READ ONLY
@@ -51,7 +51,6 @@ namespace EW.FlightSimulator.Common.Connector
         Offset<byte> ofengineType               = new Offset<byte>("~monitor", 0x0609); // READ ONLY
         Offset<uint> ofapAvail                  = new Offset<uint>("~monitor", 0x0764);
         Offset<uint> ofMonitorAP                = new Offset<uint>("~monitor", 0x07BC);
-        Offset<uint> ofSetAP                    = new Offset<uint>("~ap", 0x07BC);
         Offset<ushort> ofcrashDetection         = new Offset<ushort>("~monitor", 0x0830); // RW
         Offset<byte> ofcrashDetectionFSX        = new Offset<byte>("~monitor", 0x0832); // READ ONLY
         Offset<short> ofcrashed                 = new Offset<short>("~monitor", 0x0840); // READ ONLY
@@ -71,15 +70,25 @@ namespace EW.FlightSimulator.Common.Connector
         Offset<byte> oftod                      = new Offset<byte>("~monitor", 0x115E); // READ ONLY
         Offset<uint> ofcurrentMach              = new Offset<uint>("~monitor", 0x11C6); // READ ONLY
         Offset<byte> ofairportNameDisplay       = new Offset<byte>("~monitor", 0x305D); // READ ONLY
-        Offset<byte> ofSimSpecificVersion       = new Offset<byte>("~initial", 0x3124);
         Offset<ushort> ofairFileChange          = new Offset<ushort>("~monitor", 0x32FC); // RW
-        Offset<ushort> ofSimVersion             = new Offset<ushort>("~initial", 0x3308);
         Offset<byte> ofready                    = new Offset<byte>("~monitor", 0x3364); // READ ONLY
         Offset<byte> ofpausedInMenu             = new Offset<byte>("~monitor", 0x3365); // READ ONLY
         Offset<double> ofcurrentPressureAlt     = new Offset<double>("~monitor", 0x34B0); // READ ONLY
         Offset<string> ofairFile                = new Offset<string>("~monitor", 0x3C00, 256); //READ ONLY
         Offset<string> ofaircraftName           = new Offset<string>("~monitor", 0x3D00, 256); // READ ONLY
+
+        Offset<uint> ofSetAP                    = new Offset<uint>("~ap", 0x07BC);
+
+        Offset<byte> ofSimSpecificVersion       = new Offset<byte>("~initial", 0x3124);
+        Offset<ushort> ofSimVersion             = new Offset<ushort>("~initial", 0x3308);
         Offset<string> ofFSLocation             = new Offset<string>("~initial", 0x3E00, 256);
+
+        Offset<byte> ofSetSecond                = new Offset<byte>("~settime", 0x023A, true);
+        Offset<byte> ofSetZuluHour              = new Offset<byte>("~settime", 0x023B, true); 
+        Offset<byte> ofSetZuluMinute            = new Offset<byte>("~settime", 0x023C, true); 
+        Offset<ushort> ofSetdayOfYear           = new Offset<ushort>("~settime", 0x023E, true);
+        Offset<ushort> ofSetzuluYear            = new Offset<ushort>("~settime", 0x0240, true); 
+
         #endregion
 
         private readonly System.Timers.Timer timer;
@@ -195,6 +204,7 @@ namespace EW.FlightSimulator.Common.Connector
             FSUIPCConnection.DeleteGroup("~initial");
             FSUIPCConnection.DeleteGroup("~monitor");
             FSUIPCConnection.DeleteGroup("~ap");
+            FSUIPCConnection.DeleteGroup("~settime");
 
             payload = null;
             stats = null;
@@ -223,6 +233,28 @@ namespace EW.FlightSimulator.Common.Connector
             }
         }
         
+        public void SetDateTime(DateTime value)
+        {
+            ofSetZuluHour.Value = (byte)value.Hour;
+            ofSetZuluMinute.Value = (byte)value.Minute;
+            ofSetSecond.Value = (byte)value.Second;
+            ofSetzuluYear.Value = (ushort)value.Year;
+            ofSetdayOfYear.Value = (ushort)value.DayOfYear;
+
+            try
+            {
+                FSUIPCConnection.Process("~settime");
+            }
+            catch (FSUIPCException ex)
+            {
+                var fsEX = new FlightSimulatorException("Error occured setting DateTime Value", ex);
+                exceptionList.Add(fsEX);
+                throw fsEX;
+            }
+
+        }
+
+
         private void Timer_Elapsed(object sender, ElapsedEventArgs e)
         {
             // Make sure this routine is only ever entered by one thread.  If this routine hasn't completed when it runs again it will be skipped

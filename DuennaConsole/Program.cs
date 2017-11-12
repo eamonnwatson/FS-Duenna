@@ -21,10 +21,21 @@ namespace EW.DuennaConsole
             
 
             Console.ReadLine();
+
         }
 
-        private static void DuennaMonitor_DataReceived(object sender, EventArgs e)
+        private static void DuennaMonitor_DataReceived(object sender, MonitorEventArgs e)
         {
+            var data = e.Data;
+            Console.Clear();
+            //Console.SetCursorPosition(0, 0);
+            Console.WriteLine("FSUIPC : " + data.FSUIPCConnected);
+            Console.WriteLine("FlightSimulator : " + data.FlightSimulator);
+            Console.WriteLine("Location : " + data.Position.ToString() + " at " + data.Altitude.ToString() + " - " + data.GroundSpeed.ToString());
+            Console.WriteLine("Airport : " + data.ClosestAirport.Distance.TotalNauticalMiles.ToString("F1") + " nm " + data.ClosestAirport.DirectionFrom.ToString() + " of " + data.ClosestAirport.ToString());
+            Console.WriteLine("Aircraft : " + data.AircraftName + " (" + data.AircraftEngineCount + " " + data.AircraftEngineType.ToString() + ")");
+            Console.WriteLine("Time/Date UTC : " + data.FlightSimDateTime.ToString());
+            Console.WriteLine("Watchdog : " + data.WatchDog);
 
         }
     }

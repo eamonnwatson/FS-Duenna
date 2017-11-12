@@ -75,8 +75,7 @@ namespace EW.FlightSimulator.Common.Units
         /// Outputs the Distance as the raw distance in metres
         /// </summary>
         /// <returns>Current Distance value in metres</returns>
-        public override string ToString() =>
-            string.Format($"{metres} Metres", metres);
+        public override string ToString() => $"{metres:F1} Metres";
 
         #region STATIC OPERATIONS
         /// <summary>
