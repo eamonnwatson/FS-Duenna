@@ -1,6 +1,4 @@
-﻿using EW.FlightSimulator.AirportFinder.Properties;
-using EW.FlightSimulator.Common.Data;
-using EW.FlightSimulator.Common.Enums;
+﻿using EW.FlightSimulator.Common.Data;
 using EW.FlightSimulator.Common.Units;
 using System;
 using System.Collections.Generic;
@@ -127,6 +125,7 @@ namespace EW.FlightSimulator.AirportFinder
                 var sw = new Stopwatch();
 
                 // If the airport list is empty or the version asked for is different then the one loaded, load the airports.
+                // Will load FSX airport list if the version of flightsim is unrecognized.
                 if (airportList == null || versionLoaded != version)
                     LoadAirports(version);
 
@@ -146,7 +145,12 @@ namespace EW.FlightSimulator.AirportFinder
                     return default(Airport);
 
                 // updates the distance for every airport (this is where the time will go).  After which list is sorted.
+                // Investigated wether or not to introduce multi-threading into this command however since there are only about 60,000
+                // records, there was no appreciable gain.
+                //Parallel.ForEach(airportList, a => a.Distance = a.Position.DistanceTo(position));
                 airportList.ForEach(a => a.Distance = a.Position.DistanceTo(position));
+               
+                // sort the list by distance.
                 var result = airportList.OrderBy(airport => airport.Distance);
 
                 // get the airport at the top of the list which should be the closest.

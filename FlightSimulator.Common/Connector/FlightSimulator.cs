@@ -87,20 +87,21 @@ namespace EW.FlightSimulator.Common.Connector
         Offset<byte> ofSetZuluHour              = new Offset<byte>("~settime", 0x023B, true); 
         Offset<byte> ofSetZuluMinute            = new Offset<byte>("~settime", 0x023C, true); 
         Offset<ushort> ofSetdayOfYear           = new Offset<ushort>("~settime", 0x023E, true);
-        Offset<ushort> ofSetzuluYear            = new Offset<ushort>("~settime", 0x0240, true); 
+        Offset<ushort> ofSetzuluYear            = new Offset<ushort>("~settime", 0x0240, true);
 
         #endregion
 
-        private readonly System.Timers.Timer timer;
+        private bool errorOccured;
         private int syncObject;
+        private string fsuipcVersionString;
+
+        private FlightSimFactory factory = new FlightSimFactory();
+        private DateTime errorStarted;
+        private List<FlightSimulatorException> exceptionList;
         private PayloadServices payload;
         private Statistics stats;
+        private readonly System.Timers.Timer timer;
         private Version fsuipcVersion;
-        private string fsuipcVersionString;
-        private List<FlightSimulatorException> exceptionList;
-        private bool errorOccured;
-        private DateTime errorStarted;
-        private FlightSimFactory factory = new FlightSimFactory();
 
         /// <summary>
         /// When Simulator data has been retrieved, this event is called.
@@ -232,7 +233,12 @@ namespace EW.FlightSimulator.Common.Connector
                 throw fsEX;
             }
         }
-        
+
+        /// <summary>
+        /// Will Set the Simulator Date Time
+        /// </summary>
+        /// <param name="value">The DateTime Parameter you wish to set simulator to</param>
+        /// <exception cref="FlightSimulatorException">An error occured setting value</exception>
         public void SetDateTime(DateTime value)
         {
             ofSetZuluHour.Value = (byte)value.Hour;
@@ -295,7 +301,7 @@ namespace EW.FlightSimulator.Common.Connector
                             if (!FSUIPCConnection.IsConnectionOpen())
                                 FSUIPCConnection.Open();
                         }
-                        catch (Exception)
+                        catch (Exception) // Discard any exception that occurs during attempted opening of connection.
                         { }
 
                         if (errorStarted <= DateTime.UtcNow.AddSeconds(-30))

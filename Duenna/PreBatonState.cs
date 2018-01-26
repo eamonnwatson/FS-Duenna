@@ -10,8 +10,7 @@ namespace EW.Duenna
 {
     class PreBatonState : IState
     {
-
-        public Tuple<IState, MonitorData> UpdateState(SimulatorData data)
+        public Tuple<IState, MonitorData> UpdateState(SimulatorData data, Baton baton)
         {
             var airport = Finder.FindClosestAirport(data.Aircraft.Position, data.Simulator.SimulatorVersion);
 

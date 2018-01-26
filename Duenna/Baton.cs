@@ -8,5 +8,6 @@ namespace EW.Duenna
 {
     class Baton
     {
+
     }
 }

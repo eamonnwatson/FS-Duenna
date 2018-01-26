@@ -49,8 +49,8 @@
     <Compile Include="ImageBuilder.cs" />
     <Compile Include="InternetDateTime.cs" />
     <Compile Include="IState.cs" />
-    <Compile Include="Map\GoogleMapProvider.cs" />
-    <Compile Include="Map\IMapProvider.cs" />
+    <Compile Include="Map\GoogleMapBuilder.cs" />
+    <Compile Include="Map\IMapBuilder.cs" />
     <Compile Include="Map\MapEnums.cs" />
     <Compile Include="Map\Marker.cs" />
     <Compile Include="Map\MapPoint.cs" />

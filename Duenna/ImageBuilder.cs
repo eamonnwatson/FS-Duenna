@@ -42,11 +42,11 @@ namespace EW.Duenna
         private readonly Bitmap bitmap;
         private readonly Graphics graphics;
 
-        private readonly IMapProvider mapProvider;
+        private readonly IMapBuilder mapBuilder;
 
-        public ImageBuilder(IMapProvider map)
+        public ImageBuilder(IMapBuilder map)
         {
-            mapProvider = map;
+            mapBuilder = map;
 
             bitmap = new Bitmap(Resources.BlankDuenna);
             graphics = Graphics.FromImage(bitmap);

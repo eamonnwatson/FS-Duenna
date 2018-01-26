@@ -15,7 +15,6 @@ namespace EW.DuennaConsole
             var duennaMonitor = new Monitor(fs);
 
             duennaMonitor.DataReceived += DuennaMonitor_DataReceived;
-
             duennaMonitor.Start();
 
             

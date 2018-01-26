@@ -9,6 +9,6 @@ namespace EW.Duenna
 {
     interface IState
     {
-        Tuple<IState, MonitorData> UpdateState(SimulatorData data);
+        Tuple<IState, MonitorData> UpdateState(SimulatorData data, Baton baton);
     }
 }

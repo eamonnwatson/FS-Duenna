@@ -28,6 +28,8 @@ namespace EW.FlightSimulator.Common.Config
             parser = new INIParser(filePath);
             if (File.Exists(filePath))
                 FileExists = true;
+
+            Parse();
         }
 
         public void Parse()

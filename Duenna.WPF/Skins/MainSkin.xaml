@@ -56,9 +56,9 @@
         </Setter>
     </Style>
 
-    
-    
-    <!--<Style x:Key="checkBox" TargetType="{x:Type CheckBox}">
+
+
+    <Style x:Key="checkBox" TargetType="{x:Type CheckBox}">
         <Setter Property="Control.Foreground" Value="{StaticResource Foreground}" />
         <Setter Property="FrameworkElement.HorizontalAlignment" Value="Center" />
         <Setter Property="FrameworkElement.VerticalAlignment" Value="Center" />
@@ -144,7 +144,7 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
-    </Style>-->
+    </Style>
 
 
 </ResourceDictionary>

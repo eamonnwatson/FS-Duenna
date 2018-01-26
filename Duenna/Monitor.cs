@@ -18,14 +18,11 @@ namespace EW.Duenna
         private IState state;
         #endregion
 
-        public bool AutoBaton { get; set; } = false;
-        public bool BatonWingman { get; set; } = false;
-        public bool AutopilotStatus { get; set; } = true;
-        public string ConfigPath { get; set; }
-
         public event EventHandler<MonitorEventArgs> DataReceived;
-        public event EventHandler BatonStarted;
-        public event EventHandler BatonDropped;
+        //public event EventHandler BatonStarted;
+        //public event EventHandler BatonDropped;
+
+        private Baton baton;
 
         public Monitor(IFlightSimConnector sim)
         {
@@ -37,25 +34,17 @@ namespace EW.Duenna
         }
 
         public void Start()
-        {
-            connector.Open();
-        }
+            => connector.Open();
 
+        public void Stop()
+            => connector.Close();
+        
         private void Sim_SimulatorDataReceived(object sender, SimEventArgs e)
         {
-            var data = state.UpdateState(e.Data);
+            var data = state.UpdateState(e.Data, baton);
             state = data.Item1;
 
             DataReceived?.Invoke(this, new MonitorEventArgs(data.Item2));
-
-//            var data = e.Data;
-  //          var closestAirport = Finder.FindClosestAirport(data.Aircraft.Position, data.Simulator.SimulatorVersion);
-
-
-
-
-
-           // SetupMonitorData(data, closestAirport);
         }
 
         private void Sim_SimulatorError(object sender, SimErrorArgs e)
