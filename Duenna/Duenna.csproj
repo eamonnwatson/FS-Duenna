@@ -45,6 +45,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Baton.cs" />
+    <Compile Include="DuennaConfiguration.cs" />
     <Compile Include="Enums\FlightStatus.cs" />
     <Compile Include="ImageBuilder.cs" />
     <Compile Include="InternetDateTime.cs" />

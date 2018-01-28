@@ -10,7 +10,21 @@ namespace EW.Duenna
 {
     class PreBatonState : IState
     {
-        public Tuple<IState, MonitorData> UpdateState(SimulatorData data, Baton baton)
+        private Baton baton;
+        private DuennaConfiguration configuration;
+
+        public PreBatonState(Baton baton, DuennaConfiguration duennaConfiguration)
+        {
+            this.baton = baton;
+            configuration = duennaConfiguration;
+        }
+
+        public void UpdateConfiguration(DuennaConfiguration config)
+        {
+            configuration = config;
+        }
+
+        public Tuple<IState, MonitorData> ProcessData(SimulatorData data)
         {
             var airport = Finder.FindClosestAirport(data.Aircraft.Position, data.Simulator.SimulatorVersion);
 
@@ -29,6 +43,15 @@ namespace EW.Duenna
                 GroundSpeed = data.Aircraft.GroundSpeed
             };
 
+            //Check Slew
+            //Check Paused
+            //Check Crashed
+            //Check SimRate
+            //Check onGround
+            //Check Ready
+            //Check FS INI File
+
+            // if gs > 5 knots and autobaton change state to rolling baton armed
 
 
 

@@ -16,21 +16,29 @@ namespace EW.Duenna
         #region Fields
         private readonly IFlightSimConnector connector;
         private IState state;
+        private DuennaConfiguration duennaConfiguration;
+        private Baton baton;
         #endregion
 
         public event EventHandler<MonitorEventArgs> DataReceived;
         //public event EventHandler BatonStarted;
         //public event EventHandler BatonDropped;
 
-        private Baton baton;
-
         public Monitor(IFlightSimConnector sim)
         {
-            state = new PreBatonState();
             connector = sim;
-
             connector.SimulatorDataReceived += Sim_SimulatorDataReceived;
             connector.SimulatorError += Sim_SimulatorError;
+
+            baton = new Baton();
+            duennaConfiguration = new DuennaConfiguration() { AutoBaton = false };
+            state = new PreBatonState(baton, duennaConfiguration);
+        }
+
+        public void SetAutoBaton(bool autobaton)
+        {
+            duennaConfiguration.AutoBaton = autobaton;
+            state.UpdateConfiguration(duennaConfiguration);
         }
 
         public void Start()
@@ -41,7 +49,7 @@ namespace EW.Duenna
         
         private void Sim_SimulatorDataReceived(object sender, SimEventArgs e)
         {
-            var data = state.UpdateState(e.Data, baton);
+            var data = state.ProcessData(e.Data);
             state = data.Item1;
 
             DataReceived?.Invoke(this, new MonitorEventArgs(data.Item2));
