@@ -35,6 +35,14 @@ namespace EW.DuennaConsole
             Console.WriteLine("Aircraft : " + data.AircraftName + " (" + data.AircraftEngineCount + " " + data.AircraftEngineType.ToString() + ")");
             Console.WriteLine("Time/Date UTC : " + data.FlightSimDateTime.ToString());
             Console.WriteLine("Watchdog : " + data.WatchDog);
+            Console.WriteLine("Status : " + data.FlightStatus);
+            if (data.Messages.Count > 0)
+            {
+                foreach (var item in data.Messages)
+                {
+                    Console.WriteLine("Message : " + item);
+                }
+            }
 
         }
     }

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using EW.FlightSimulator.Common.Data;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -8,5 +9,6 @@ namespace EW.Duenna.Rules
 {
     interface IRule
     {
+        RuleResult ProcessRule(SimulatorData data);
     }
 }
