@@ -344,7 +344,7 @@ namespace EW.FlightSimulator.Common.Connector
             var data = builder
                 .AddFSUIPCData(fsuipcVersion, fsuipcVersionString, FSUIPCConnection.DLLVersion, FSUIPCConnection.IsConnectedToWideClient)
                 .AddTimeData(dtZulu, dtLocal, tod, (Season)ofseason.Value)
-                .AddSimulatorData(ofpaused.Value.IsTrue(), ofslew.Value.IsTrue(), ofready.Value.IsTrue(), ofcrashed.Value.IsTrue(), Convert.ToInt16(ofsimulationRate.Value / 256), ofairportNameDisplay.Value)
+                .AddSimulatorData(ofpaused.Value.IsTrue(), ofslew.Value.IsTrue(), !ofready.Value.IsTrue(), ofcrashed.Value.IsTrue(), Convert.ToInt16(ofsimulationRate.Value / 256), ofairportNameDisplay.Value)
                 .AddAircraft(ofaircraftName.Value, ofairFile.Value, ofairFileChange.Value, ofonGround.Value.IsTrue(), ofstallWarning.Value.IsTrue(), ofoverspeed.Value.IsTrue())
                 .AddPosition(new Latitude(ofcurrentLatitude.Value), new Longitude(ofcurrentLongitude.Value), Altitude.FromMetres(ofcurrentGA.Value / 256D), Altitude.FromMetres(ofcurrentAltitude.Value / (65536D * 65536D)), Altitude.FromMetres(ofcurrentPressureAlt.Value))
                 .AddSpeeds(Velocity.FromMetresPS(ofcurrentGS.Value / 65536D), ofcurrentTAS.Value / 128D, ofcurrentIAS.Value / 128D, ofcurrentBPA.Value / 128D, Velocity.FromMetresPS(ofcurrentVS.Value / 256D), Velocity.FromMach(ofcurrentMach.Value / 20480D))

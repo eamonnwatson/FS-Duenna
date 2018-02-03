@@ -10,43 +10,25 @@ using EW.Duenna.Enums;
 
 namespace EW.Duenna
 {
-    class PreBatonState : IState
+    class PreBatonState : State
     {
-        private Baton baton;
-        private DuennaConfiguration configuration;
-        private IRule[] rules = new IRule[] { new SlewRule(), new PausedRule(FlightStatus.INVALID), new CrashedRule() };
-
-        public PreBatonState(Baton baton, DuennaConfiguration duennaConfiguration)
+        private IRule[] rules = new IRule[] 
         {
-            this.baton = baton;
-            configuration = duennaConfiguration;
+            new SlewRule(),
+            new PausedRule(FlightStatus.INVALID),
+            new CrashedRule(),
+            new SimRateRule(),
+            new OnGroundRule(),
+            new ReadyRule(),
+            new FSINIRule(),
+        };
+
+        public PreBatonState(Baton baton, DuennaConfiguration duennaConfiguration) : base(baton, duennaConfiguration)
+        {
         }
 
-        public void UpdateConfiguration(DuennaConfiguration config)
+        protected override State GetState(SimulatorData data)
         {
-            configuration = config;
-        }
-
-        public Tuple<IState, MonitorData> ProcessData(SimulatorData data)
-        {
-            var airport = Finder.FindClosestAirport(data.Aircraft.Position, data.Simulator.SimulatorVersion);
-
-            var mData = new MonitorData()
-            {
-                AircraftName = data.Aircraft.Name,
-                AircraftEngineCount = data.Aircraft.EngineCount,
-                AircraftEngineType = data.Aircraft.EngineType,
-                ClosestAirport = airport,
-                FlightSimDateTime = data.Simulator.DateTimeZulu,
-                FlightSimulator = data.Simulator.SimulatorVersion.ShortName,
-                FSUIPCConnected = data.Simulator.FSUIPCVersionHumanReadable,
-                Position = data.Aircraft.Position,
-                WatchDog = data.WatchDog,
-                Altitude = data.Aircraft.TrueAltitude,
-                GroundSpeed = data.Aircraft.GroundSpeed,
-                FlightStatus = FlightStatus.VALID,
-            };
-
             foreach (var item in rules)
             {
                 var result = item.ProcessRule(data);
@@ -58,17 +40,18 @@ namespace EW.Duenna
 
             }
 
-            //Check SimRate
-            //Check onGround
-            //Check Ready
-            //Check FS INI File
+            if (mData.GroundSpeed.TotalKnots > 5)
+            {
+                if (mData.FlightStatus == FlightStatus.VALID && configuration.AutoBaton)
+                    return new BatonArmedState(baton, configuration);
+                else
+                {
+                    mData.FlightStatus = FlightStatus.INVALID;
+                    mData.Messages.Add("Aircraft > 5 knots");
+                }
+            }
 
-            // if gs > 5 knots and autobaton change state to rolling baton armed
-
-
-
-
-            return Tuple.Create<IState, MonitorData>(this, mData);
+            return this;
         }
     }
 }

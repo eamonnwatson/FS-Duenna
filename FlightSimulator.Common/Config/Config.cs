@@ -10,6 +10,7 @@ namespace EW.FlightSimulator.Common.Config
     {
         public string Value { get; }
         public string ExpectedValue { get; }
+        public bool IsValid { get; private set; }
         public string Message { get; private set; }
         public static Config NullConfig => instance.Value;
 
@@ -19,9 +20,10 @@ namespace EW.FlightSimulator.Common.Config
         {
             Value = value;
             ExpectedValue = expectedValue;
+            IsValid = Compare();
         }
 
-        public bool Compare()
+        private bool Compare()
         {
             var comparer = new ConfigComparer();
             var comparison = comparer.Equals(Value, ExpectedValue);

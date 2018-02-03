@@ -16,7 +16,7 @@ namespace EW.DuennaConsole
 
             duennaMonitor.DataReceived += DuennaMonitor_DataReceived;
             duennaMonitor.Start();
-
+            duennaMonitor.SetAutoBaton(true);
             
 
             Console.ReadLine();

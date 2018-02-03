@@ -49,7 +49,12 @@ namespace EW.FlightSimulator.Common.Config
                 StressDamage = new Config(parser.ReadValue("REALISM", "StressDamage"), "true");
                 UnlimitedFuel = new Config(parser.ReadValue("REALISM", "UnlimitedFuel"), "false");
 
-                IsValid = AllowEngineDamage.Compare() && CrashDetection.Compare() && General.Compare() && StressDamage.Compare() && UnlimitedFuel.Compare();
+                IsValid = AllowEngineDamage.IsValid &&
+                          CrashDetection.IsValid &&
+                          CrashTolerance.IsValid &&
+                          General.IsValid &&
+                          StressDamage.IsValid &&
+                          UnlimitedFuel.IsValid;
 
                 Message = string.Join(Environment.NewLine, "AllowEngineDamage : " + AllowEngineDamage.Message,
                                                            "CrashDetection : " + CrashDetection.Message,

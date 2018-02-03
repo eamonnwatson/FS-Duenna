@@ -10,7 +10,6 @@ namespace EW.Duenna.Rules
 {
     class PausedRule : IRule
     {
-        private bool pausedActivated;
         private FlightStatus failureStatus;
 
         public PausedRule(FlightStatus failureStatus)
@@ -24,13 +23,8 @@ namespace EW.Duenna.Rules
 
             if (data.Simulator.IsPaused)
             {
-                pausedActivated = true;
                 result.Message = "Paused is Activated";
                 result.Status = failureStatus;
-            }
-            else
-            {
-                pausedActivated = false;
             }
 
             return result;

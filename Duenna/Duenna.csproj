@@ -45,11 +45,11 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Baton.cs" />
+    <Compile Include="BatonArmedState.cs" />
     <Compile Include="DuennaConfiguration.cs" />
     <Compile Include="Enums\FlightStatus.cs" />
     <Compile Include="ImageBuilder.cs" />
     <Compile Include="InternetDateTime.cs" />
-    <Compile Include="IState.cs" />
     <Compile Include="Map\GoogleMapBuilder.cs" />
     <Compile Include="Map\IMapBuilder.cs" />
     <Compile Include="Map\MapEnums.cs" />
@@ -67,10 +67,15 @@
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
     <Compile Include="Rules\CrashedRule.cs" />
+    <Compile Include="Rules\FSINIRules.cs" />
     <Compile Include="Rules\IRule.cs" />
+    <Compile Include="Rules\OnGroundRule.cs" />
     <Compile Include="Rules\PausedRule.cs" />
+    <Compile Include="Rules\ReadyRule.cs" />
     <Compile Include="Rules\RuleResult.cs" />
+    <Compile Include="Rules\SimRateRule.cs" />
     <Compile Include="Rules\SlewRule.cs" />
+    <Compile Include="State.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\FlightSimulator.AirportFinder\FlightSimulator.AirportFinder.csproj">

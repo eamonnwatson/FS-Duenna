@@ -15,7 +15,7 @@ namespace EW.Duenna
     {
         #region Fields
         private readonly IFlightSimConnector connector;
-        private IState state;
+        private State state;
         private DuennaConfiguration duennaConfiguration;
         private Baton baton;
         #endregion
