@@ -1,4 +1,4 @@
-# FS-Duenna V2.5
+# FS-Duenna V3.0
 ### Created by Eamonn Watson
 ### Based on work by Johannes Mueller
 ##### http://fsduenna.software
