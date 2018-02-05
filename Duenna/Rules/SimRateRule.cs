@@ -8,7 +8,7 @@ using EW.FlightSimulator.Common.Data;
 
 namespace EW.Duenna.Rules
 {
-    class SimRateRule : IRule
+    internal class SimRateRule : IRule
     {
         public RuleResult ProcessRule(SimulatorData data)
         {

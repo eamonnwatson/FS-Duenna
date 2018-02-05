@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace EW.FlightSimulator.Common.Config
 {
-    class P3DConfig : ISimConfig
+    internal class P3DConfig : ISimConfig
     {
         private readonly INIParser parser;
 

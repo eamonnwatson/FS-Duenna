@@ -13,13 +13,13 @@ namespace EW.FlightSimulator.Common.Units
         private const double MaxValue = 90.0;
         private const double MinValue = -90.0;
 
-        public int Degree => (int)FSMath.Truncate(DecimalDegrees); 
-        public int Minute => (int)FSMath.Truncate(DecimalMinutes);
-        public int Second => (int)FSMath.Truncate(DecimalSeconds); 
+        public int Degree => (int)Math.Truncate(DecimalDegrees); 
+        public int Minute => (int)Math.Truncate(DecimalMinutes);
+        public int Second => (int)Math.Truncate(DecimalSeconds); 
         public double DecimalDegrees => lat;
-        public double DecimalMinutes => (DecimalDegrees - FSMath.Truncate(DecimalDegrees)) * 60.0; 
-        public double DecimalSeconds => (DecimalMinutes - FSMath.Truncate(DecimalMinutes)) * 60.0; 
-        public double RadiansDegrees => lat * (FSMath.PI / 180.0);
+        public double DecimalMinutes => (DecimalDegrees - Math.Truncate(DecimalDegrees)) * 60.0; 
+        public double DecimalSeconds => (DecimalMinutes - Math.Truncate(DecimalMinutes)) * 60.0; 
+        public double RadiansDegrees => lat * (Math.PI / 180.0);
 
         public Latitude(long fsUnits) : this(fsUnits * 90.0 / 4.2957189152768E+16) { }
         public Latitude(int fsUnits) : this(fsUnits * 90.0 / 10001750.0) { }
@@ -52,11 +52,11 @@ namespace EW.FlightSimulator.Common.Units
                 output += lat < 0.0 ? "-" : "";
 
             if (detailLevel.ToLower() == "s")
-                output += FSMath.Abs(Degree).ToString("00") + "° " + FSMath.Abs(Minute).ToString("00") + "' " + FSMath.Abs(DecimalSeconds).ToString("00" + (decimalPlaces > 0 ? "." + new string('0', decimalPlaces) : "")) + "\"";
+                output += Math.Abs(Degree).ToString("00") + "° " + Math.Abs(Minute).ToString("00") + "' " + Math.Abs(DecimalSeconds).ToString("00" + (decimalPlaces > 0 ? "." + new string('0', decimalPlaces) : "")) + "\"";
             else if (detailLevel.ToLower() == "m")
-                output += FSMath.Abs(Degree).ToString("00") + "° " + FSMath.Abs(DecimalMinutes).ToString("00" + (decimalPlaces > 0 ? "." + new string('0', decimalPlaces) : "")) + "'";
+                output += Math.Abs(Degree).ToString("00") + "° " + Math.Abs(DecimalMinutes).ToString("00" + (decimalPlaces > 0 ? "." + new string('0', decimalPlaces) : "")) + "'";
             else
-                output += FSMath.Abs(DecimalDegrees).ToString("00" + (DecimalDegrees > 0 ? "." + new string('0', decimalPlaces) : "")) + "*";
+                output += Math.Abs(DecimalDegrees).ToString("00" + (DecimalDegrees > 0 ? "." + new string('0', decimalPlaces) : "")) + "*";
             return output;
         }
 

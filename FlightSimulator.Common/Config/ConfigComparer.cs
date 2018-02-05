@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace EW.FlightSimulator.Common.Config
 {
-    class ConfigComparer : IEqualityComparer<string>
+    internal class ConfigComparer : IEqualityComparer<string>
     {
         public bool Equals(string x, string y)
         {
@@ -17,8 +17,6 @@ namespace EW.FlightSimulator.Common.Config
         }
 
         public int GetHashCode(string obj)
-        {
-            return obj.GetHashCode();
-        }
+            => obj.GetHashCode();
     }
 }

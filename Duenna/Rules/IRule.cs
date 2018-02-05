@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace EW.Duenna.Rules
 {
-    interface IRule
+    internal interface IRule
     {
         RuleResult ProcessRule(SimulatorData data);
     }

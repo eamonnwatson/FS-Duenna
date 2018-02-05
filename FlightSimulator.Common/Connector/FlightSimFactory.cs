@@ -1,15 +1,20 @@
 ﻿using EW.FlightSimulator.Common.Data;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EW.FlightSimulator.Common.Connector
 {
-    class FlightSimFactory
+    /// <summary>
+    /// Factory used to retrieve FlightSimVersion
+    /// </summary>
+    sealed class FlightSimFactory
     {
-        internal IFlightSim GetFlightSim(ushort simVersion, byte simSpecificVersion, string fsLocation)
+        /// <summary>
+        /// Retrieves the flight simulator version
+        /// </summary>
+        /// <param name="simVersion">Unsigned Short value from FSUIPC Offset #3308 (7=FS9,8=FSX,9=ESP,10=P3D,12=P3D64bit)</param>
+        /// <param name="simSpecificVersion">Byte value from FSUIPC Offset #3124</param>
+        /// <param name="fsLocation">Path to flight simulator from FSUIPC Offset #3E00</param>
+        /// <returns>Flight Simulator Version Object</returns>
+        public IFlightSim GetFlightSim(ushort simVersion, byte simSpecificVersion, string fsLocation)
         {
             switch (simVersion)
             {

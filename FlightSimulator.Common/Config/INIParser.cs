@@ -4,17 +4,14 @@ using System;
 
 namespace EW.FlightSimulator.Common.Config
 {
-    public class INIParser
+    internal class INIParser
     {
         private string _path;
 
-        [DllImport("kernel32")]
-        private static extern int GetPrivateProfileString(string section, string key, string def, StringBuilder retVal, int size, string filePath);
+        [DllImport("kernel32")] private static extern int GetPrivateProfileString(string section, string key, string def, StringBuilder retVal, int size, string filePath);
 
         public INIParser(string path)
-        {
-            _path = path;
-        }
+            => _path = path;
 
         public string ReadValue(string section, string key)
         {

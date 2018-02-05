@@ -8,9 +8,9 @@ using EW.Duenna.Rules;
 using EW.FlightSimulator.Common.Data;
 using EW.FlightSimulator.Common.Units;
 
-namespace EW.Duenna
+namespace EW.Duenna.States
 {
-    class BatonRunningState : State
+    internal class BatonRunningState : State
     {
         private Velocity maxGS;
         private Velocity maxIAS;

@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace EW.FlightSimulator.Common.Config
 {
-    public class NullConfig : ISimConfig
+    internal class NullConfig : ISimConfig
     {
         public Config AllowEngineDamage => Config.NullConfig;
         public Config CrashDetection => Config.NullConfig;
@@ -21,8 +21,7 @@ namespace EW.FlightSimulator.Common.Config
         public Config StressDamage => Config.NullConfig;
         public Config UnlimitedFuel => Config.NullConfig;
         public static NullConfig NullInstance => instance.Value;
-
-        public FileInfo ConfigFile => throw new NotImplementedException();
+        public FileInfo ConfigFile => null;
 
         private static readonly Lazy<NullConfig> instance = new Lazy<NullConfig>(() => new NullConfig());
 

@@ -9,7 +9,7 @@ using EW.FlightSimulator.Common.Units;
 
 namespace EW.Duenna.Rules
 {
-    class RefuelledRule : IRule
+    internal class RefuelledRule : IRule
     {
         private Mass lastfuelWeight;
 

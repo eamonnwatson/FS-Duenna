@@ -44,16 +44,16 @@ namespace EW.Duenna.Rules
                 }
             }                
 
-            if (Math.Abs(data.Aircraft.TrueAltitude.TotalFeet - lastAltitude.TotalFeet) > 200)
+            if (Math.Abs((data.Aircraft.TrueAltitude - lastAltitude).TotalFeet) > 200)
             {
                 var vs = data.Aircraft.VerticalSpeed.TotalFPM;
 
                 if (Math.Abs(vs) < 1000)
-                    vs = Math.Sign(data.Aircraft.TrueAltitude.TotalFeet - lastAltitude.TotalFeet) * 1000;
+                    vs = Math.Sign((data.Aircraft.TrueAltitude - lastAltitude).TotalFeet) * 1000;
 
-                if ((data.Aircraft.TrueAltitude.TotalFeet - lastAltitude.TotalFeet) > 2 * (seconds / 60) * vs)
+                if ((data.Aircraft.TrueAltitude - lastAltitude).TotalFeet > 2 * (seconds / 60) * vs)
                 {
-                    if (Math.Sign(data.Aircraft.TrueAltitude.TotalFeet - lastAltitude.TotalFeet) == Math.Sign(vs) || data.Aircraft.TrueAltitude.TotalFeet - lastAltitude.TotalFeet > data.Aircraft.TrueAltitude.TotalFeet * 0.1)
+                    if (Math.Sign((data.Aircraft.TrueAltitude - lastAltitude).TotalFeet) == Math.Sign(vs) || (data.Aircraft.TrueAltitude - lastAltitude).TotalFeet > data.Aircraft.TrueAltitude.TotalFeet * 0.1)
                     {
                         result.Message = "Aircraft has jumped";
                         result.Status = FlightStatus.INVALID;

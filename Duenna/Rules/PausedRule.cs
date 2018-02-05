@@ -8,7 +8,7 @@ using EW.FlightSimulator.Common.Data;
 
 namespace EW.Duenna.Rules
 {
-    class PausedRule : IRule
+    internal class PausedRule : IRule
     {
         private FlightStatus failureStatus;
 

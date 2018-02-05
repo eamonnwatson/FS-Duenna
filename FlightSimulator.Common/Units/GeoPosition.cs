@@ -28,11 +28,11 @@ namespace EW.FlightSimulator.Common.Units
             var dLat = (target.Lat.DecimalDegrees - Lat.DecimalDegrees).ToRadians();
             var dLong = (target.Long.DecimalDegrees - Long.DecimalDegrees).ToRadians();
 
-            var a = FSMath.Pow(FSMath.Sin(dLat / 2), 2) +
-                    FSMath.Cos(Lat.DecimalDegrees.ToRadians()) * FSMath.Cos(target.Lat.DecimalDegrees.ToRadians()) *
-                    FSMath.Pow(FSMath.Sin(dLong / 2), 2);
+            var a = Math.Pow(Math.Sin(dLat / 2), 2) +
+                    Math.Cos(Lat.DecimalDegrees.ToRadians()) * Math.Cos(target.Lat.DecimalDegrees.ToRadians()) *
+                    Math.Pow(Math.Sin(dLong / 2), 2);
 
-            var c = 2 * FSMath.Atan2(FSMath.Sqrt(a), FSMath.Sqrt(1 - a));
+            var c = 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
 
             return Distance.FromNauticalMiles(EARTH_RADIUS_NM * c);
         }
@@ -47,9 +47,9 @@ namespace EW.FlightSimulator.Common.Units
 
             var deltaLong = long2 - long1;
 
-            var y = FSMath.Sin(deltaLong) * FSMath.Cos(lat2);
-            var x = FSMath.Cos(lat1) * FSMath.Sin(lat2) - FSMath.Sin(lat1) * FSMath.Cos(lat2) * FSMath.Cos(deltaLong);
-            var bearing = FSMath.Atan2(y, x).ToDegrees();
+            var y = Math.Sin(deltaLong) * Math.Cos(lat2);
+            var x = Math.Cos(lat1) * Math.Sin(lat2) - Math.Sin(lat1) * Math.Cos(lat2) * Math.Cos(deltaLong);
+            var bearing = Math.Atan2(y, x).ToDegrees();
 
             return bearing < 0 ? bearing + 360 : bearing;
 

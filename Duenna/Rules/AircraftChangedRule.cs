@@ -8,7 +8,7 @@ using EW.FlightSimulator.Common.Data;
 
 namespace EW.Duenna.Rules
 {
-    class AircraftChangedRule : IRule
+    internal class AircraftChangedRule : IRule
     {
         private int aircraftCount;
         private string aircraftName;

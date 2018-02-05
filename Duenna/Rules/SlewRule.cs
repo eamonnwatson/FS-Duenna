@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace EW.Duenna.Rules
 {
-    class SlewRule : IRule
+    internal class SlewRule : IRule
     {        
         public RuleResult ProcessRule(SimulatorData data)
         {

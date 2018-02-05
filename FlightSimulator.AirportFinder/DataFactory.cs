@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace EW.FlightSimulator.AirportFinder
 {
-    class DataFactory
+    internal class DataFactory
     {
         private Dictionary<Type, byte[]> dictionary = new Dictionary<Type, byte[]>();
 
@@ -24,15 +24,13 @@ namespace EW.FlightSimulator.AirportFinder
             Register(typeof(Prepar3Dv4), Resources.airportsP3D);
         }
 
-        private void Register(Type flightSim, byte[] stream) =>
-            dictionary.Add(flightSim, stream);
+        private void Register(Type flightSim, byte[] stream)
+            => dictionary.Add(flightSim, stream);
 
         internal MemoryStream GetMemoryStream(Type flightSim)
         {
             if (!dictionary.TryGetValue(flightSim, out byte[] value))
-            {
                 return new MemoryStream(Resources.airportsFSX);
-            }
 
             return new MemoryStream(value);
         }

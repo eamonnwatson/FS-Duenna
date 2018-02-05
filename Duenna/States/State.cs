@@ -7,9 +7,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace EW.Duenna
+namespace EW.Duenna.States
 {
-    abstract class State
+    internal abstract class State
     {
         protected Baton baton;
         protected DuennaConfiguration configuration;

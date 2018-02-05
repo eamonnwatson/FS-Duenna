@@ -93,6 +93,15 @@ namespace EW.FlightSimulator.Common.Units
         }
         #endregion
 
+        /// <summary>
+        /// Subtracts one altitude from another
+        /// </summary>
+        /// <param name="left">1st Altitude parameter</param>
+        /// <param name="right">2ne Altitude parameter</param>
+        /// <returns>new altitude with the result of the subtraction</returns>
+        public static Altitude operator -(Altitude left, Altitude right)
+            => new Altitude(left.feet - right.feet);
+
         #region Equality
         /// <summary>
         /// Determines if two altitudes are equal

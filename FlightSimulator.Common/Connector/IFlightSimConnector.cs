@@ -10,14 +10,24 @@ namespace EW.FlightSimulator.Common.Connector
 {
     public interface IFlightSimConnector
     {
+        /// <summary>
+        /// When Simulator data has been retrieved, this event is called.
+        /// </summary>
         event EventHandler<SimEventArgs> SimulatorDataReceived;
+
+        /// <summary>
+        /// When a simulator error has been retreived, this event is called.
+        /// </summary>
         event EventHandler<SimErrorArgs> SimulatorError;
 
+        /// <summary>
+        /// The Version of Flight simulator currently connected to.  Will return UNKNOWN if not connected.
+        /// </summary>
         IFlightSim FSVersion { get; }
+
         void Open();
         void Close();
         void SetAutopilot(bool value);
         void SetDateTime(DateTime value);
-
     }
 }
