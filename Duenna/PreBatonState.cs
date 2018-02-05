@@ -24,8 +24,7 @@ namespace EW.Duenna
         };
 
         public PreBatonState(Baton baton, DuennaConfiguration duennaConfiguration) : base(baton, duennaConfiguration)
-        {
-        }
+        { }
 
         protected override State GetState(SimulatorData data)
         {

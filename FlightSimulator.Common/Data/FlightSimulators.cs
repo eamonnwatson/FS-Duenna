@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using EW.FlightSimulator.Common.Config;
 using System.IO;
+using System.Diagnostics;
 
 namespace EW.FlightSimulator.Common.Data
 {
@@ -13,12 +14,19 @@ namespace EW.FlightSimulator.Common.Data
         public string Name => "Flight Simulator 9";
         public string ShortName => "FS2004";
         public ISimConfig SimulatorConfig { get; } = NullConfig.NullInstance;
+        public string FlightSimulatorPath { get; }
+        public string FSEXEVersion { get; }
 
-        public FlightSimulator9()
+        public FlightSimulator9(string fsLocation)
         {
             var cfgPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"Microsoft\FS9\FS9.cfg");
             if (File.Exists(cfgPath))
                 SimulatorConfig = new FS9Config(cfgPath);
+
+            FlightSimulatorPath = fsLocation;
+            if (File.Exists(Path.Combine(fsLocation, "fs9.exe")))
+                FSEXEVersion = FileVersionInfo.GetVersionInfo(Path.Combine(fsLocation, "fs9.exe")).ProductVersion;
+
         }
 
         public DateTime GetDateTime(ushort year, byte month, byte day, byte hour, byte minute, byte second, ushort doy) =>
@@ -30,12 +38,18 @@ namespace EW.FlightSimulator.Common.Data
         public string Name => "Flight Simulator X";
         public string ShortName => "FSX";
         public ISimConfig SimulatorConfig { get; } = NullConfig.NullInstance;
+        public string FlightSimulatorPath { get; }
+        public string FSEXEVersion { get; }
 
-        public FlightSimulatorX()
+        public FlightSimulatorX(string fsLocation)
         {
             var cfgPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"Microsoft\FSX\FSX.cfg");
             if (File.Exists(cfgPath))
                 SimulatorConfig = new FSXConfig(cfgPath);
+
+            FlightSimulatorPath = fsLocation;
+            if (File.Exists(Path.Combine(fsLocation, "fsx.exe")))
+                FSEXEVersion = FileVersionInfo.GetVersionInfo(Path.Combine(fsLocation, "fsx.exe")).ProductVersion;
         }
 
         public DateTime GetDateTime(ushort year, byte month, byte day, byte hour, byte minute, byte second, ushort doy) =>
@@ -47,8 +61,10 @@ namespace EW.FlightSimulator.Common.Data
         public string Name => "Flight Simulator X: Steam Edition";
         public string ShortName => "FSX:SE";
         public ISimConfig SimulatorConfig { get; } = NullConfig.NullInstance;
+        public string FlightSimulatorPath { get; }
+        public string FSEXEVersion { get; }
 
-        public FlightSimulatorX_SE()
+        public FlightSimulatorX_SE(string fsLocation)
         {
             var cfgPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"Microsoft\FSX-SE\FSX_SE.cfg");
             if (File.Exists(cfgPath))
@@ -59,6 +75,11 @@ namespace EW.FlightSimulator.Common.Data
                 if (File.Exists(cfgPath))
                     SimulatorConfig = new FSXConfig(cfgPath);
             }
+
+            FlightSimulatorPath = fsLocation;
+            if (File.Exists(Path.Combine(fsLocation, "fsx.exe")))
+                FSEXEVersion = FileVersionInfo.GetVersionInfo(Path.Combine(fsLocation, "fsx.exe")).ProductVersion;
+
         }
 
         public DateTime GetDateTime(ushort year, byte month, byte day, byte hour, byte minute, byte second, ushort doy) =>
@@ -70,12 +91,19 @@ namespace EW.FlightSimulator.Common.Data
         public string Name => "Prepar3D v1";
         public string ShortName => "P3Dv1";
         public ISimConfig SimulatorConfig { get; } = NullConfig.NullInstance;
+        public string FlightSimulatorPath { get; }
+        public string FSEXEVersion { get; }
 
-        public Prepar3Dv1()
+        public Prepar3Dv1(string fsLocation)
         {
             var cfgPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"Lockheed Martin\Prepar3D v1\Prepar3D.cfg");
             if (File.Exists(cfgPath))
                 SimulatorConfig = new P3DConfig(cfgPath);
+
+            FlightSimulatorPath = fsLocation;
+            if (File.Exists(Path.Combine(fsLocation, "prepar3d.exe")))
+                FSEXEVersion = FileVersionInfo.GetVersionInfo(Path.Combine(fsLocation, "prepar3d.exe")).ProductVersion;
+
         }
 
         public DateTime GetDateTime(ushort year, byte month, byte day, byte hour, byte minute, byte second, ushort doy) =>
@@ -87,12 +115,18 @@ namespace EW.FlightSimulator.Common.Data
         public string Name => "Prepar3D v2";
         public string ShortName => "P3Dv2";
         public ISimConfig SimulatorConfig { get; } = NullConfig.NullInstance;
+        public string FlightSimulatorPath { get; }
+        public string FSEXEVersion { get; }
 
-        public Prepar3Dv2()
+        public Prepar3Dv2(string fsLocation)
         {
             var cfgPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"Lockheed Martin\Prepar3D v2\Prepar3D.cfg");
             if (File.Exists(cfgPath))
                 SimulatorConfig = new P3DConfig(cfgPath);
+
+            FlightSimulatorPath = fsLocation;
+            if (File.Exists(Path.Combine(fsLocation, "prepar3d.exe")))
+                FSEXEVersion = FileVersionInfo.GetVersionInfo(Path.Combine(fsLocation, "prepar3d.exe")).ProductVersion;
         }
 
         public DateTime GetDateTime(ushort year, byte month, byte day, byte hour, byte minute, byte second, ushort doy) =>
@@ -104,12 +138,18 @@ namespace EW.FlightSimulator.Common.Data
         public string Name => "Prepar3D v3";
         public string ShortName => "P3Dv3";
         public ISimConfig SimulatorConfig { get; } = NullConfig.NullInstance;
+        public string FlightSimulatorPath { get; }
+        public string FSEXEVersion { get; }
 
-        public Prepar3Dv3()
+        public Prepar3Dv3(string fsLocation)
         {
             var cfgPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"Lockheed Martin\Prepar3D v3\Prepar3D.cfg");
             if (File.Exists(cfgPath))
                 SimulatorConfig = new P3DConfig(cfgPath);
+
+            FlightSimulatorPath = fsLocation;
+            if (File.Exists(Path.Combine(fsLocation, "prepar3d.exe")))
+                FSEXEVersion = FileVersionInfo.GetVersionInfo(Path.Combine(fsLocation, "prepar3d.exe")).ProductVersion;
         }
 
         public DateTime GetDateTime(ushort year, byte month, byte day, byte hour, byte minute, byte second, ushort doy) =>
@@ -121,12 +161,18 @@ namespace EW.FlightSimulator.Common.Data
         public string Name => "Prepar3D v4";
         public string ShortName => "P3Dv4";
         public ISimConfig SimulatorConfig { get; } = NullConfig.NullInstance;
+        public string FlightSimulatorPath { get; }
+        public string FSEXEVersion { get; }
 
-        public Prepar3Dv4()
+        public Prepar3Dv4(string fsLocation)
         {
             var cfgPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"Lockheed Martin\Prepar3D v4\Prepar3D.cfg");
             if (File.Exists(cfgPath))
                 SimulatorConfig = new P3DConfig(cfgPath);
+
+            FlightSimulatorPath = fsLocation;
+            if (File.Exists(Path.Combine(fsLocation, "prepar3d.exe")))
+                FSEXEVersion = FileVersionInfo.GetVersionInfo(Path.Combine(fsLocation, "prepar3d.exe")).ProductVersion;
         }
 
         public DateTime GetDateTime(ushort year, byte month, byte day, byte hour, byte minute, byte second, ushort doy) =>
@@ -138,6 +184,8 @@ namespace EW.FlightSimulator.Common.Data
         public string Name => "Unknown";
         public string ShortName => "Unknown";
         public ISimConfig SimulatorConfig { get; } = NullConfig.NullInstance;
+        public string FlightSimulatorPath { get; }
+        public string FSEXEVersion { get; }
 
         private static readonly Lazy<UnknownFlightSimulator> instance = new Lazy<UnknownFlightSimulator>(() => new UnknownFlightSimulator());
         private UnknownFlightSimulator() { }

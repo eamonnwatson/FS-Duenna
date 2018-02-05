@@ -22,18 +22,25 @@ namespace EW.FlightSimulator.Common.Config
         public string Message { get; private set; }
         public Config StressDamage { get; private set; }
         public Config UnlimitedFuel { get; private set; }
+        public FileInfo ConfigFile { get; }
 
         public P3DConfig(string filePath)
         {
             parser = new INIParser(filePath);
             if (File.Exists(filePath))
+            {
                 FileExists = true;
+                ConfigFile = new FileInfo(filePath);
+            }
 
-            Parse();
+            Parse(true);
         }
 
-        public void Parse()
+        public void Parse(bool force = false)
         {
+            if ((DateTime.UtcNow - LastUpdated).TotalSeconds < 300 && !force)
+                return;
+
             if (!FileExists)
             {
                 IsError = true;

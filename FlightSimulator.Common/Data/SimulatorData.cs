@@ -15,10 +15,7 @@ namespace EW.FlightSimulator.Common.Data
         internal SimulatorData() { }
 
         public override string ToString()
-        {
-            return $"{DataDateTime.ToString("yyyy-MM-dd hh:mm:ss")} : {Simulator} - {Aircraft} - {Weather} - {WatchDog.ToString()}";
-        }
-
+            => $"{DataDateTime.ToString("yyyy-MM-dd hh:mm:ss")} : {Simulator} - {Aircraft} - {Weather} - {WatchDog.ToString()}";
     }
 
     public class Simulator

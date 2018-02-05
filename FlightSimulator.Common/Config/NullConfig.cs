@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -16,16 +17,18 @@ namespace EW.FlightSimulator.Common.Config
         public bool IsError => false;
         public bool IsValid => false;
         public DateTime LastUpdated => DateTime.MinValue;
-        public string Message => string.Empty;
+        public string Message => "Unable to find simulator configuration file";
         public Config StressDamage => Config.NullConfig;
         public Config UnlimitedFuel => Config.NullConfig;
         public static NullConfig NullInstance => instance.Value;
+
+        public FileInfo ConfigFile => throw new NotImplementedException();
 
         private static readonly Lazy<NullConfig> instance = new Lazy<NullConfig>(() => new NullConfig());
 
         static NullConfig()
         { }
-        public void Parse()
+        public void Parse(bool force = false)
         { }
     }
 }

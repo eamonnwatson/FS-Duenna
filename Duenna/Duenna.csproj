@@ -44,9 +44,12 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="BaronRunningState.cs" />
     <Compile Include="Baton.cs" />
     <Compile Include="BatonArmedState.cs" />
+    <Compile Include="CrashedState.cs" />
     <Compile Include="DuennaConfiguration.cs" />
+    <Compile Include="EndState.cs" />
     <Compile Include="Enums\FlightStatus.cs" />
     <Compile Include="ImageBuilder.cs" />
     <Compile Include="InternetDateTime.cs" />
@@ -66,12 +69,15 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
+    <Compile Include="Rules\AircraftChangedRule.cs" />
     <Compile Include="Rules\CrashedRule.cs" />
     <Compile Include="Rules\FSINIRules.cs" />
     <Compile Include="Rules\IRule.cs" />
+    <Compile Include="Rules\JumpedRule.cs" />
     <Compile Include="Rules\OnGroundRule.cs" />
     <Compile Include="Rules\PausedRule.cs" />
     <Compile Include="Rules\ReadyRule.cs" />
+    <Compile Include="Rules\RefuelledRule.cs" />
     <Compile Include="Rules\RuleResult.cs" />
     <Compile Include="Rules\SimRateRule.cs" />
     <Compile Include="Rules\SlewRule.cs" />

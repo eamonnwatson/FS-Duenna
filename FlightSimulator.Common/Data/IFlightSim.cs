@@ -11,6 +11,8 @@ namespace EW.FlightSimulator.Common.Data
     {
         string Name { get; }
         string ShortName { get; }
+        string FlightSimulatorPath { get; }
+        string FSEXEVersion { get; }
         ISimConfig SimulatorConfig { get; }
         DateTime GetDateTime(ushort year, byte month, byte day, byte hour, byte minute, byte second, ushort doy);
     }

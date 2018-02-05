@@ -1,4 +1,5 @@
 ﻿using System;
+using System.IO;
 
 namespace EW.FlightSimulator.Common.Config
 {
@@ -15,7 +16,8 @@ namespace EW.FlightSimulator.Common.Config
         string Message { get; }
         Config StressDamage { get; }
         Config UnlimitedFuel { get; }
+        FileInfo ConfigFile { get; }
 
-        void Parse();
+        void Parse(bool force = false);
     }
 }

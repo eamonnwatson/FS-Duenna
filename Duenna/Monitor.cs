@@ -15,9 +15,9 @@ namespace EW.Duenna
     {
         #region Fields
         private readonly IFlightSimConnector connector;
-        private State state;
-        private DuennaConfiguration duennaConfiguration;
         private Baton baton;
+        private DuennaConfiguration duennaConfiguration;
+        private State state;
         #endregion
 
         public event EventHandler<MonitorEventArgs> DataReceived;
@@ -47,6 +47,11 @@ namespace EW.Duenna
         public void Stop()
             => connector.Close();
         
+        public void StartBaton()
+        {
+
+        }
+
         private void Sim_SimulatorDataReceived(object sender, SimEventArgs e)
         {
             var data = state.ProcessData(e.Data);

@@ -108,17 +108,13 @@ namespace EW.Duenna
 
         // stackoverflow.com/a/3294698/162671
         private static uint SwapEndianness(ulong x)
-        {
-            return (uint)(((x & 0x000000ff) << 24) +
-                           ((x & 0x0000ff00) << 8) +
-                           ((x & 0x00ff0000) >> 8) +
-                           ((x & 0xff000000) >> 24));
-        }
+            => (uint)(((x & 0x000000ff) << 24) + ((x & 0x0000ff00) << 8) +
+                      ((x & 0x00ff0000) >> 8) + ((x & 0xff000000) >> 24));
 
         private static InternetDateTime GetSystemTime()
-        {
-            return new InternetDateTime() { NetDateTime = DateTime.UtcNow, Type = DateTimeType.SYSTEM };
-        }
+            => new InternetDateTime() { NetDateTime = DateTime.UtcNow, Type = DateTimeType.SYSTEM };
 
+        public override string ToString()
+            => $"({Type}) {NetDateTime}"; 
     }
 }

@@ -14,6 +14,8 @@ namespace EW.Duenna.Rules
         {
             var result = new RuleResult();
 
+            data.Simulator.SimulatorVersion.SimulatorConfig.Parse();
+
             if (!data.Simulator.SimulatorVersion.SimulatorConfig.IsValid)
             {
                 result.Message = "FS INI Invalid" + Environment.NewLine + data.Simulator.SimulatorVersion.SimulatorConfig.Message;

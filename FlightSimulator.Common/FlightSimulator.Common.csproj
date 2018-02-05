@@ -70,6 +70,7 @@
     <Compile Include="Units\Latitude.cs" />
     <Compile Include="Units\Longtitude.cs" />
     <Compile Include="Units\Mass.cs" />
+    <Compile Include="Units\FSMath.cs" />
     <Compile Include="Units\Pressure.cs" />
     <Compile Include="Units\Temperature.cs" />
     <Compile Include="Units\Velocity.cs" />

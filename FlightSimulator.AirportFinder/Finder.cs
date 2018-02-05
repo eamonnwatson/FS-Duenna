@@ -23,7 +23,7 @@ namespace EW.FlightSimulator.AirportFinder
         private static Airport lastAirport;
         private static IFlightSim versionLoaded;
         private static long msLastRun;
-
+        
         private const int INTERVAL = 30;
 
         #region Properties
@@ -31,7 +31,7 @@ namespace EW.FlightSimulator.AirportFinder
         /// <summary>
         /// Returns the current DLL Version.
         /// </summary>
-        public static Version DLLVersion { get { return Assembly.GetExecutingAssembly().GetName().Version; } }
+        public static Version DLLVersion { get { return Assembly.GetExecutingAssembly().GetName(false).Version; } }
 
         /// <summary>
         /// Returns the version of the database included in the DLL

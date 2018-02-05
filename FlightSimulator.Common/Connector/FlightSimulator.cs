@@ -119,11 +119,6 @@ namespace EW.FlightSimulator.Common.Connector
         public IFlightSim FSVersion { get; private set; }
 
         /// <summary>
-        /// The Path of Flight Simulator currently connected to.
-        /// </summary>
-        public string FlightSimulatorPath { get; private set; }
-
-        /// <summary>
         /// Creates new instance of Flight Simulator Connector with default polling time of 50 ms
         /// </summary>
         public FSUIPCConnector() : this(50)
@@ -155,8 +150,7 @@ namespace EW.FlightSimulator.Common.Connector
                 FSUIPCConnection.Open();
                 FSUIPCConnection.Process("~initial");
 
-                FSVersion = factory.GetFlightSim(ofSimVersion.Value, ofSimSpecificVersion.Value);
-                FlightSimulatorPath = ofFSLocation.Value;
+                FSVersion = factory.GetFlightSim(ofSimVersion.Value, ofSimSpecificVersion.Value, ofFSLocation.Value);
 
                 payload = FSUIPCConnection.PayloadServices;
                 stats = FSUIPCConnection.Statistics;

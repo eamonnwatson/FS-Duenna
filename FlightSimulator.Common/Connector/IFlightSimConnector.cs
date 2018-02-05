@@ -14,7 +14,6 @@ namespace EW.FlightSimulator.Common.Connector
         event EventHandler<SimErrorArgs> SimulatorError;
 
         IFlightSim FSVersion { get; }
-        string FlightSimulatorPath { get; }
         void Open();
         void Close();
         void SetAutopilot(bool value);

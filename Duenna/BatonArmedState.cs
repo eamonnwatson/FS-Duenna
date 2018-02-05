@@ -4,20 +4,52 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using EW.Duenna.Enums;
+using EW.Duenna.Rules;
 using EW.FlightSimulator.Common.Data;
 
 namespace EW.Duenna
 {
     class BatonArmedState : State
     {
-        public BatonArmedState(Baton baton, DuennaConfiguration duennaConfiguration) : base(baton, duennaConfiguration)
+        private IRule[] rules = new IRule[]
         {
-        }
+            new SlewRule(),
+            new PausedRule(FlightStatus.INVALID),
+            new CrashedRule(),
+            new SimRateRule(),
+            new OnGroundRule(),
+            new ReadyRule(),
+            new FSINIRule(),
+        };
+
+        public BatonArmedState(Baton baton, DuennaConfiguration duennaConfiguration) : base(baton, duennaConfiguration)
+        { }
 
         protected override State GetState(SimulatorData data)
         {
             // Default to caution status in baton armed state
             mData.FlightStatus = FlightStatus.CAUTION;
+
+            foreach (var item in rules)
+            {
+                var result = item.ProcessRule(data);
+                if (!string.IsNullOrWhiteSpace(result.Message))
+                    mData.Messages.Add(result.Message);
+
+                if (result.Status > mData.FlightStatus)
+                    mData.FlightStatus = result.Status;
+
+            }
+
+            if (data.Aircraft.GroundSpeed.TotalKnots > 50 && mData.FlightStatus == FlightStatus.CAUTION)
+            {
+                baton.StartBaton(data);
+                return new BatonRunningState(baton, configuration);
+            }
+                
+
+            if (data.Aircraft.GroundSpeed.TotalKnots < 5 || mData.FlightStatus == FlightStatus.INVALID)
+                return new PreBatonState(baton, configuration);
 
             return this;
         }
