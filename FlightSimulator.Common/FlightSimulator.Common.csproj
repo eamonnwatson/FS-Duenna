@@ -51,9 +51,11 @@
     <Compile Include="Config\ISimConfig.cs" />
     <Compile Include="Config\NullConfig.cs" />
     <Compile Include="Config\P3DConfig.cs" />
+    <Compile Include="Data\AircraftConfig.cs" />
     <Compile Include="Connector\FlightSimFactory.cs" />
     <Compile Include="Connector\FlightSimulator.cs" />
     <Compile Include="Connector\FlightSimulatorException.cs" />
+    <Compile Include="Data\IAircraftConfig.cs" />
     <Compile Include="Connector\IFlightSimConnector.cs" />
     <Compile Include="Connector\SimEventArgs.cs" />
     <Compile Include="Data\Airport.cs" />
@@ -70,7 +72,7 @@
     <Compile Include="Units\Latitude.cs" />
     <Compile Include="Units\Longtitude.cs" />
     <Compile Include="Units\Mass.cs" />
-    <Compile Include="Units\FSMath.cs" />
+    <Compile Include="FSMath.cs" />
     <Compile Include="Units\Pressure.cs" />
     <Compile Include="Units\Temperature.cs" />
     <Compile Include="Units\Velocity.cs" />

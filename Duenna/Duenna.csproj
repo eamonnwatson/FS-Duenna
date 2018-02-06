@@ -71,7 +71,7 @@
     </Compile>
     <Compile Include="Rules\AircraftChangedRule.cs" />
     <Compile Include="Rules\CrashedRule.cs" />
-    <Compile Include="Rules\FSINIRules.cs" />
+    <Compile Include="Rules\FSINIRule.cs" />
     <Compile Include="Rules\IRule.cs" />
     <Compile Include="Rules\JumpedRule.cs" />
     <Compile Include="Rules\OnGroundRule.cs" />

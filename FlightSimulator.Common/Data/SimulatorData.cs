@@ -48,6 +48,7 @@ namespace EW.FlightSimulator.Common.Data
 
     public class Aircraft
     {
+        public IAircraftConfig AircraftConfig { get; internal set; }
         public string Name { get; internal set; }
         public string AirFileName { get; internal set; }
         public ushort AirFileChangedCount { get; internal set; }

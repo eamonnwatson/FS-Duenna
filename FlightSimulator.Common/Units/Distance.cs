@@ -216,8 +216,8 @@ namespace EW.FlightSimulator.Common.Units
         #endregion
         #endregion
 
-        public int CompareTo(Distance other) =>
-            metres.CompareTo(other.metres);
+        public int CompareTo(Distance other) 
+            => metres.CompareTo(other.metres);
 
     }
 }

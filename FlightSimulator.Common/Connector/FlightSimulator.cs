@@ -16,72 +16,72 @@ namespace EW.FlightSimulator.Common.Connector
     public sealed class FSUIPCConnector : IFlightSimConnector, IDisposable
     {
         #region OFFSETS
-        Offset<int> ofcurrentGA                 = new Offset<int>("~monitor", 0x0020); // READ ONLY
-        Offset<byte> ofSecond                   = new Offset<byte>("~monitor", 0x023A); //RW
-        Offset<byte> ofZuluHour                 = new Offset<byte>("~monitor", 0x023B); //RW
-        Offset<byte> ofZuluMinute               = new Offset<byte>("~monitor", 0x023C); //RW
-        Offset<byte> ofzuluDay                  = new Offset<byte>("~monitor", 0x023D); // READ ONLY / FSX ONLY
-        Offset<ushort> ofdayOfYear              = new Offset<ushort>("~monitor", 0x023E); // RW
-        Offset<ushort> ofzuluYear               = new Offset<ushort>("~monitor", 0x0240); // RW
-        Offset<byte> ofzuluMonth                = new Offset<byte>("~monitor", 0x0242);  // READ ONLY / FSX ONLY
-        Offset<byte> ofzuluDayofWeek            = new Offset<byte>("~monitor", 0x0243); // READ ONLY // FSX ONLY
-        Offset<byte> oflocalMonth               = new Offset<byte>("~monitor", 0x0244); // READ ONLY / FSX ONLY
-        Offset<byte> oflocalDayofMonth          = new Offset<byte>("~monitor", 0x0245); //READ ONLY / FSX ONLY
-        Offset<short> oftimeOffset              = new Offset<short>("~monitor", 0x0246); // RW
-        Offset<ushort> ofseason                 = new Offset<ushort>("~monitor", 0x0248); // RW
-        Offset<short> ofpaused                  = new Offset<short>("~monitor", 0x0264); // READ ONLY
-        Offset<short> ofcurrentMagVar           = new Offset<short>("~monitor", 0x02A0); // READ ONLY
-        Offset<int> ofcurrentGS                 = new Offset<int>("~monitor", 0x02B4);  // READ ONLY
-        Offset<int> ofcurrentTAS                = new Offset<int>("~monitor", 0x02B8);  // READ ONLY
-        Offset<int> ofcurrentIAS                = new Offset<int>("~monitor", 0x02BC);  // READ ONLY
-        Offset<uint> ofcurrentBPA               = new Offset<uint>("~monitor", 0x02C4); // READ ONLY
-        Offset<int> ofcurrentVS                 = new Offset<int>("~monitor", 0x02C8);  // READ ONLY
-        Offset<ushort> ofaltimeterSetting       = new Offset<ushort>("~monitor", 0x0330);  // RW
-        Offset<short> ofonGround                = new Offset<short>("~monitor", 0x0366); // READ ONLY
-        Offset<byte> ofstallWarning             = new Offset<byte>("~monitor", 0x036C);  // READ ONLY
-        Offset<byte> ofoverspeed                = new Offset<byte>("~monitor", 0x036D);  // READ ONLY
-        Offset<ushort> ofreliability            = new Offset<ushort>("~monitor", 0x0372); // RW
-        Offset<long> ofcurrentLatitude          = new Offset<long>("~monitor", 0x0560);  // RW
-        Offset<long> ofcurrentLongitude         = new Offset<long>("~monitor", 0x0568); // RW
-        Offset<long> ofcurrentAltitude          = new Offset<long>("~monitor", 0x0570); // RW
-        Offset<int> ofcurrentPitch              = new Offset<int>("~monitor", 0x0578);  // RW
-        Offset<int> ofcurrentBank               = new Offset<int>("~monitor", 0x057C); // RW
-        Offset<uint> ofcurrentHDG               = new Offset<uint>("~monitor", 0x0580);  // RW
-        Offset<ushort> ofslew                   = new Offset<ushort>("~monitor", 0x05DC); // RW
-        Offset<byte> ofengineType               = new Offset<byte>("~monitor", 0x0609); // READ ONLY
-        Offset<uint> ofapAvail                  = new Offset<uint>("~monitor", 0x0764);
-        Offset<uint> ofMonitorAP                = new Offset<uint>("~monitor", 0x07BC);
-        Offset<ushort> ofcrashDetection         = new Offset<ushort>("~monitor", 0x0830); // RW
-        Offset<byte> ofcrashDetectionFSX        = new Offset<byte>("~monitor", 0x0832); // READ ONLY
-        Offset<short> ofcrashed                 = new Offset<short>("~monitor", 0x0840); // READ ONLY
-        Offset<short> ofengineCount             = new Offset<short>("~monitor", 0x0AEC);  // READ ONLY
-        Offset<short> ofsimulationRate          = new Offset<short>("~monitor", 0x0C1A); // RW
-        Offset<ushort> ofrealism                = new Offset<ushort>("~monitor", 0x0C44); // RW
-        Offset<short> ofvisibility              = new Offset<short>("~monitor", 0x0E8A); // Statute Miles
-        Offset<short> ofoat                     = new Offset<short>("~monitor", 0x0E8C); // Centigrade
-        Offset<short> ofdewPoint                = new Offset<short>("~monitor", 0x0E8E); // Centigrade
-        Offset<ushort> ofwindSpeed              = new Offset<ushort>("~monitor", 0x0E90); // knots
-        Offset<ushort> ofwindDirection          = new Offset<ushort>("~monitor", 0x0E92); // degrees MAG for surface layer, degrees TRUE for others
-        Offset<ushort> ofcloudBase              = new Offset<ushort>("~monitor", 0x0EA4); // Metres
-        Offset<ushort> ofcloudCover             = new Offset<ushort>("~monitor", 0x0EA6); // Oktas of 65535
-        Offset<ushort> ofpressure               = new Offset<ushort>("~monitor", 0x0EC6); // millibars
-        Offset<ushort> ofsurfaceTurbuluence     = new Offset<ushort>("~monitor", 0x0F76);  // 0 - 255 scale, 0 none - 255 severe
-        Offset<ushort> ofsurfaceGusts           = new Offset<ushort>("~monitor", 0x0F78);  // knots
-        Offset<byte> oftod                      = new Offset<byte>("~monitor", 0x115E); // READ ONLY
-        Offset<uint> ofcurrentMach              = new Offset<uint>("~monitor", 0x11C6); // READ ONLY
-        Offset<byte> ofairportNameDisplay       = new Offset<byte>("~monitor", 0x305D); // READ ONLY
-        Offset<ushort> ofairFileChange          = new Offset<ushort>("~monitor", 0x32FC); // RW
-        Offset<byte> ofready                    = new Offset<byte>("~monitor", 0x3364); // READ ONLY
-        Offset<byte> ofpausedInMenu             = new Offset<byte>("~monitor", 0x3365); // READ ONLY
-        Offset<double> ofcurrentPressureAlt     = new Offset<double>("~monitor", 0x34B0); // READ ONLY
-        Offset<string> ofairFile                = new Offset<string>("~monitor", 0x3C00, 256); //READ ONLY
-        Offset<string> ofaircraftName           = new Offset<string>("~monitor", 0x3D00, 256); // READ ONLY
+        Offset<int> ofcurrentGA                 = new Offset<int>("~monitor", 0x0020); // READ ONLY                 - Ground elevation (in metres * 256)
+        Offset<byte> ofSecond                   = new Offset<byte>("~monitor", 0x023A); //RW                        - Clock Sec 0-59
+        Offset<byte> ofZuluHour                 = new Offset<byte>("~monitor", 0x023B); //RW                        - Zulu Hour 0-23
+        Offset<byte> ofZuluMinute               = new Offset<byte>("~monitor", 0x023C); //RW                        - Zulu Minute 0-59
+        Offset<byte> ofzuluDay                  = new Offset<byte>("~monitor", 0x023D); // READ ONLY / FSX ONLY     - Zulu day of month (FSX only) Counts from 1 not 0
+        Offset<ushort> ofdayOfYear              = new Offset<ushort>("~monitor", 0x023E); // RW                     - Day of year Counts from 1 not 0
+        Offset<ushort> ofzuluYear               = new Offset<ushort>("~monitor", 0x0240); // RW                     - Zulu Year
+        Offset<byte> ofzuluMonth                = new Offset<byte>("~monitor", 0x0242);  // READ ONLY / FSX ONLY    - Zulu month of year (FSX only)
+        Offset<byte> ofzuluDayofWeek            = new Offset<byte>("~monitor", 0x0243); // READ ONLY // FSX ONLY    - Zulu day of week (FSX only)
+        Offset<byte> oflocalMonth               = new Offset<byte>("~monitor", 0x0244); // READ ONLY / FSX ONLY     - Local month of year (FSX only)
+        Offset<byte> oflocalDayofMonth          = new Offset<byte>("~monitor", 0x0245); //READ ONLY / FSX ONLY      - Local day of month (FSX only)
+        Offset<short> oftimeOffset              = new Offset<short>("~monitor", 0x0246); // RW                      - Time Zone offset to Zulu (minutes) (#/60) (Determines local time from Zulu and aircraft position (+ve=behind Zulu, -ve=ahead))
+        Offset<ushort> ofseason                 = new Offset<ushort>("~monitor", 0x0248); // RW                     - Season (0=winter, 1=spring, 2=summer, 3=fall)
+        Offset<short> ofpaused                  = new Offset<short>("~monitor", 0x0264); // READ ONLY               - Pause flag (0=Running, 1=Paused)
+        Offset<short> ofcurrentMagVar           = new Offset<short>("~monitor", 0x02A0); // READ ONLY               - MagVar (#*360/65536) (-ve is West, +ve East. Convert Mag to True by adding this, True to Mag by subracting it.)
+        Offset<int> ofcurrentGS                 = new Offset<int>("~monitor", 0x02B4);  // READ ONLY                - Ground Speed (#*3600/65536/1852) ((Metres/sec) * 65536. Not valid in Slew mode! Expression shown converts this to knots, i.e. knots = (#/65536) * (3600/1852))
+        Offset<int> ofcurrentTAS                = new Offset<int>("~monitor", 0x02B8);  // READ ONLY                - True Air Speed (#/128) (Knots * 128)
+        Offset<int> ofcurrentIAS                = new Offset<int>("~monitor", 0x02BC);  // READ ONLY                - Indicated Air Speed (#/128) (Knots * 128)
+        Offset<uint> ofcurrentBPA               = new Offset<uint>("~monitor", 0x02C4); // READ ONLY                - Barber pole airspeed (#/128) (Knots * 128)
+        Offset<int> ofcurrentVS                 = new Offset<int>("~monitor", 0x02C8);  // READ ONLY                - Vertical speed (#*60*3.28084/256) (VSI / 256 = VS per sec (in meters))
+        Offset<ushort> ofaltimeterSetting       = new Offset<ushort>("~monitor", 0x0330);  // RW                    - Altimeter setting (mb) (#/16) (millibars (hPa) * 16, this is the "Kollsman" window setting on the altimeter)
+        Offset<short> ofonGround                = new Offset<short>("~monitor", 0x0366); // READ ONLY               - Plane on ground (0=Airborne, 1=On Ground (NB not changed in Slew mode))
+        Offset<byte> ofstallWarning             = new Offset<byte>("~monitor", 0x036C);  // READ ONLY               - Stall Warning (0=Inactive, 1=Stalling)
+        Offset<byte> ofoverspeed                = new Offset<byte>("~monitor", 0x036D);  // READ ONLY               - Overspeed Warning (0=Inactive, 1=Overspeeding)
+        Offset<ushort> ofreliability            = new Offset<ushort>("~monitor", 0x0372); // RW                     - Reliabillity % (0-100%)
+        Offset<long> ofcurrentLatitude          = new Offset<long>("~monitor", 0x0560);  // RW                      - Latitude of aircraft (#*90/(10001750*65536*65536)) (-ve for South, +ve for North. See expression for conversion. Can be written to move aircraft: in FS2002 only in slew or pause states)
+        Offset<long> ofcurrentLongitude         = new Offset<long>("~monitor", 0x0568); // RW                       - Longitude of aircraft (#*360/(65536*65536*65536*65536))) (-ve for West, +ve for East. See expression for conversion. Can be written to move aircraft: in FS2002 only in slew or pause states)
+        Offset<long> ofcurrentAltitude          = new Offset<long>("~monitor", 0x0570); // RW                       - Altitude of aircraft (#*3.28084/(65536*65536)) (AGL. Can be written to move aircraft: in FS2002 only in slew or pause states)
+        Offset<int> ofcurrentPitch              = new Offset<int>("~monitor", 0x0578);  // RW                       - Pitch (#*360/(65536*65536)) (0=level, -ve=pictch up, +ve=pitch down, degrees. (Only settable in Slew mode except in FS2004))
+        Offset<int> ofcurrentBank               = new Offset<int>("~monitor", 0x057C); // RW                        - Bank (#*360/(65536*65536)) (-ve right bank, +ve left bank. Only settable in slew mode except in FS2004)
+        Offset<uint> ofcurrentHDG               = new Offset<uint>("~monitor", 0x0580);  // RW                      - Heading (#*360/(65536*65536)) (Slew-mode needs to be active to set heading except in FS2004)
+        Offset<ushort> ofslew                   = new Offset<ushort>("~monitor", 0x05DC); // RW                     - Slew Mode (0=not slew mode, 1=slew mode)
+        Offset<byte> ofengineType               = new Offset<byte>("~monitor", 0x0609); // READ ONLY                - Engine type (0=Piston (and some Helos using the pistom model), 1=Jet, 2=Sailplane, 3=Helo, 4=Rocket, 5=Turboprop)
+        Offset<uint> ofapAvail                  = new Offset<uint>("~monitor", 0x0764); //                          - Autopilot available (0=no autopilot, 1=A/P available)
+        Offset<uint> ofMonitorAP                = new Offset<uint>("~monitor", 0x07BC); //                          - AP Master Switch (0=Off, 1=Active)
+        Offset<ushort> ofcrashDetection         = new Offset<ushort>("~monitor", 0x0830); // RW                     - Crash detection (0=Ignore Crash, 1=Detect Crash and restart, 2=Detect Crash and show Graph (last is not applicable to FS2002/4))
+        Offset<byte> ofcrashDetectionFSX        = new Offset<byte>("~monitor", 0x0832); // READ ONLY                - FSX Crash detection (0=Ignore Crash, 1=Detect Crash)
+        Offset<short> ofcrashed                 = new Offset<short>("~monitor", 0x0840); // READ ONLY               - Crashed (0=Everything ok, 1=Crashed)
+        Offset<short> ofengineCount             = new Offset<short>("~monitor", 0x0AEC);  // READ ONLY              - Number of engines 
+        Offset<short> ofsimulationRate          = new Offset<short>("~monitor", 0x0C1A); // RW                      - Simulation rate (#/256) (256 = 1X. You can stop simulation by setting 0 here)
+        Offset<ushort> ofrealism                = new Offset<ushort>("~monitor", 0x0C44); // RW                     - Realism 0-100% (0-100)
+        Offset<short> ofvisibility              = new Offset<short>("~monitor", 0x0E8A); // Statute Miles           - Current visibillity (#/100) (Statute miles * 100)
+        Offset<short> ofoat                     = new Offset<short>("~monitor", 0x0E8C); // Centigrade              - OAT (#/256) (C * 256)
+        Offset<short> ofdewPoint                = new Offset<short>("~monitor", 0x0E8E); // Centigrade              - Dew point (#/256) (C * 256)
+        Offset<ushort> ofwindSpeed              = new Offset<ushort>("~monitor", 0x0E90); // knots                  - Ambient wind speed (knots)
+        Offset<ushort> ofwindDirection          = new Offset<ushort>("~monitor", 0x0E92); //                        - Ambient wind direction (#*360/65536) (65536 = 360, N.B. Degrees MAG for surface layer, TRUE for others (see 0EEE for altitude))
+        Offset<ushort> ofcloudBase              = new Offset<ushort>("~monitor", 0x0EA4); // Metres                 - Lower cloud base (#*3.28084) (metres AMSL)
+        Offset<ushort> ofcloudCover             = new Offset<ushort>("~monitor", 0x0EA6); // Oktas of 65535         - Lower cloud cover ((#+1)/8192) (65535=overcast, then steps to 0 clear)
+        Offset<ushort> ofpressure               = new Offset<ushort>("~monitor", 0x0EC6); // millibars              - Pressure (QNH) (#/16) (mb * 16)
+        Offset<ushort> ofsurfaceTurbuluence     = new Offset<ushort>("~monitor", 0x0F76);  // 0 - 255 scale         - Surface wind turbulence (0-255?)
+        Offset<ushort> ofsurfaceGusts           = new Offset<ushort>("~monitor", 0x0F78);  // knots                 - Surface wind gusts (NZ=gusts enabled)
+        Offset<byte> oftod                      = new Offset<byte>("~monitor", 0x115E); // READ ONLY                - Time of Day Indicator (1=Day, 2=Dusk/Dawn, 4=Night)
+        Offset<uint> ofcurrentMach              = new Offset<uint>("~monitor", 0x11C6); // READ ONLY                - Mach speed (#/20480)
+        Offset<byte> ofairportNameDisplay       = new Offset<byte>("~monitor", 0x305D); // READ ONLY                - 
+        Offset<ushort> ofairFileChange          = new Offset<ushort>("~monitor", 0x32FC); // RW                     - AIR file change counter (Incremented by 1 when AIR file pathname at 3C00 changes)
+        Offset<byte> ofready                    = new Offset<byte>("~monitor", 0x3364); // READ ONLY                - FS2004 ready to fly flag (FS2004, zero = ready to fly (always zero before FS2004))
+        Offset<byte> ofpausedInMenu             = new Offset<byte>("~monitor", 0x3365); // READ ONLY                - Paused in menu flag (NZ means FS is in a menu or frozen whilst a resulting amodal dialogue is used)
+        Offset<double> ofcurrentPressureAlt     = new Offset<double>("~monitor", 0x34B0); // READ ONLY              - Pressure altitude (metres) (This is the indicated altitude when the altimeter Kollsman setting is 1013.2 hPa (29.92").)
+        Offset<string> ofairFile                = new Offset<string>("~monitor", 0x3C00, 256); //READ ONLY          - Current AIR file (String up to 256 bytes, zero terminated, giving pathname of current AIR file, from "Aircraft\" .... to ..." .AIR". Priovided by FSUIPC.)
+        Offset<string> ofaircraftName           = new Offset<string>("~monitor", 0x3D00, 256); // READ ONLY         - Aircraft name string (String of up to 256 characters giving the current aircraft name (in FS2k only).)
 
-        Offset<uint> ofSetAP                    = new Offset<uint>("~ap", 0x07BC);
+        Offset<uint> ofSetAP                    = new Offset<uint>("~ap", 0x07BC); //                               - AP Master Switch (0=Off, 1=Active)
 
-        Offset<byte> ofSimSpecificVersion       = new Offset<byte>("~initial", 0x3124);
-        Offset<ushort> ofSimVersion             = new Offset<ushort>("~initial", 0x3308);
-        Offset<string> ofFSLocation             = new Offset<string>("~initial", 0x3E00, 256);
+        Offset<byte> ofSimSpecificVersion       = new Offset<byte>("~initial", 0x3124); //                          - 
+        Offset<ushort> ofSimVersion             = new Offset<ushort>("~initial", 0x3308); //                        - FS version (1=FS98, 2=FS2K, 3=CFS2, 4=CFS1, 5=reserved, 6=FS2002, 7=FS2004, 8=FSX, 9=ESP, 10=P3D)
+        Offset<string> ofFSLocation             = new Offset<string>("~initial", 0x3E00, 256); //                   - Folder path to Flight Sim (Provides full path details to the main FS folder, in UNC ("Iniversal Naming convention") format when the PC is on a Windows Network, so remote applications can still find it.  (UNC form is \\pcname\ ....). The path ends in a '\' character and zero terminator. (Max total length is 256))
 
         Offset<byte> ofSetSecond                = new Offset<byte>("~settime", 0x023A, true);
         Offset<byte> ofSetZuluHour              = new Offset<byte>("~settime", 0x023B, true); 
@@ -89,11 +89,15 @@ namespace EW.FlightSimulator.Common.Connector
         Offset<ushort> ofSetdayOfYear           = new Offset<ushort>("~settime", 0x023E, true);
         Offset<ushort> ofSetzuluYear            = new Offset<ushort>("~settime", 0x0240, true);
 
+        Offset<string> ofDisplayMessage         = new Offset<string>("~displaytext", 0x3380, 128, true); //         - Text display in FS (128 byte area, containing messages intercepted by AdvDisplay (if running). Also, can write messages for display here, then set delay/scroll option in 32FA.)
+        Offset<short> ofDisplayDuration         = new Offset<short>("~displaytext", 0x32FA, true); //               - Writes to here makes FSUIPC display the last string written to 3380. The value written here is the Delay time, in seconds, till the message is cleared(0=leave till replaced), or -1 for scrolling(if that option is set in FS).
+
         #endregion
 
         private bool errorOccured;
         private int syncObject;
         private string fsuipcVersionString;
+        private string aircraftName;
 
         private FlightSimFactory factory = new FlightSimFactory();
         private DateTime errorStarted;
@@ -117,6 +121,11 @@ namespace EW.FlightSimulator.Common.Connector
         /// The Version of Flight simulator currently connected to.  Will return UNKNOWN if not connected.
         /// </summary>
         public IFlightSim FSVersion { get; private set; }
+
+        /// <summary>
+        /// The currently loaded Aircraft config file.
+        /// </summary>
+        public IAircraftConfig AircraftConfig { get; private set; }
 
         /// <summary>
         /// Creates new instance of Flight Simulator Connector with default polling time of 50 ms
@@ -200,6 +209,7 @@ namespace EW.FlightSimulator.Common.Connector
             FSUIPCConnection.DeleteGroup("~monitor");
             FSUIPCConnection.DeleteGroup("~ap");
             FSUIPCConnection.DeleteGroup("~settime");
+            FSUIPCConnection.DeleteGroup("~displaytext");
 
             payload = null;
             stats = null;
@@ -254,7 +264,46 @@ namespace EW.FlightSimulator.Common.Connector
 
         }
 
+        public void DisplayMessage(string message, short duration)
+        {
+            ofDisplayDuration.Value = duration;
+            ofDisplayMessage.Value = message;
 
+            try
+            {
+                FSUIPCConnection.Process("~displaytext");
+            }
+            catch (FSUIPCException ex)
+            {
+                var fsEX = new FlightSimulatorException("Error occured setting display text", ex);
+                exceptionList.Add(fsEX);
+                throw fsEX;
+            }
+        }
+
+        public void FillFuel()
+        {
+
+            try
+            {
+                payload.RefreshData();
+
+                foreach (var tank in payload.FuelTanks)
+                {
+                    tank.LevelPercentage = 1;
+                }
+
+                payload.WriteChanges();
+            }
+            catch (FSUIPCException ex)
+            {
+                var fsEX = new FlightSimulatorException("Error occured setting fuel level", ex);
+                exceptionList.Add(fsEX);
+                throw fsEX;
+            }
+        }
+
+        #region PRIVATE_METHODS
         private void Timer_Elapsed(object sender, ElapsedEventArgs e)
         {
             // Make sure this routine is only ever entered by one thread.  If this routine hasn't completed when it runs again it will be skipped
@@ -321,19 +370,27 @@ namespace EW.FlightSimulator.Common.Connector
             try
             {
                 FSUIPCConnection.Process("~monitor");
+                payload.RefreshData();
             }
             catch (FSUIPCException ex)
             {
                 throw new FlightSimulatorException("An Error occured processing the data", ex);
             }
 
+            // get aircraft config data
+            if (aircraftName != ofaircraftName.Value)
+            {
+                aircraftName = ofaircraftName.Value;
+                AircraftConfig = new AircraftConfig(FSVersion.FlightSimulatorPath, ofairFile.Value);
+            }
+            
             var values = new Dictionary<string, object>();
 
             var dtZulu = FSVersion.GetDateTime(ofzuluYear.Value, ofzuluMonth.Value, ofzuluDay.Value, ofZuluHour.Value, ofZuluMinute.Value, ofSecond.Value, ofdayOfYear.Value);
             var dtLocal = dtZulu.AddMinutes(-oftimeOffset.Value);
             var tod = GetTimeOfDay(FSVersion, oftod.Value, dtLocal);
 
-            var builder = new SimDataBuilder(FSVersion);
+            var builder = new SimDataBuilder(FSVersion, AircraftConfig);
 
             var data = builder
                 .AddFSUIPCData(fsuipcVersion, fsuipcVersionString, FSUIPCConnection.DLLVersion, FSUIPCConnection.IsConnectedToWideClient)
@@ -388,6 +445,7 @@ namespace EW.FlightSimulator.Common.Connector
             }
 
         }
-        
+        #endregion
+
     }
 }

@@ -58,5 +58,13 @@ namespace EW.FlightSimulator.Common
             return angle * (180.0 / Math.PI);
         }
 
+        internal static void UpdateDictionary<TKey, TValue>(this IDictionary<TKey, TValue> dictionary, TKey key, TValue value)
+        {
+            if (dictionary.ContainsKey(key))
+                dictionary[key] = value;
+            else
+                dictionary.Add(key, value);
+        }
+
     }
 }

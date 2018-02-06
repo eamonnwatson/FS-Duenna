@@ -20,8 +20,8 @@ namespace EW.FlightSimulator.Common.Units
             Long = longitude;
         }
 
-        public override string ToString() =>
-            Lat.ToString(true, "s", 3) + ", " + Long.ToString(true, "s", 3);
+        public override string ToString() 
+            => Lat.ToString(true, "s", 3) + ", " + Long.ToString(true, "s", 3);
 
         public Distance DistanceTo(GeoPosition target)
         {
@@ -76,21 +76,21 @@ namespace EW.FlightSimulator.Common.Units
             else { return Cardinal.S; }
         }
 
-        public static bool operator ==(GeoPosition left, GeoPosition right) =>
-            (ReferenceEquals(left, null) && ReferenceEquals(right, null)) ||
-            (!ReferenceEquals(left, null) && left.Equals(right));
+        public static bool operator ==(GeoPosition left, GeoPosition right) 
+            => (ReferenceEquals(left, null) && ReferenceEquals(right, null)) ||
+               (!ReferenceEquals(left, null) && left.Equals(right));
 
-        public static bool operator !=(GeoPosition left, GeoPosition right) =>
-            !(left == right);
+        public static bool operator !=(GeoPosition left, GeoPosition right) 
+            => !(left == right);
 
-        public override bool Equals(object obj) =>
-            obj is GeoPosition && Equals((GeoPosition)obj);
+        public override bool Equals(object obj) 
+            => obj is GeoPosition && Equals((GeoPosition)obj);
 
-        public override int GetHashCode() =>
-            Lat.GetHashCode() ^ Long.GetHashCode();
+        public override int GetHashCode() 
+            => Lat.GetHashCode() ^ Long.GetHashCode();
 
-        public bool Equals(GeoPosition other) =>
-            other != null && Lat == other.Lat && Long == other.Long;
+        public bool Equals(GeoPosition other) 
+            => other != null && Lat == other.Lat && Long == other.Long;
 
     }
 }

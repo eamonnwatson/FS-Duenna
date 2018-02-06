@@ -1,4 +1,6 @@
-﻿using EW.FlightSimulator.AirportFinder;
+﻿using EW.Duenna.Enums;
+using EW.FlightSimulator.AirportFinder;
+using EW.FlightSimulator.Common;
 using EW.FlightSimulator.Common.Data;
 using EW.FlightSimulator.Common.Units;
 using System;
@@ -12,15 +14,18 @@ namespace EW.Duenna
     class Baton
     {
         public bool IsStarted { get; private set; } = false;
+
         private Sim flightSimulator;
         private Aircraft aircraft;
         private Location startLocation;
         private Location endLocation;
         private IList<FlightPoint> points;
+        private IList<FlightError> errors;
 
         public Baton()
         {
             points = new List<FlightPoint>();
+            errors = new List<FlightError>();
         }
 
         public void StartBaton(SimulatorData data, Airport airport)
@@ -62,25 +67,8 @@ namespace EW.Duenna
 
         public void LogPoint(SimulatorData data)
         {
-            var point = new FlightPoint()
-            {
-                Altitude = data.Aircraft.TrueAltitude,
-                Bank = data.Aircraft.Bank,
-                Fuel = data.Aircraft.FuelWeight,
-                GS = data.Aircraft.GroundSpeed,
-                Heading = data.Aircraft.Heading,
-                IAS = data.Aircraft.IndicatedAirspeed,
-                Mach = data.Aircraft.Mach,
-                OnGround = data.Aircraft.OnGround,
-                Pitch = data.Aircraft.Pitch,
-                PointDateTime = DateTime.UtcNow,
-                Position = data.Aircraft.Position,
-                TAS = data.Aircraft.TrueAirspeed,
-                VS = data.Aircraft.VerticalSpeed,
-                WindDirection = data.Weather.WindDirection,
-                WindSpeed = data.Weather.WindSpeed
-            };
 
+            var point = GetFlightPoint(data);
             // Log points
             // Every 1 second on ground
             // Every 5 seconds below 1000 ft AGL
@@ -104,7 +92,7 @@ namespace EW.Duenna
                     logPoint = true;
                 else if (!data.Aircraft.OnGround && altitude > 1000 && seconds >= 30 && Math.Abs((data.Aircraft.TrueAltitude - lastPoint.Altitude).TotalFeet) > 1000)
                     logPoint = true;
-                else if (!data.Aircraft.OnGround && altitude > 1000 && seconds >= 30 && Math.Abs(CalculateHeading(lastPoint.Heading, data.Aircraft.Heading)) >= 2)
+                else if (!data.Aircraft.OnGround && altitude > 1000 && seconds >= 30 && Math.Abs(FSMath.CalculateHeading(lastPoint.Heading, data.Aircraft.Heading)) >= 2)
                     logPoint = true;
                 else if (!data.Aircraft.OnGround && altitude > 1000 && seconds >= 300)
                     logPoint = true;
@@ -115,10 +103,22 @@ namespace EW.Duenna
 
 
         }
+      
+        public void LogError(SimulatorData data, string errorMsg)
+        {
+            var point = GetFlightPoint(data);
 
-        
+            var error = new FlightError()
+            {
+                ErrorDateTime = DateTime.UtcNow,
+                ErrorMessage = errorMsg,
+                FlightPoint = point,
+            };
 
-        public void EndBaton(SimulatorData data, Airport airport)
+            errors.Add(error);
+        }
+
+        public void EndBaton(SimulatorData data, Airport airport, FlightStatus status, bool crashed)
         {
             IsStarted = false;
 
@@ -135,20 +135,29 @@ namespace EW.Duenna
             };
         }
 
-
-        private double CalculateHeading(double headingOne, double headingTwo)
+        private FlightPoint GetFlightPoint(SimulatorData data)
         {
-            double a = headingTwo - headingOne;
-            double b = Math.Abs(a);
+            var point = new FlightPoint()
+            {
+                Altitude = data.Aircraft.TrueAltitude,
+                Bank = data.Aircraft.Bank,
+                Fuel = data.Aircraft.FuelWeight,
+                GS = data.Aircraft.GroundSpeed,
+                Heading = data.Aircraft.Heading,
+                IAS = data.Aircraft.IndicatedAirspeed,
+                Mach = data.Aircraft.Mach,
+                OnGround = data.Aircraft.OnGround,
+                Pitch = data.Aircraft.Pitch,
+                PointDateTime = DateTime.UtcNow,
+                Position = data.Aircraft.Position,
+                TAS = data.Aircraft.TrueAirspeed,
+                VS = data.Aircraft.VerticalSpeed,
+                WindDirection = data.Weather.WindDirection,
+                WindSpeed = data.Weather.WindSpeed
+            };
 
-            if (b <= 180)
-                return b == 180 ? b : a;
-            else if (headingTwo > headingOne)
-                return b - 360;
-            else
-                return 360 - b;
+            return point;
         }
-
     }
 
     internal class Location
@@ -196,5 +205,12 @@ namespace EW.Duenna
         public double Bank { get; set; }
         public bool OnGround { get; set; }
         public double Heading { get; set; }
+    }
+
+    internal class FlightError
+    {
+        public DateTime ErrorDateTime { get; set; }
+        public FlightPoint FlightPoint { get; set; }
+        public string ErrorMessage { get; set; }
     }
 }

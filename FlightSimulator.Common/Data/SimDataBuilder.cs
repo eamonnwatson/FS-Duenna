@@ -11,11 +11,11 @@ namespace EW.FlightSimulator.Common.Data
         Aircraft aircraft;
         Weather weather;
 
-        internal SimDataBuilder(IFlightSim version)
+        internal SimDataBuilder(IFlightSim version, IAircraftConfig aircraftConfig)
         {
             simdata = new SimulatorData();
             simulator = new Simulator() { SimulatorVersion = version };
-            aircraft = new Aircraft();
+            aircraft = new Aircraft() { AircraftConfig = aircraftConfig };
             weather = new Weather();
         }
 

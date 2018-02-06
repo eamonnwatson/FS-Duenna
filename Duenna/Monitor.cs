@@ -48,7 +48,17 @@ namespace EW.Duenna
         public void Stop()
             => connector.Close();
         
-        public void StartBaton()
+        public void GrabBaton()
+        {
+
+        }
+
+        public void DropBaton()
+        {
+
+        }
+
+        public void ResetBaton()
         {
 
         }

@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using EW.Duenna.Enums;
 using EW.Duenna.Rules;
 using EW.FlightSimulator.AirportFinder;
+using EW.FlightSimulator.Common;
 using EW.FlightSimulator.Common.Data;
 using EW.FlightSimulator.Common.Units;
 
@@ -128,7 +129,7 @@ namespace EW.Duenna.States
         private void EndBaton(SimulatorData data)
         {
             var airport = Finder.FindClosestAirport(data.Aircraft.Position, data.Simulator.SimulatorVersion, true);
-            baton.EndBaton(data, airport);
+            baton.EndBaton(data, airport, status, data.Simulator.IsCrashed);
         }
     }
 }

@@ -25,9 +25,17 @@ namespace EW.FlightSimulator.Common.Connector
         /// </summary>
         IFlightSim FSVersion { get; }
 
+
+        /// <summary>
+        /// The currently loaded Aircraft config file.
+        /// </summary>
+        IAircraftConfig AircraftConfig { get; }
+
         void Open();
         void Close();
         void SetAutopilot(bool value);
         void SetDateTime(DateTime value);
+        void DisplayMessage(string message, short duration);
+        void FillFuel();
     }
 }

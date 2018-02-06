@@ -10,6 +10,7 @@ namespace EW.FlightSimulator.Common.Config
     internal class FSXConfig : ISimConfig
     {
         private readonly INIParser parser;
+        private const int INTERVAL = 300;
 
         public Config AllowEngineDamage { get; private set; }
         public Config CrashDetection { get; private set; }
@@ -38,7 +39,7 @@ namespace EW.FlightSimulator.Common.Config
 
         public void Parse(bool force = false)
         {
-            if ((DateTime.UtcNow - LastUpdated).TotalSeconds < 300 && !force)
+            if ((DateTime.UtcNow - LastUpdated).TotalSeconds < INTERVAL && !force)
                 return;
 
             if (!FileExists)
@@ -46,6 +47,12 @@ namespace EW.FlightSimulator.Common.Config
                 IsError = true;
                 Message = "Config file cannot be found";
             }
+
+            try
+            {
+                ConfigFile.Refresh();
+            }
+            catch (Exception) { }
 
             try
             {
