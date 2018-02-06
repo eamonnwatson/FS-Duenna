@@ -11,16 +11,21 @@ namespace EW.Duenna
 {
     class Baton
     {
+        public bool IsStarted { get; private set; } = false;
         private Sim flightSimulator;
         private Aircraft aircraft;
         private Location startLocation;
         private Location endLocation;
+        private IList<FlightPoint> points;
 
-
-        public void StartBaton(SimulatorData data)
+        public Baton()
         {
-            var airport = Finder.FindClosestAirport(data.Aircraft.Position, data.Simulator.SimulatorVersion, true);
+            points = new List<FlightPoint>();
+        }
 
+        public void StartBaton(SimulatorData data, Airport airport)
+        {
+            
             flightSimulator = new Sim()
             {
                 FSUIPCVersion = data.Simulator.FSUIPCVersionHumanReadable,
@@ -49,8 +54,100 @@ namespace EW.Duenna
                 Airport = airport,
                 Weather = data.Weather
             };
+
+            LogPoint(data);
+
+            IsStarted = true;
         }
 
+        public void LogPoint(SimulatorData data)
+        {
+            var point = new FlightPoint()
+            {
+                Altitude = data.Aircraft.TrueAltitude,
+                Bank = data.Aircraft.Bank,
+                Fuel = data.Aircraft.FuelWeight,
+                GS = data.Aircraft.GroundSpeed,
+                Heading = data.Aircraft.Heading,
+                IAS = data.Aircraft.IndicatedAirspeed,
+                Mach = data.Aircraft.Mach,
+                OnGround = data.Aircraft.OnGround,
+                Pitch = data.Aircraft.Pitch,
+                PointDateTime = DateTime.UtcNow,
+                Position = data.Aircraft.Position,
+                TAS = data.Aircraft.TrueAirspeed,
+                VS = data.Aircraft.VerticalSpeed,
+                WindDirection = data.Weather.WindDirection,
+                WindSpeed = data.Weather.WindSpeed
+            };
+
+            // Log points
+            // Every 1 second on ground
+            // Every 5 seconds below 1000 ft AGL
+            // Above 1000ft AGL when altitude changes by 1000 feet and 30 seconds
+            // Above 1000ft AGL when heading changes by 2 degrees and 30 seconds
+            // Every 5 minutes when on constant heading normally.
+
+            var logPoint = false;
+
+            if (points.Count == 0)
+                logPoint = true;
+            else
+            {
+                var lastPoint = points.Last();
+                var seconds = (DateTime.UtcNow - lastPoint.PointDateTime).TotalSeconds;
+                var altitude = (data.Aircraft.TrueAltitude - data.Aircraft.GroundAltitude).TotalFeet;
+
+                if (data.Aircraft.OnGround && seconds >= 1)
+                    logPoint = true;
+                else if (!data.Aircraft.OnGround && altitude <= 1000 && seconds >= 5)
+                    logPoint = true;
+                else if (!data.Aircraft.OnGround && altitude > 1000 && seconds >= 30 && Math.Abs((data.Aircraft.TrueAltitude - lastPoint.Altitude).TotalFeet) > 1000)
+                    logPoint = true;
+                else if (!data.Aircraft.OnGround && altitude > 1000 && seconds >= 30 && Math.Abs(CalculateHeading(lastPoint.Heading, data.Aircraft.Heading)) >= 2)
+                    logPoint = true;
+                else if (!data.Aircraft.OnGround && altitude > 1000 && seconds >= 300)
+                    logPoint = true;
+            }
+
+            if (logPoint)
+                points.Add(point);
+
+
+        }
+
+        
+
+        public void EndBaton(SimulatorData data, Airport airport)
+        {
+            IsStarted = false;
+
+            endLocation = new Location()
+            {
+                InternetDateTime = InternetDateTime.GetNTPTime(),
+                SystemDateTime = DateTime.UtcNow,
+                FSLocalTime = data.Simulator.DateTimeLocal,
+                FSUTCTime = data.Simulator.DateTimeZulu,
+                GrossWeight = data.Aircraft.Weight,
+                FuelWeight = data.Aircraft.FuelWeight,
+                Airport = airport,
+                Weather = data.Weather
+            };
+        }
+
+
+        private double CalculateHeading(double headingOne, double headingTwo)
+        {
+            double a = headingTwo - headingOne;
+            double b = Math.Abs(a);
+
+            if (b <= 180)
+                return b == 180 ? b : a;
+            else if (headingTwo > headingOne)
+                return b - 360;
+            else
+                return 360 - b;
+        }
 
     }
 
@@ -80,5 +177,24 @@ namespace EW.Duenna
         public long CFGFileSize { get; set; }
         public string CFGMessage { get; set; }
         
+    }
+
+    internal class FlightPoint
+    {
+        public DateTime PointDateTime { get; set; }
+        public GeoPosition Position { get; set; }
+        public Altitude Altitude { get; set; }
+        public Velocity VS { get; set; }
+        public Velocity GS { get; set; }
+        public Velocity TAS { get; set; }
+        public Velocity IAS { get; set; }
+        public Velocity Mach { get; set; }
+        public Mass Fuel { get; set; }
+        public double WindDirection { get; set; }
+        public Velocity WindSpeed { get; set; }
+        public double Pitch { get; set; }
+        public double Bank { get; set; }
+        public bool OnGround { get; set; }
+        public double Heading { get; set; }
     }
 }

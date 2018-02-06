@@ -67,23 +67,25 @@ namespace EW.FlightSimulator.Common.Units
         /// </summary>
         /// <param name="metres">Initial Distance in Metres</param>
         public Distance(double metres)
-        {
-            this.metres = metres;
-        }
+            => this.metres = metres;
 
         /// <summary>
         /// Outputs the Distance as the raw distance in metres
         /// </summary>
         /// <returns>Current Distance value in metres</returns>
-        public override string ToString() => $"{metres:F1} Metres";
+        public override string ToString() 
+            => $"{metres:F1} Metres";
+
+        public static Distance operator +(Distance left, Distance right)
+            => new Distance(left.metres + right.metres);
 
         #region STATIC OPERATIONS
         /// <summary>
         /// Create a Distance using an implicit operator
         /// </summary>
         /// <param name="metres">Inital value in metres</param>
-        public static implicit operator Distance(double metres) =>
-            new Distance(metres);
+        public static implicit operator Distance(double metres) 
+            => new Distance(metres);
 
         /// <summary>
         /// Returns a distance given an input of Nautical Miles
@@ -162,8 +164,8 @@ namespace EW.FlightSimulator.Common.Units
         /// </summary>
         /// <param name="centimetres">Distance given in Centimetres</param>
         /// <returns>Distance value</returns>
-        public static Distance FromCentimetres(double centimetres) =>
-            new Distance(centimetres * METRES_PER_CENTIMETRE);
+        public static Distance FromCentimetres(double centimetres) 
+            => new Distance(centimetres * METRES_PER_CENTIMETRE);
 
         #endregion
 

@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using EW.Duenna.Enums;
 using EW.Duenna.Rules;
+using EW.FlightSimulator.AirportFinder;
 using EW.FlightSimulator.Common.Data;
 
 namespace EW.Duenna.States
@@ -43,7 +44,9 @@ namespace EW.Duenna.States
 
             if (data.Aircraft.GroundSpeed.TotalKnots > 50 && mData.FlightStatus == FlightStatus.CAUTION)
             {
-                baton.StartBaton(data);
+                var airport = Finder.FindClosestAirport(data.Aircraft.Position, data.Simulator.SimulatorVersion, true);
+
+                baton.StartBaton(data, airport);
                 return new BatonRunningState(baton, configuration);
             }
                 
