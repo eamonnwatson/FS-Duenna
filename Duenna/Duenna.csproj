@@ -82,6 +82,7 @@
     <Compile Include="Rules\SimRateRule.cs" />
     <Compile Include="Rules\SlewRule.cs" />
     <Compile Include="States\State.cs" />
+    <Compile Include="Util\Diff.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\FlightSimulator.AirportFinder\FlightSimulator.AirportFinder.csproj">
