@@ -20,6 +20,7 @@ namespace EW.FlightSimulator.Common.Data
         public FileInfo AirFile { get; private set; }
         public IDictionary<string, string> Configurations { get; private set; }
         public string AirFileHash { get; private set; }
+        public string ConfigFileContents { get; private set; }
 
         public AircraftConfig(string flightSimulatorPath, string airFilePath)
         {
@@ -33,6 +34,7 @@ namespace EW.FlightSimulator.Common.Data
             var airfile = Path.Combine(flightSimulatorPath, airFilePath);
             var configfile = Path.Combine(flightSimulatorPath, Path.GetDirectoryName(airFilePath), "aircraft.cfg");
 
+            parser = new INIParser(configfile);
             if (File.Exists(airfile))
                 AirFile = new FileInfo(airfile);
             else
@@ -54,6 +56,7 @@ namespace EW.FlightSimulator.Common.Data
             Configurations = new Dictionary<string, string>();
 
             Parse(true);
+            ReadConfig();
         }
 
         public void Parse(bool force = false)
@@ -109,6 +112,16 @@ namespace EW.FlightSimulator.Common.Data
 
         }
 
-        
+        public void ReadConfig()
+        {
+            try
+            {
+                ConfigFileContents = File.ReadAllText(ConfigFile.FullName);
+            }
+            catch (Exception ex)
+            {
+                ConfigFileContents = "Could not read file : " + ex.Message;
+            }
+        }
     }
 }

@@ -13,7 +13,9 @@ namespace EW.FlightSimulator.Common.Data
         FileInfo ConfigFile { get; }
         FileInfo AirFile { get; }
         string AirFileHash { get; }
+        string ConfigFileContents { get; }
 
         void Parse(bool force = false);
+        void ReadConfig();
     }
 }

@@ -44,6 +44,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Rules\AircraftConfigRule.cs" />
     <Compile Include="States\BaronRunningState.cs" />
     <Compile Include="Baton.cs" />
     <Compile Include="States\BatonArmedState.cs" />

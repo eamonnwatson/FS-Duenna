@@ -37,6 +37,7 @@ namespace EW.Duenna.States
         private IRule[] rules = new IRule[]
         {
             new AircraftChangedRule(),
+            new AircraftConfigRule(),
             new JumpedRule(),
             new RefuelledRule(),
             new SlewRule(),
