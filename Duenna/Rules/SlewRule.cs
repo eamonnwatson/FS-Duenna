@@ -9,10 +9,20 @@ using System.Threading.Tasks;
 namespace EW.Duenna.Rules
 {
     internal class SlewRule : IRule
-    {        
+    {
+        private bool slewActivated;
+
         public RuleResult ProcessRule(SimulatorData data)
         {
             var result = new RuleResult();
+
+            if (data.Simulator.IsSlew && !slewActivated)
+            {
+                slewActivated = true;
+                result.BatonMessage = "Slew was activated";
+            }
+            else if (!data.Simulator.IsSlew && slewActivated)
+                slewActivated = false;
 
             if (data.Simulator.IsSlew)
             {

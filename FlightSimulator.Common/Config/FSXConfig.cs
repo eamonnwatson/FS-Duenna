@@ -24,6 +24,7 @@ namespace EW.FlightSimulator.Common.Config
         public Config StressDamage { get; private set; }
         public Config UnlimitedFuel { get; private set; }
         public FileInfo ConfigFile { get; }
+        public string ConfigFileContents { get; private set; }
 
         public FSXConfig(string filePath)
         {
@@ -35,6 +36,7 @@ namespace EW.FlightSimulator.Common.Config
             }
 
             Parse(true);
+            ReadConfig();
         }
 
         public void Parse(bool force = false)
@@ -85,6 +87,20 @@ namespace EW.FlightSimulator.Common.Config
                 IsError = true;
                 Message = "There was an error parsing the config file. " + ex.Message;
             }
+
         }
+
+        public void ReadConfig()
+        {
+            try
+            {
+                ConfigFileContents = File.ReadAllText(ConfigFile.FullName);
+            }
+            catch (Exception ex)
+            {
+                ConfigFileContents = "Could not read file : " + ex.Message;
+            }
+        }
+
     }
 }

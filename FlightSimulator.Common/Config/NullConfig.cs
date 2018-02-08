@@ -22,12 +22,15 @@ namespace EW.FlightSimulator.Common.Config
         public Config UnlimitedFuel => Config.NullConfig;
         public static NullConfig NullInstance => instance.Value;
         public FileInfo ConfigFile => null;
+        public string ConfigFileContents => string.Empty;
 
         private static readonly Lazy<NullConfig> instance = new Lazy<NullConfig>(() => new NullConfig());
 
         static NullConfig()
         { }
         public void Parse(bool force = false)
+        { }
+        public void ReadConfig()
         { }
     }
 }

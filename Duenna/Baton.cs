@@ -15,6 +15,9 @@ namespace EW.Duenna
     {
         public bool IsStarted { get; private set; } = false;
 
+        private string startingAircraftConfig;
+        private string startingSimConfig;
+
         private Sim flightSimulator;
         private Aircraft aircraft;
         private Location startLocation;
@@ -30,7 +33,9 @@ namespace EW.Duenna
 
         public void StartBaton(SimulatorData data, Airport airport)
         {
-            
+            startingAircraftConfig = data.Aircraft.AircraftConfig.ConfigFileContents;
+            startingSimConfig = data.Simulator.SimulatorVersion.SimulatorConfig.ConfigFileContents;
+
             flightSimulator = new Sim()
             {
                 FSUIPCVersion = data.Simulator.FSUIPCVersionHumanReadable,

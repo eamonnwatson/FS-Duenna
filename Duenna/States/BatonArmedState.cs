@@ -15,7 +15,7 @@ namespace EW.Duenna.States
         private IRule[] rules = new IRule[]
         {
             new SlewRule(),
-            new PausedRule(FlightStatus.INVALID),
+            new PausedRule(),
             new CrashedRule(),
             new SimRateRule(),
             new OnGroundRule(),

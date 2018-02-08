@@ -14,13 +14,13 @@ namespace EW.Duenna.States
     {
         private IRule[] rules = new IRule[] 
         {
-            new SlewRule(),
-            new PausedRule(FlightStatus.INVALID),
             new CrashedRule(),
-            new SimRateRule(),
-            new OnGroundRule(),
-            new ReadyRule(),
             new FSINIRule(),
+            new OnGroundRule(),
+            new PausedRule(),
+            new ReadyRule(),
+            new SimRateRule(),
+            new SlewRule(),
         };
 
         public PreBatonState(Baton baton, DuennaConfiguration duennaConfiguration) : base(baton, duennaConfiguration)

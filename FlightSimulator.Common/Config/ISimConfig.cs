@@ -17,7 +17,10 @@ namespace EW.FlightSimulator.Common.Config
         Config StressDamage { get; }
         Config UnlimitedFuel { get; }
         FileInfo ConfigFile { get; }
+        string ConfigFileContents { get; }
+
 
         void Parse(bool force = false);
+        void ReadConfig();
     }
 }

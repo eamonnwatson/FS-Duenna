@@ -11,5 +11,6 @@ namespace EW.Duenna.Rules
     {
         public FlightStatus Status { get; set; } = FlightStatus.VALID;
         public string Message { get; set; }
+        public string BatonMessage { get; set; }
     }
 }
