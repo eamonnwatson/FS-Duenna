@@ -21,9 +21,10 @@ namespace EW.Duenna.Rules
 
             if (data.Aircraft.AircraftConfig.ConfigFile.LastWriteTimeUtc != lastUpdated)
             {
-                lastUpdated = data.Aircraft.AircraftConfig.ConfigFile.LastWriteTimeUtc;
                 result.Message = "Aircraft.CFG Updated";
+                result.BatonMessage = "Aircraft.CFG File was updated at " + data.Aircraft.AircraftConfig.ConfigFile.LastWriteTimeUtc.ToLongString();
                 result.Status = FlightStatus.CAUTION;
+                lastUpdated = data.Aircraft.AircraftConfig.ConfigFile.LastWriteTimeUtc;
             }
 
             return result;

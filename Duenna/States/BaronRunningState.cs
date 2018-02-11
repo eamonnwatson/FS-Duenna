@@ -38,6 +38,7 @@ namespace EW.Duenna.States
         {
             new AircraftChangedRule(),
             new AircraftConfigRule(),
+            new AirportNameDisplayRule(),
             new JumpedRule(),
             new RefuelledRule(),
             new SlewRule(),
@@ -130,7 +131,21 @@ namespace EW.Duenna.States
         private void EndBaton(SimulatorData data)
         {
             var airport = Finder.FindClosestAirport(data.Aircraft.Position, data.Simulator.SimulatorVersion, true);
-            baton.EndBaton(data, airport, status, data.Simulator.IsCrashed);
+
+            var eData = new EnrouteData()
+            {
+                FlightDistance = flightDistance,
+                InvertedCount = invertedCount,
+                InvertedTime = invertedTimer.Elapsed,
+                MaxAlt = maxAlt,
+                MaxGS = maxGS,
+                MaxIAS = maxIAS,
+                MaxMach = maxMach,
+                OverspeedCount = osCount,
+                OverspeedTime = osTimer.Elapsed,
+            };
+
+            baton.EndBaton(data, airport, status, data.Simulator.IsCrashed, eData);
         }
     }
 }

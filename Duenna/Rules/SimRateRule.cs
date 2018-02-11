@@ -10,9 +10,20 @@ namespace EW.Duenna.Rules
 {
     internal class SimRateRule : IRule
     {
+        private bool simRateChanged;
+        
         public RuleResult ProcessRule(SimulatorData data)
         {
             var result = new RuleResult();
+
+            if (data.Simulator.SimulationRate > 1 && !simRateChanged)
+            {
+                simRateChanged = true;
+                result.BatonMessage = $"Simulator Rate was changed";
+            }
+            else if (data.Simulator.SimulationRate == 1 && simRateChanged)
+                simRateChanged = false;
+
 
             if (data.Simulator.SimulationRate > 1)
             {

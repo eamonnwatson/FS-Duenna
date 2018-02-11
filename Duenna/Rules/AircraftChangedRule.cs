@@ -27,6 +27,7 @@ namespace EW.Duenna.Rules
             {
                 result.Message = "Aircraft has changed";
                 result.Status = FlightStatus.INVALID;
+                result.BatonMessage = $"Aircraft Changed : [{aircraftName}] -> [{data.Aircraft.Name}]";
                 aircraftName = data.Aircraft.Name;
             }
 

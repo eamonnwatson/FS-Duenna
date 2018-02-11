@@ -22,6 +22,7 @@ namespace EW.Duenna
         private Aircraft aircraft;
         private Location startLocation;
         private Location endLocation;
+        private EnrouteData enrouteData;
         private IList<FlightPoint> points;
         private IList<FlightError> errors;
 
@@ -123,7 +124,7 @@ namespace EW.Duenna
             errors.Add(error);
         }
 
-        public void EndBaton(SimulatorData data, Airport airport, FlightStatus status, bool crashed)
+        public void EndBaton(SimulatorData data, Airport airport, FlightStatus status, bool crashed, EnrouteData eData)
         {
             IsStarted = false;
 
@@ -138,6 +139,8 @@ namespace EW.Duenna
                 Airport = airport,
                 Weather = data.Weather
             };
+
+            enrouteData = eData;
         }
 
         private FlightPoint GetFlightPoint(SimulatorData data)
@@ -217,5 +220,20 @@ namespace EW.Duenna
         public DateTime ErrorDateTime { get; set; }
         public FlightPoint FlightPoint { get; set; }
         public string ErrorMessage { get; set; }
+    }
+
+    internal class EnrouteData
+    {
+        public Velocity MaxGS { get; set; }
+        public Velocity MaxIAS { get; set; }
+        public Altitude MaxAlt { get; set; }
+        public Velocity MaxMach { get; set; }
+        public Distance FlightDistance { get; set; }
+        public TimeSpan OverspeedTime { get; set; }
+        public TimeSpan InvertedTime { get; set; }
+        public int OverspeedCount { get; set; }
+        public int InvertedCount { get; set; }
+        
+
     }
 }

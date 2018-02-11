@@ -40,11 +40,11 @@ namespace EW.Duenna.Rules
                 {
                     result.Message = "Aircraft has jumped";
                     result.Status = FlightStatus.INVALID;
-                    return result;
+                    result.BatonMessage = $"Aircraft jumped laterally : [{lastPosition}] -> [{data.Aircraft.Position}] -- {data.Aircraft.Position.DistanceTo(lastPosition).TotalNauticalMiles:N2} nm in {interval.TotalMilliseconds} milliseconds";
                 }
             }                
 
-            if (Math.Abs((data.Aircraft.TrueAltitude - lastAltitude).TotalFeet) > 200)
+            if (result.Status == FlightStatus.VALID && Math.Abs((data.Aircraft.TrueAltitude - lastAltitude).TotalFeet) > 200)
             {
                 var vs = data.Aircraft.VerticalSpeed.TotalFPM;
 
@@ -57,11 +57,14 @@ namespace EW.Duenna.Rules
                     {
                         result.Message = "Aircraft has jumped";
                         result.Status = FlightStatus.INVALID;
-                        return result;
+                        result.BatonMessage = $"Aircraft jumped vertically : [{lastAltitude}] -> [{data.Aircraft.TrueAltitude}] -- {(data.Aircraft.TrueAltitude - lastAltitude).TotalFeet} feet in {interval.TotalMilliseconds} milliseconds";
                     }
                 }
             }
 
+            lastPositionDT = data.Simulator.DateTimeZulu;
+            lastPosition = data.Aircraft.Position;
+            lastAltitude = data.Aircraft.TrueAltitude;
 
             return result;
         }

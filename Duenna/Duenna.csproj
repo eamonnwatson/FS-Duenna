@@ -45,6 +45,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Rules\AircraftConfigRule.cs" />
+    <Compile Include="Rules\AirportNameDisplayRule.cs" />
     <Compile Include="States\BaronRunningState.cs" />
     <Compile Include="Baton.cs" />
     <Compile Include="States\BatonArmedState.cs" />
@@ -83,7 +84,9 @@
     <Compile Include="Rules\SimRateRule.cs" />
     <Compile Include="Rules\SlewRule.cs" />
     <Compile Include="States\State.cs" />
+    <Compile Include="TextBuilder.cs" />
     <Compile Include="Util\Diff.cs" />
+    <Compile Include="Util\Extensions.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\FlightSimulator.AirportFinder\FlightSimulator.AirportFinder.csproj">

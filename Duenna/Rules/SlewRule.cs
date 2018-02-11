@@ -23,6 +23,7 @@ namespace EW.Duenna.Rules
             }
             else if (!data.Simulator.IsSlew && slewActivated)
                 slewActivated = false;
+            
 
             if (data.Simulator.IsSlew)
             {
