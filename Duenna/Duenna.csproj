@@ -46,6 +46,7 @@
   <ItemGroup>
     <Compile Include="Rules\AircraftConfigRule.cs" />
     <Compile Include="Rules\AirportNameDisplayRule.cs" />
+    <Compile Include="Rules\OverspeedRule.cs" />
     <Compile Include="States\BaronRunningState.cs" />
     <Compile Include="Baton.cs" />
     <Compile Include="States\BatonArmedState.cs" />

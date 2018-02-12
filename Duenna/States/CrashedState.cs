@@ -15,7 +15,8 @@ namespace EW.Duenna.States
 
         protected override State GetState(SimulatorData data)
         {
-            throw new NotImplementedException();
+            mData.State = Enums.DuennaState.CRASHED;
+            return this;
         }
     }
 }

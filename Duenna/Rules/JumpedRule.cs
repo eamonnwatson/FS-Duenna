@@ -20,10 +20,10 @@ namespace EW.Duenna.Rules
             if (lastPositionDT == default(DateTime))
                 lastPositionDT = data.Simulator.DateTimeZulu;
 
-            if (lastPosition == null)
+            if (lastPosition == default(GeoPosition))
                 lastPosition = data.Aircraft.Position;
 
-            if (lastAltitude == null)
+            if (lastAltitude == default(Altitude))
                 lastAltitude = data.Aircraft.TrueAltitude;
 
             var result = new RuleResult();

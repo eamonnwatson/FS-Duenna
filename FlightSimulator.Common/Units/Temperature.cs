@@ -2,6 +2,7 @@
 
 namespace EW.FlightSimulator.Common.Units
 {
+
     public struct Temperature : IEquatable<Temperature>
     {
         // holds the actual temperature in centigrade.

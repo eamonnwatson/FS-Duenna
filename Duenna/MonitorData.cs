@@ -38,5 +38,6 @@ namespace EW.Duenna
         public TimeSpan OverSpeed { get; set; }
         public GeoPosition Position { get; set; }
         public long WatchDog { get; set; }
+        public DuennaState State { get; set; }
     }
 }

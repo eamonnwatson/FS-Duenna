@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 
 namespace EW.FlightSimulator.Common.Units
 {
+
     public struct Longitude :  IEquatable<Longitude>
     {
         private double longitude;

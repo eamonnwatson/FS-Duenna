@@ -6,6 +6,7 @@ using System.Security.Cryptography;
 
 namespace EW.FlightSimulator.Common.Data
 {
+
     internal class AircraftConfig : IAircraftConfig
     {
         private readonly INIParser parser;

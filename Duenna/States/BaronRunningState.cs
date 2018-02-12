@@ -17,7 +17,7 @@ namespace EW.Duenna.States
     {
 
         private const int BANK_LIMIT = 145;
-
+        
         private bool tookFlight = false;
         private FlightStatus status = FlightStatus.VALID;
 
@@ -28,8 +28,8 @@ namespace EW.Duenna.States
         private Distance flightDistance;
         private GeoPosition lastPosition;
         private Stopwatch flightTimer;
-        private Stopwatch osTimer;
         private Stopwatch invertedTimer;
+        private Stopwatch osTimer;
         private int osCount;
         private int invertedCount;
 
@@ -40,6 +40,7 @@ namespace EW.Duenna.States
             new AircraftConfigRule(),
             new AirportNameDisplayRule(),
             new JumpedRule(),
+            new OverspeedRule(),
             new RefuelledRule(),
             new SlewRule(),
             new SimRateRule(),
@@ -51,6 +52,8 @@ namespace EW.Duenna.States
         {
             flightDistance = new Distance(0);
             flightTimer = new Stopwatch();
+            invertedTimer = new Stopwatch();
+            osTimer = new Stopwatch();
         }
 
         protected override State GetState(SimulatorData data)
@@ -88,8 +91,7 @@ namespace EW.Duenna.States
             }
             else if (Math.Abs(data.Aircraft.Bank) <= BANK_LIMIT && invertedTimer.IsRunning)
                 invertedTimer.Stop();
-
-
+            
             foreach (var item in rules)
             {
                 var result = item.ProcessRule(data);
@@ -110,17 +112,16 @@ namespace EW.Duenna.States
             mData.NumInverted = invertedCount;
             
             mData.FlightStatus = status;
+            mData.State = DuennaState.BATON_RUNNING;
 
             if (data.Simulator.IsCrashed)
             {
-                // TODO: add crashed logic (capture point / end baton)
                 EndBaton(data);
                 return new CrashedState(baton, configuration);
             }
 
             if (configuration.AutoBaton && data.Aircraft.OnGround && tookFlight && Convert.ToInt32(data.Aircraft.GroundSpeed.TotalKnots) == 0)
             {
-                // TODO : add end logic (capture point / end baton)
                 EndBaton(data);
                 return new EndState(baton, configuration);
             }
@@ -146,6 +147,9 @@ namespace EW.Duenna.States
             };
 
             baton.EndBaton(data, airport, status, data.Simulator.IsCrashed, eData);
+
+            configuration.ImageBuilder.Build(baton);
+            configuration.TextBuilder.Build(baton);
         }
     }
 }

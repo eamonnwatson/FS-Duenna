@@ -4,6 +4,7 @@ using System;
 
 namespace EW.FlightSimulator.Common.Config
 {
+
     internal class INIParser
     {
         private string _path;

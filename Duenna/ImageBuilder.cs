@@ -53,7 +53,7 @@ namespace EW.Duenna
 
         }
 
-        public Image Build()
+        public Image Build(Baton batonData)
         {
             return bitmap;
         }

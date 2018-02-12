@@ -42,6 +42,8 @@ namespace EW.Duenna.States
 
             }
 
+            mData.State = DuennaState.BATON_ARMED;
+
             if (data.Aircraft.GroundSpeed.TotalKnots > 50 && mData.FlightStatus == FlightStatus.CAUTION)
             {
                 var airport = Finder.FindClosestAirport(data.Aircraft.Position, data.Simulator.SimulatorVersion, true);

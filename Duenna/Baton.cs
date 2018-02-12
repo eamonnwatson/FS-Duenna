@@ -18,11 +18,11 @@ namespace EW.Duenna
         private string startingAircraftConfig;
         private string startingSimConfig;
 
-        private Sim flightSimulator;
-        private Aircraft aircraft;
-        private Location startLocation;
-        private Location endLocation;
-        private EnrouteData enrouteData;
+        public Sim FlightSimulator { get; private set; }
+        public Aircraft Aircraft { get; private set; }
+        public Location StartLocation { get; private set; }
+        public Location EndLocation { get; private set; }
+        public EnrouteData EnrouteData { get; private set; }
         private IList<FlightPoint> points;
         private IList<FlightError> errors;
 
@@ -37,7 +37,7 @@ namespace EW.Duenna
             startingAircraftConfig = data.Aircraft.AircraftConfig.ConfigFileContents;
             startingSimConfig = data.Simulator.SimulatorVersion.SimulatorConfig.ConfigFileContents;
 
-            flightSimulator = new Sim()
+            FlightSimulator = new Sim()
             {
                 FSUIPCVersion = data.Simulator.FSUIPCVersionHumanReadable,
                 FSUIPCClientVersion = data.Simulator.FSUIPCClientDLLVersion,
@@ -52,9 +52,9 @@ namespace EW.Duenna
                 CFGMessage = data.Simulator.SimulatorVersion.SimulatorConfig.Message
             };
 
-            aircraft = data.Aircraft;
+            Aircraft = data.Aircraft;
 
-            startLocation = new Location()
+            StartLocation = new Location()
             {
                 InternetDateTime = InternetDateTime.GetNTPTime(),
                 SystemDateTime = DateTime.UtcNow,
@@ -128,7 +128,7 @@ namespace EW.Duenna
         {
             IsStarted = false;
 
-            endLocation = new Location()
+            EndLocation = new Location()
             {
                 InternetDateTime = InternetDateTime.GetNTPTime(),
                 SystemDateTime = DateTime.UtcNow,
@@ -140,7 +140,7 @@ namespace EW.Duenna
                 Weather = data.Weather
             };
 
-            enrouteData = eData;
+            EnrouteData = eData;
         }
 
         private FlightPoint GetFlightPoint(SimulatorData data)

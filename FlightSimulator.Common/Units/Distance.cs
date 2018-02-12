@@ -5,6 +5,7 @@ namespace EW.FlightSimulator.Common.Units
     /// <summary>
     /// Distance Value Type
     /// </summary>
+
     public struct Distance : IEquatable<Distance>, IComparable<Distance>
     {
         // holds the actual distance in metres

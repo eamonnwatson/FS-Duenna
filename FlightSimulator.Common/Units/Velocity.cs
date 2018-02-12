@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 
 namespace EW.FlightSimulator.Common.Units
 {
+
     public struct Velocity : IEquatable<Velocity>
     {
         //holds the actual altitude in knots.

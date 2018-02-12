@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 
 namespace EW.FlightSimulator.Common.Units
 {
+
     public struct Mass : IEquatable<Mass>
     {
         // holds the actual mass in kilograms.

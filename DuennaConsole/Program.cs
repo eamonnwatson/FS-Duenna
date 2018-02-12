@@ -2,13 +2,16 @@
 using EW.FlightSimulator.Common.Connector;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Runtime.Serialization.Formatters.Binary;
 using System.Text;
 
 namespace EW.DuennaConsole
 {
     class Program
     {
+
         static void Main(string[] args)
         {
             var fs = new FSUIPCConnector();
@@ -17,10 +20,8 @@ namespace EW.DuennaConsole
             duennaMonitor.DataReceived += DuennaMonitor_DataReceived;
             duennaMonitor.Start();
             duennaMonitor.SetAutoBaton(true);
-            
 
             Console.ReadLine();
-
         }
 
         private static void DuennaMonitor_DataReceived(object sender, MonitorEventArgs e)
@@ -36,6 +37,7 @@ namespace EW.DuennaConsole
             Console.WriteLine("Time/Date UTC : " + data.FlightSimDateTime.ToString());
             Console.WriteLine("Watchdog : " + data.WatchDog);
             Console.WriteLine("Status : " + data.FlightStatus);
+            Console.WriteLine("State : " + data.State);
             if (data.Messages.Count > 0)
             {
                 foreach (var item in data.Messages)

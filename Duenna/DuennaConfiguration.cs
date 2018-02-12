@@ -9,5 +9,9 @@ namespace EW.Duenna
     class DuennaConfiguration
     {
         public bool AutoBaton { get; set; }
+        public bool StartBaton { get; set; }
+        public bool DropBaton { get; set; }
+        public TextBuilder TextBuilder { get; set; }
+        public ImageBuilder ImageBuilder { get; set; }
     }
 }

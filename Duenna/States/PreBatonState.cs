@@ -39,6 +39,8 @@ namespace EW.Duenna.States
 
             }
 
+            mData.State = DuennaState.PRE_BATON;
+
             if (mData.GroundSpeed.TotalKnots > 5)
             {
                 if (mData.FlightStatus == FlightStatus.VALID && configuration.AutoBaton)
@@ -47,6 +49,14 @@ namespace EW.Duenna.States
                 {
                     mData.FlightStatus = FlightStatus.INVALID;
                     mData.Messages.Add("Aircraft > 5 knots");
+                }
+            }
+            else if (mData.GroundSpeed.TotalKnots == 0)
+            {
+                if (mData.FlightStatus == FlightStatus.VALID && configuration.StartBaton)
+                {
+                    configuration.StartBaton = false;
+                    return new BatonRunningState(baton, configuration);
                 }
             }
 

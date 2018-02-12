@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 
 namespace EW.FlightSimulator.Common.Units
 {
+
     public struct GeoPosition : IEquatable<GeoPosition>
     {
         public Latitude Lat { get; }

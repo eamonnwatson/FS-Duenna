@@ -9,6 +9,7 @@ using System.Diagnostics;
 
 namespace EW.FlightSimulator.Common.Data
 {
+
     public class FlightSimulator9 : IFlightSim
     {
         public string Name => "Flight Simulator 9";

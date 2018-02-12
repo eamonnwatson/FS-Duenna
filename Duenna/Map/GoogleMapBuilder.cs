@@ -84,6 +84,9 @@ namespace EW.Duenna.Map
             return this;
         }
 
+        public Image Render()
+            => RenderAsync().Result;
+
         public async Task<Image> RenderAsync()
         {
             var url = GetRenderURL();

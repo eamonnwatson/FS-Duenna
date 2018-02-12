@@ -4,6 +4,7 @@ using System;
 
 namespace EW.FlightSimulator.Common.Data
 {
+
     public class SimulatorData
     {
         public DateTime DataDateTime { get; internal set; }

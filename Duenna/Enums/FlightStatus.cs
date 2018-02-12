@@ -12,4 +12,13 @@ namespace EW.Duenna.Enums
         CAUTION,
         INVALID
     }
+
+    public enum DuennaState
+    {
+        PRE_BATON,
+        BATON_ARMED,
+        BATON_RUNNING,
+        CRASHED,
+        END
+    }
 }

@@ -1,4 +1,5 @@
 ﻿using EW.Duenna.Enums;
+using EW.Duenna.Map;
 using EW.Duenna.States;
 using EW.FlightSimulator.AirportFinder;
 using EW.FlightSimulator.Common.Connector;
@@ -22,8 +23,6 @@ namespace EW.Duenna
         #endregion
 
         public event EventHandler<MonitorEventArgs> DataReceived;
-        //public event EventHandler BatonStarted;
-        //public event EventHandler BatonDropped;
 
         public Monitor(IFlightSimConnector sim)
         {
@@ -31,8 +30,12 @@ namespace EW.Duenna
             connector.SimulatorDataReceived += Sim_SimulatorDataReceived;
             connector.SimulatorError += Sim_SimulatorError;
 
+            var gmapBuilder = new GoogleMapBuilder("test");
+            var tBuilder = new TextBuilder();
+            var iBuilder = new ImageBuilder(gmapBuilder);
+
             baton = new Baton();
-            duennaConfiguration = new DuennaConfiguration() { AutoBaton = false };
+            duennaConfiguration = new DuennaConfiguration() { AutoBaton = false, TextBuilder = tBuilder, ImageBuilder = iBuilder };
             state = new PreBatonState(baton, duennaConfiguration);
         }
 
@@ -50,17 +53,21 @@ namespace EW.Duenna
         
         public void GrabBaton()
         {
-
+            duennaConfiguration.StartBaton = true;
         }
 
         public void DropBaton()
         {
-
+            duennaConfiguration.DropBaton = true;
         }
 
         public void ResetBaton()
         {
-
+            if (state is EndState)
+            {
+                baton = new Baton();
+                state = new PreBatonState(baton, duennaConfiguration);
+            }
         }
 
         private void Sim_SimulatorDataReceived(object sender, SimEventArgs e)

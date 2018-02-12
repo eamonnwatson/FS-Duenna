@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 
 namespace EW.FlightSimulator.Common.Units
 {
+
     public struct Pressure : IEquatable<Pressure>
     {
         // holds the actual pressure in pascals.
