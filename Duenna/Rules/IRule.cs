@@ -9,6 +9,6 @@ namespace EW.Duenna.Rules
 {
     internal interface IRule
     {
-        RuleResult ProcessRule(SimulatorData data);
+        RuleResult ProcessRule(FSData data);
     }
 }

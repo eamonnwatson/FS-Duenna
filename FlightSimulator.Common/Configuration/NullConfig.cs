@@ -1,13 +1,14 @@
-﻿using System;
+﻿using EW.FlightSimulator.Common.Interfaces;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace EW.FlightSimulator.Common.Config
+namespace EW.FlightSimulator.Common.Configuration
 {
-    internal class NullConfig : ISimConfig
+    class NullConfig : ISimConfig
     {
         public Config AllowEngineDamage => Config.NullConfig;
         public Config CrashDetection => Config.NullConfig;

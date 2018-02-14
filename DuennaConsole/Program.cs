@@ -17,6 +17,9 @@ namespace EW.DuennaConsole
             var fs = new FSUIPCConnector();
             var duennaMonitor = new Monitor(fs);
 
+          
+
+
             duennaMonitor.DataReceived += DuennaMonitor_DataReceived;
             duennaMonitor.Start();
             duennaMonitor.SetAutoBaton(true);

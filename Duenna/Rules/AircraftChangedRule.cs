@@ -13,7 +13,7 @@ namespace EW.Duenna.Rules
         private int aircraftCount;
         private string aircraftName;
 
-        public RuleResult ProcessRule(SimulatorData data)
+        public RuleResult ProcessRule(FSData data)
         {
             if (aircraftCount == 0)
                 aircraftCount = data.Aircraft.AirFileChangedCount;

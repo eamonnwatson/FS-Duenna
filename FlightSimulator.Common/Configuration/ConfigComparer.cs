@@ -4,9 +4,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace EW.FlightSimulator.Common.Config
+namespace EW.FlightSimulator.Common.Configuration
 {
-    internal class ConfigComparer : IEqualityComparer<string>
+    class ConfigComparer : IEqualityComparer<string>
     {
         public bool Equals(string x, string y)
         {

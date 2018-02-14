@@ -1,13 +1,13 @@
-﻿using EW.FlightSimulator.Common.Config;
+﻿using EW.FlightSimulator.Common.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Security.Cryptography;
 
-namespace EW.FlightSimulator.Common.Data
+namespace EW.FlightSimulator.Common.Configuration
 {
 
-    internal class AircraftConfig : IAircraftConfig
+    sealed class AircraftConfig : IAircraftConfig
     {
         private readonly INIParser parser;
         private const int INTERVAL = 300;
@@ -17,7 +17,7 @@ namespace EW.FlightSimulator.Common.Data
         public bool IsValid { get; private set; }
         public DateTime LastUpdated { get; private set; }
         public string Message { get; private set; }
-        public FileInfo ConfigFile { get; }
+        public FileInfo ConfigFile { get; private set; }
         public FileInfo AirFile { get; private set; }
         public IDictionary<string, string> Configurations { get; private set; }
         public string AirFileHash { get; private set; }
@@ -110,6 +110,8 @@ namespace EW.FlightSimulator.Common.Data
                 IsError = true;
                 Message = "There was an error hashing the air file. " + ex.Message;
             }
+
+            LastUpdated = DateTime.UtcNow;
 
         }
 

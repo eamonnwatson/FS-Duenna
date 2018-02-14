@@ -1,4 +1,5 @@
 ﻿using EW.FlightSimulator.Common.Data;
+using EW.FlightSimulator.Common.Interfaces;
 
 namespace EW.FlightSimulator.Common.Connector
 {

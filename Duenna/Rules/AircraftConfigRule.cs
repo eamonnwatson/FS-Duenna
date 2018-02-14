@@ -12,7 +12,7 @@ namespace EW.Duenna.Rules
     {
         private DateTime lastUpdated;
 
-        public RuleResult ProcessRule(SimulatorData data)
+        public RuleResult ProcessRule(FSData data)
         {
             if (lastUpdated == default(DateTime))
                 lastUpdated = data.Aircraft.AircraftConfig.ConfigFile.LastWriteTimeUtc;

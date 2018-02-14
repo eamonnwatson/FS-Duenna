@@ -12,7 +12,7 @@ namespace EW.Duenna.Rules
     {
         private bool slewActivated;
 
-        public RuleResult ProcessRule(SimulatorData data)
+        public RuleResult ProcessRule(FSData data)
         {
             var result = new RuleResult();
 

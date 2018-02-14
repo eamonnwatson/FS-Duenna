@@ -48,7 +48,7 @@ namespace EW.Duenna
 
                         //Stops code hang if NTP is blocked
                         mySocket.ReceiveTimeout = 3000;
-
+                        
                         mySocket.Send(myNTPDataArray);
                         mySocket.Receive(myNTPDataArray);
                     });

@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace EW.FlightSimulator.Common.Config
+namespace EW.FlightSimulator.Common.Configuration
 {
     /// <summary>
     /// Configuration Object used in Flight Sim Config File

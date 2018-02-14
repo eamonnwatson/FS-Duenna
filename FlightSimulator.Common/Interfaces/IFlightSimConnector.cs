@@ -1,4 +1,5 @@
-﻿using EW.FlightSimulator.Common.Data;
+﻿using EW.FlightSimulator.Common.Connector;
+using EW.FlightSimulator.Common.Data;
 using EW.FlightSimulator.Common.Enums;
 using System;
 using System.Collections.Generic;
@@ -6,7 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace EW.FlightSimulator.Common.Connector
+namespace EW.FlightSimulator.Common.Interfaces
 {
     public interface IFlightSimConnector
     {

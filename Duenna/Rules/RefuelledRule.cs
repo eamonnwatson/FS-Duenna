@@ -13,7 +13,7 @@ namespace EW.Duenna.Rules
     {
         private Mass lastfuelWeight;
 
-        public RuleResult ProcessRule(SimulatorData data)
+        public RuleResult ProcessRule(FSData data)
         {
             if (lastfuelWeight == null)
                 lastfuelWeight = data.Aircraft.FuelWeight;

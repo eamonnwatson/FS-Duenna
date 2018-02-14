@@ -1,13 +1,14 @@
-﻿using System;
+﻿using EW.FlightSimulator.Common.Interfaces;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace EW.FlightSimulator.Common.Config
+namespace EW.FlightSimulator.Common.Configuration
 {
-    internal class FSXConfig : ISimConfig
+    class P3DConfig : ISimConfig
     {
         private readonly INIParser parser;
         private const int INTERVAL = 300;
@@ -26,7 +27,7 @@ namespace EW.FlightSimulator.Common.Config
         public FileInfo ConfigFile { get; }
         public string ConfigFileContents { get; private set; }
 
-        public FSXConfig(string filePath)
+        public P3DConfig(string filePath)
         {
             parser = new INIParser(filePath);
             if (File.Exists(filePath))
@@ -87,7 +88,6 @@ namespace EW.FlightSimulator.Common.Config
                 IsError = true;
                 Message = "There was an error parsing the config file. " + ex.Message;
             }
-
         }
 
         public void ReadConfig()

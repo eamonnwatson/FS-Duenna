@@ -18,15 +18,12 @@ namespace EW.Duenna.States
             new PausedRule(),
             new CrashedRule(),
             new SimRateRule(),
-            new OnGroundRule(),
-            new ReadyRule(),
-            new FSINIRule(),
         };
 
         public BatonArmedState(Baton baton, DuennaConfiguration duennaConfiguration) : base(baton, duennaConfiguration)
         { }
 
-        protected override State GetState(SimulatorData data)
+        protected override State GetState(FSData data)
         {
             // Default to caution status in baton armed state
             mData.FlightStatus = FlightStatus.CAUTION;
@@ -44,17 +41,14 @@ namespace EW.Duenna.States
 
             mData.State = DuennaState.BATON_ARMED;
 
-            if (data.Aircraft.GroundSpeed.TotalKnots > 50 && mData.FlightStatus == FlightStatus.CAUTION)
-            {
-                var airport = Finder.FindClosestAirport(data.Aircraft.Position, data.Simulator.SimulatorVersion, true);
-
-                baton.StartBaton(data, airport);
-                return new BatonRunningState(baton, configuration);
-            }
-                
-
             if (data.Aircraft.GroundSpeed.TotalKnots < 5 || mData.FlightStatus == FlightStatus.INVALID)
                 return new PreBatonState(baton, configuration);
+
+            if (data.Aircraft.GroundSpeed.TotalKnots > 50 && mData.FlightStatus == FlightStatus.CAUTION)
+            {
+                StartBaton(data);
+                return new BatonRunningState(baton, configuration);
+            }
 
             return this;
         }

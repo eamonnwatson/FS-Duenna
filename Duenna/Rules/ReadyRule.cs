@@ -10,7 +10,7 @@ namespace EW.Duenna.Rules
 {
     internal class ReadyRule : IRule
     {
-        public RuleResult ProcessRule(SimulatorData data)
+        public RuleResult ProcessRule(FSData data)
         {
             var result = new RuleResult();
 

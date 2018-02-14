@@ -22,7 +22,7 @@ namespace EW.Duenna.Rules
             machTimer = new Stopwatch();
             osTimer = new Stopwatch();
         }
-        public RuleResult ProcessRule(SimulatorData data)
+        public RuleResult ProcessRule(FSData data)
         {
             var result = new RuleResult();
 

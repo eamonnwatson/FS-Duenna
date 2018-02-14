@@ -4,6 +4,7 @@ using EW.Duenna.States;
 using EW.FlightSimulator.AirportFinder;
 using EW.FlightSimulator.Common.Connector;
 using EW.FlightSimulator.Common.Data;
+using EW.FlightSimulator.Common.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -63,7 +64,7 @@ namespace EW.Duenna
 
         public void ResetBaton()
         {
-            if (state is EndState)
+            if (state is EndState || state is CrashedState)
             {
                 baton = new Baton();
                 state = new PreBatonState(baton, duennaConfiguration);
@@ -72,9 +73,13 @@ namespace EW.Duenna
 
         private void Sim_SimulatorDataReceived(object sender, SimEventArgs e)
         {
+            // Process Data in the current state
             var data = state.ProcessData(e.Data);
+
+            // set current state
             state = data.Item1;
 
+            // Run event to notify client of current duenna data
             DataReceived?.Invoke(this, new MonitorEventArgs(data.Item2));
         }
 
