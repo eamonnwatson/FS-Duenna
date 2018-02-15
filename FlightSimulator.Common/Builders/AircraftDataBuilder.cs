@@ -1,0 +1,101 @@
+﻿using EW.FlightSimulator.Common.Data;
+using EW.FlightSimulator.Common.Builders.Interface;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using EW.FlightSimulator.Common.Interfaces;
+using EW.FlightSimulator.Common.Units;
+using EW.FlightSimulator.Common.Enums;
+
+namespace EW.FlightSimulator.Common.Builders
+{
+    class AircraftDataBuilder : IAircraftConfigHolder, IAircraftDataHolder, IAircraftPositionHolder, IAircraftSpeedsHolder, IAircraftOrientationHolder, IAircraftEngineHolder, IAircraftWeightsHolder, 
+        IAircraftAutopilotHolder, IAircraftDataBuilder
+    {
+        private AircraftData aircraft;
+
+        private AircraftDataBuilder() { aircraft = new AircraftData(); }
+
+        public static IAircraftConfigHolder Initialize()
+        {
+            return new AircraftDataBuilder();
+        }
+
+        public IAircraftPositionHolder AddAircraft(string name, string airfile, ushort airfilecount, bool onground, bool stall, bool overspeed)
+        {
+            aircraft.Name = name;
+            aircraft.AirFileName = airfile;
+            aircraft.AirFileChangedCount = airfilecount;
+            aircraft.OnGround = onground;
+            aircraft.IsStall = stall;
+            aircraft.IsOverspeed = overspeed;
+
+            return this;
+        }
+
+        public IAircraftDataBuilder AddAutopilot(bool hasAP, bool apMaster)
+        {
+            aircraft.HasAutopilot = hasAP;
+            aircraft.AutopilotMaster = apMaster;
+            return this;
+        }
+
+        public IAircraftDataHolder AddConfig(IAircraftConfig aircraftConfig)
+        {
+            aircraft.AircraftConfig = aircraftConfig;
+            return this;
+        }
+
+        public IAircraftWeightsHolder AddEngines(short engineCount, EngineType type)
+        {
+            aircraft.EngineCount = engineCount;
+            aircraft.EngineType = type;
+            return this;
+        }
+
+        public IAircraftEngineHolder AddOrientation(double hdg, double magvar, double pitch, double bank)
+        {
+            aircraft.Heading = hdg;
+            aircraft.MagneticVariation = magvar;
+            aircraft.Pitch = pitch;
+            aircraft.Bank = bank;
+
+            return this;
+        }
+
+        public IAircraftSpeedsHolder AddPosition(Latitude latitude, Longitude longitude, Altitude groundAlt, Altitude trueAlt, Altitude pressureAlt)
+        {
+            aircraft.Position = new GeoPosition(latitude, longitude);
+            aircraft.GroundAltitude = groundAlt;
+            aircraft.PressureAltitude = pressureAlt;
+            aircraft.TrueAltitude = trueAlt;
+
+            return this;
+        }
+
+        public IAircraftOrientationHolder AddSpeeds(Velocity gs, Velocity tas, Velocity ias, Velocity barber, Velocity vs, Velocity mach)
+        {
+            aircraft.GroundSpeed = gs;
+            aircraft.TrueAirspeed = tas;
+            aircraft.IndicatedAirspeed = ias;
+            aircraft.BarberPoleAirspeed = barber;
+            aircraft.VerticalSpeed = vs;
+            aircraft.Mach = mach;
+            return this;
+        }
+
+        public IAircraftAutopilotHolder AddWeights(Mass fuel, Mass total)
+        {
+            aircraft.Weight = total;
+            aircraft.FuelWeight = fuel;
+            return this;
+        }
+
+        public AircraftData Build()
+        {
+            return aircraft;
+        }
+    }
+}

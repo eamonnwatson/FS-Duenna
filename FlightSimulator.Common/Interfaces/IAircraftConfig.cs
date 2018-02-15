@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 
-namespace EW.FlightSimulator.Common.Data
+namespace EW.FlightSimulator.Common.Interfaces
 {
     public interface IAircraftConfig
     {

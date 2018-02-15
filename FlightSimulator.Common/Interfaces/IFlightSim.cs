@@ -1,11 +1,10 @@
-﻿using EW.FlightSimulator.Common.Config;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace EW.FlightSimulator.Common.Data
+namespace EW.FlightSimulator.Common.Interfaces
 {
     public interface IFlightSim
     {

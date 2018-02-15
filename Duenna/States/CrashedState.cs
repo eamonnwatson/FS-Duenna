@@ -13,7 +13,7 @@ namespace EW.Duenna.States
         {
         }
 
-        protected override State GetState(SimulatorData data)
+        protected override State GetState(FSData data)
         {
             mData.FlightStatus = Enums.FlightStatus.INVALID;
             mData.State = Enums.DuennaState.CRASHED;

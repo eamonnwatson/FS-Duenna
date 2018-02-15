@@ -10,7 +10,7 @@ using EW.Duenna.Enums;
 
 namespace EW.Duenna.States
 {
-    internal class PreBatonState : State
+    sealed class PreBatonState : State
     {
         private IRule[] rules = new IRule[] 
         {
@@ -26,7 +26,7 @@ namespace EW.Duenna.States
         public PreBatonState(Baton baton, DuennaConfiguration duennaConfiguration) : base(baton, duennaConfiguration)
         { }
 
-        protected override State GetState(SimulatorData data)
+        protected override State GetState(FSData data)
         {
             foreach (var item in rules)
             {
@@ -41,9 +41,12 @@ namespace EW.Duenna.States
 
             mData.State = DuennaState.PRE_BATON;
 
+            if (mData.FlightStatus != FlightStatus.VALID)
+                return this;
+
             if (mData.GroundSpeed.TotalKnots > 5)
             {
-                if (mData.FlightStatus == FlightStatus.VALID && configuration.AutoBaton)
+                if (configuration.AutoBaton)
                     return new BatonArmedState(baton, configuration);
                 else
                 {
@@ -53,9 +56,10 @@ namespace EW.Duenna.States
             }
             else if (mData.GroundSpeed.TotalKnots == 0)
             {
-                if (mData.FlightStatus == FlightStatus.VALID && configuration.StartBaton)
+                if (configuration.StartBaton)
                 {
                     configuration.StartBaton = false;
+                    StartBaton(data);
                     return new BatonRunningState(baton, configuration);
                 }
             }

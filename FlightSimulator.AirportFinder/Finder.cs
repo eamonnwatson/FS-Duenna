@@ -1,4 +1,5 @@
 ﻿using EW.FlightSimulator.Common.Data;
+using EW.FlightSimulator.Common.Interfaces;
 using EW.FlightSimulator.Common.Units;
 using System;
 using System.Collections.Generic;

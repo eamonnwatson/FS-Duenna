@@ -1,13 +1,15 @@
-﻿using System;
+﻿using EW.FlightSimulator.Common.Interfaces;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace EW.FlightSimulator.Common.Config
+namespace EW.FlightSimulator.Common.Configuration
 {
-    internal class P3DConfig : ISimConfig
+
+    class FS9Config : ISimConfig
     {
         private readonly INIParser parser;
         private const int INTERVAL = 300;
@@ -26,7 +28,7 @@ namespace EW.FlightSimulator.Common.Config
         public FileInfo ConfigFile { get; }
         public string ConfigFileContents { get; private set; }
 
-        public P3DConfig(string filePath)
+        public FS9Config(string filePath)
         {
             parser = new INIParser(filePath);
             if (File.Exists(filePath))
@@ -58,25 +60,22 @@ namespace EW.FlightSimulator.Common.Config
 
             try
             {
-                AllowEngineDamage = new Config(parser.ReadValue("REALISM", "AllowEngineDamage"), "true");
-                CrashDetection = new Config(parser.ReadValue("REALISM", "CrashDetection"), "true");
+                CrashDetection = new Config(parser.ReadValue("REALISM", "CrashDetection"), "1");
                 CrashTolerance = new Config(parser.ReadValue("REALISM", "CrashTolerance"), "1");
                 General = new Config(parser.ReadValue("REALISM", "General"), "1");
                 StressDamage = new Config(parser.ReadValue("REALISM", "StressDamage"), "true");
                 UnlimitedFuel = new Config(parser.ReadValue("REALISM", "UnlimitedFuel"), "false");
 
-                IsValid = AllowEngineDamage.IsValid &&
-                          CrashDetection.IsValid &&
-                          CrashTolerance.IsValid &&
+                IsValid = CrashDetection.IsValid && 
+                          CrashTolerance.IsValid && 
                           General.IsValid &&
-                          StressDamage.IsValid &&
+                          StressDamage.IsValid && 
                           UnlimitedFuel.IsValid;
 
-                Message = string.Join(Environment.NewLine, "AllowEngineDamage : " + AllowEngineDamage.Message,
-                                                           "CrashDetection : " + CrashDetection.Message,
-                                                           "CrashTolerance : " + CrashTolerance.Message,
-                                                           "General : " + General.Message,
-                                                           "StressDamage : " + StressDamage.Message,
+                Message = string.Join(Environment.NewLine, "CrashDetection : " + CrashDetection.Message, 
+                                                           "CrashTolerance : " + CrashTolerance.Message, 
+                                                           "General : " + General.Message, 
+                                                           "StressDamage : " + StressDamage.Message, 
                                                            "UnlimitedFuel : " + UnlimitedFuel.Message);
 
                 LastUpdated = DateTime.UtcNow;
@@ -100,6 +99,5 @@ namespace EW.FlightSimulator.Common.Config
                 ConfigFileContents = "Could not read file : " + ex.Message;
             }
         }
-
     }
 }

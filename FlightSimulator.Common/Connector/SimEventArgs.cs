@@ -5,8 +5,8 @@ namespace EW.FlightSimulator.Common.Connector
 {
     public class SimEventArgs : EventArgs
     {
-        public SimulatorData Data { get; }
-        public SimEventArgs(SimulatorData data)
+        public FSData Data { get; }
+        public SimEventArgs(FSData data)
         {
             Data = data;
         }

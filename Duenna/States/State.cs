@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace EW.Duenna.States
 {
-    internal abstract class State
+    abstract class State
     {
         protected Baton baton;
         protected DuennaConfiguration configuration;
@@ -24,10 +24,12 @@ namespace EW.Duenna.States
         public void UpdateConfiguration(DuennaConfiguration config)
             => configuration = config;
 
-        public Tuple<State, MonitorData> ProcessData(SimulatorData data)
+        public Tuple<State, MonitorData> ProcessData(FSData data)
         {
+            // Get closest airport to current location
             var airport = Finder.FindClosestAirport(data.Aircraft.Position, data.Simulator.SimulatorVersion);
 
+            // set initial monitor data
             mData = new MonitorData()
             {
                 AircraftName = data.Aircraft.Name,
@@ -45,9 +47,16 @@ namespace EW.Duenna.States
             };
 
 
+            // return the current state and the data
             return Tuple.Create(GetState(data), mData);
         }
 
-        protected abstract State GetState(SimulatorData data);
+        protected abstract State GetState(FSData data);
+
+        protected void StartBaton(FSData data)
+        {
+            var airport = Finder.FindClosestAirport(data.Aircraft.Position, data.Simulator.SimulatorVersion, true);
+            baton.StartBaton(data, airport);
+        }
     }
 }

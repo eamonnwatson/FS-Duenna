@@ -13,7 +13,7 @@ using EW.FlightSimulator.Common.Units;
 
 namespace EW.Duenna.States
 {
-    internal class BatonRunningState : State
+    sealed class BatonRunningState : State
     {
 
         private const int BANK_LIMIT = 145;
@@ -39,12 +39,12 @@ namespace EW.Duenna.States
             new AircraftChangedRule(),
             new AircraftConfigRule(),
             new AirportNameDisplayRule(),
+            new FSINIRule(),
             new JumpedRule(),
             new OverspeedRule(),
             new RefuelledRule(),
             new SlewRule(),
             new SimRateRule(),
-            new FSINIRule(),
         };
 
 
@@ -56,26 +56,33 @@ namespace EW.Duenna.States
             osTimer = new Stopwatch();
         }
 
-        protected override State GetState(SimulatorData data)
+        protected override State GetState(FSData data)
         {
+            // Updates Maximum values
             maxGS = FSMath.Max(data.Aircraft.GroundSpeed, maxGS);
             maxIAS = FSMath.Max(data.Aircraft.IndicatedAirspeed, maxIAS);
             maxAlt = FSMath.Max(data.Aircraft.TrueAltitude, maxAlt);
             maxMach = FSMath.Max(data.Aircraft.Mach, maxMach);
 
-            if (lastPosition == null)
-                lastPosition = data.Aircraft.Position;
+            // updates distance flown (baton moved)
+            if (lastPosition != default(GeoPosition))
+                flightDistance += lastPosition.DistanceTo(data.Aircraft.Position);
 
-            flightDistance += lastPosition.DistanceTo(data.Aircraft.Position);
+            // updates last position for next go around
+            lastPosition = data.Aircraft.Position;
 
+            // flag to determine if plane ever left the ground
+            // used for automatic baton drop
             if (!data.Aircraft.OnGround && !tookFlight)
                 tookFlight = true;
 
+            // Flight timer triggers only while plane is in the air
             if (!data.Aircraft.OnGround && !flightTimer.IsRunning)
                 flightTimer.Start();
             else if (data.Aircraft.OnGround && flightTimer.IsRunning)
                 flightTimer.Stop();
 
+            // Overspeed timer and counter if airplane exceeds Vmo
             if (data.Aircraft.IsOverspeed && !osTimer.IsRunning)
             {
                 osTimer.Start();
@@ -84,6 +91,7 @@ namespace EW.Duenna.States
             else if (!data.Aircraft.IsOverspeed && osTimer.IsRunning)
                 osTimer.Stop();
 
+            // Inverted timer and counter if airplane exceeds bank limit
             if (Math.Abs(data.Aircraft.Bank) > BANK_LIMIT && !invertedTimer.IsRunning)
             {
                 invertedTimer.Start();
@@ -91,19 +99,20 @@ namespace EW.Duenna.States
             }
             else if (Math.Abs(data.Aircraft.Bank) <= BANK_LIMIT && invertedTimer.IsRunning)
                 invertedTimer.Stop();
-
-            baton.LogPoint(data);
-
+            
+            // process rules
             foreach (var item in rules)
             {
                 var result = item.ProcessRule(data);
                 if (!string.IsNullOrWhiteSpace(result.Message))
                     mData.Messages.Add(result.Message);
 
+                // will only change status if the new status is worse than previous
                 if (result.Status > status)
                     status = result.Status;
             }
 
+            // update monitor data
             mData.MaxAltitude = maxAlt;
             mData.MaxGroundSpeed = maxGS;
             mData.MaxIndicatedAirSpeed = maxIAS;
@@ -116,13 +125,18 @@ namespace EW.Duenna.States
             mData.FlightStatus = status;
             mData.State = DuennaState.BATON_RUNNING;
 
+            // Log Point
+            baton.LogPoint(data);
+
+            // airplane has crashed (end baton and change state)
             if (data.Simulator.IsCrashed)
             {
                 EndBaton(data);
                 return new CrashedState(baton, configuration);
             }
 
-            if (configuration.AutoBaton && data.Aircraft.OnGround && tookFlight && Convert.ToInt32(data.Aircraft.GroundSpeed.TotalKnots) == 0)
+            // autobaton is armed, airplane is on the ground, it did take flight and it no longer moving, baton can be safely dropped
+            if (configuration.AutoBaton && data.Aircraft.OnGround && tookFlight && data.Aircraft.GroundSpeed.TotalKnots == 0)
             {
                 EndBaton(data);
                 return new EndState(baton, configuration);
@@ -131,10 +145,12 @@ namespace EW.Duenna.States
             return this;
         }
 
-        private void EndBaton(SimulatorData data)
+        private void EndBaton(FSData data)
         {
+            // force a current closest airport
             var airport = Finder.FindClosestAirport(data.Aircraft.Position, data.Simulator.SimulatorVersion, true);
 
+            // updates the baton's enroute data
             var eData = new EnrouteData()
             {
                 FlightDistance = flightDistance,
@@ -148,8 +164,10 @@ namespace EW.Duenna.States
                 OverspeedTime = osTimer.Elapsed,
             };
 
+            // end the baton
             baton.EndBaton(data, airport, status, data.Simulator.IsCrashed, eData);
 
+            // run the image and text builders
             configuration.ImageBuilder.Build(baton);
             configuration.TextBuilder.Build(baton);
         }

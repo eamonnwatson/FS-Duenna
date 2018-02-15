@@ -1,5 +1,8 @@
-﻿using EW.FlightSimulator.Common.Data;
+﻿using EW.FlightSimulator.Common.Builders;
+using EW.FlightSimulator.Common.Configuration;
+using EW.FlightSimulator.Common.Data;
 using EW.FlightSimulator.Common.Enums;
+using EW.FlightSimulator.Common.Interfaces;
 using EW.FlightSimulator.Common.Units;
 using FSUIPC;
 using System;
@@ -264,6 +267,11 @@ namespace EW.FlightSimulator.Common.Connector
 
         }
 
+        /// <summary>
+        /// Will Display a message within flight simulaot
+        /// </summary>
+        /// <param name="message">The message to display</param>
+        /// <param name="duration">The duration in seconds to show the message</param>
         public void DisplayMessage(string message, short duration)
         {
             ofDisplayDuration.Value = duration;
@@ -281,6 +289,9 @@ namespace EW.FlightSimulator.Common.Connector
             }
         }
 
+        /// <summary>
+        /// Will top up fuel tanks to 100%
+        /// </summary>
         public void FillFuel()
         {
 
@@ -362,7 +373,7 @@ namespace EW.FlightSimulator.Common.Connector
             }
         }
 
-        private SimulatorData GetSimulatorData()
+        private FSData GetSimulatorData()
         {
             var sw = new Stopwatch();
             sw.Start();
@@ -390,12 +401,17 @@ namespace EW.FlightSimulator.Common.Connector
             var dtLocal = dtZulu.AddMinutes(-oftimeOffset.Value);
             var tod = GetTimeOfDay(FSVersion, oftod.Value, dtLocal);
 
-            var builder = new SimDataBuilder(FSVersion, AircraftConfig);
-
-            var data = builder
+            var simData = SimulatorDataBuilder
+                .Initialize()
+                .AddSimulatorVersion(FSVersion)
                 .AddFSUIPCData(fsuipcVersion, fsuipcVersionString, FSUIPCConnection.DLLVersion, FSUIPCConnection.IsConnectedToWideClient)
                 .AddTimeData(dtZulu, dtLocal, tod, (Season)ofseason.Value)
                 .AddSimulatorData(ofpaused.Value.IsTrue(), ofslew.Value.IsTrue(), !ofready.Value.IsTrue(), ofcrashed.Value.IsTrue(), Convert.ToInt16(ofsimulationRate.Value / 256), ofairportNameDisplay.Value)
+                .Build();
+
+            var aircraftData = AircraftDataBuilder
+                .Initialize()
+                .AddConfig(AircraftConfig)
                 .AddAircraft(ofaircraftName.Value, ofairFile.Value, ofairFileChange.Value, ofonGround.Value.IsTrue(), ofstallWarning.Value.IsTrue(), ofoverspeed.Value.IsTrue())
                 .AddPosition(new Latitude(ofcurrentLatitude.Value), new Longitude(ofcurrentLongitude.Value), Altitude.FromMetres(ofcurrentGA.Value / 256D), Altitude.FromMetres(ofcurrentAltitude.Value / (65536D * 65536D)), Altitude.FromMetres(ofcurrentPressureAlt.Value))
                 .AddSpeeds(Velocity.FromMetresPS(ofcurrentGS.Value / 65536D), ofcurrentTAS.Value / 128D, ofcurrentIAS.Value / 128D, ofcurrentBPA.Value / 128D, Velocity.FromMetresPS(ofcurrentVS.Value / 256D), Velocity.FromMach(ofcurrentMach.Value / 20480D))
@@ -403,11 +419,24 @@ namespace EW.FlightSimulator.Common.Connector
                 .AddEngines(ofengineCount.Value, (EngineType)ofengineType.Value)
                 .AddWeights(Mass.FromKilograms(payload.FuelWeightKgs), Mass.FromKilograms(payload.AircraftWeightKgs))
                 .AddAutopilot(ofapAvail.Value.IsTrue(), ofMonitorAP.Value.IsTrue())
+                .Build();
+
+            var weatherData = WeatherDataBuilder
+                .Initialize()
                 .AddWinds(ofwindSpeed.Value, ofwindDirection.Value * 360D / 65536D, ofsurfaceTurbuluence.Value / 255D, ofsurfaceGusts.Value)
                 .AddClouds(Convert.ToUInt16(ofcloudCover.Value / 8192D), GetCloudOktaFromInt(Convert.ToUInt16(ofcloudCover.Value / 8192D)), Altitude.FromMetres(ofcloudBase.Value), Distance.FromStatuteMiles(ofvisibility.Value / 100D))
                 .AddTemperature(ofoat.Value / 256D, ofdewPoint.Value / 256D)
                 .AddPressure(Pressure.FromHectopascals(ofpressure.Value / 16D))
-                .Build(sw.ElapsedMilliseconds);
+                .Build();
+
+            var data = new FSData()
+            {
+                Aircraft = aircraftData,
+                Simulator = simData,
+                Weather = weatherData,
+                WatchDog = sw.ElapsedMilliseconds,
+                DataDateTime = DateTime.UtcNow,
+            };
 
             sw.Stop();
 

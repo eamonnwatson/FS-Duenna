@@ -1,7 +1,8 @@
-﻿using System;
+﻿using EW.FlightSimulator.Common.Configuration;
+using System;
 using System.IO;
 
-namespace EW.FlightSimulator.Common.Config
+namespace EW.FlightSimulator.Common.Interfaces
 {
     public interface ISimConfig
     {

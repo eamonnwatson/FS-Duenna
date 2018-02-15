@@ -2,6 +2,7 @@
 using EW.FlightSimulator.AirportFinder;
 using EW.FlightSimulator.Common;
 using EW.FlightSimulator.Common.Data;
+using EW.FlightSimulator.Common.Interfaces;
 using EW.FlightSimulator.Common.Units;
 using System;
 using System.Collections.Generic;
@@ -17,22 +18,25 @@ namespace EW.Duenna
 
         private string startingAircraftConfig;
         private string startingSimConfig;
+        private IList<FlightPoint> points;
+        private IList<FlightError> errors;
+        private IList<Velocity> iasPoints;
 
         public Sim FlightSimulator { get; private set; }
-        public Aircraft Aircraft { get; private set; }
+        public AircraftData Aircraft { get; private set; }
         public Location StartLocation { get; private set; }
         public Location EndLocation { get; private set; }
         public EnrouteData EnrouteData { get; private set; }
-        private IList<FlightPoint> points;
-        private IList<FlightError> errors;
+
 
         public Baton()
         {
             points = new List<FlightPoint>();
             errors = new List<FlightError>();
+            iasPoints = new List<Velocity>();
         }
 
-        public void StartBaton(SimulatorData data, Airport airport)
+        public void StartBaton(FSData data, Airport airport)
         {
             startingAircraftConfig = data.Aircraft.AircraftConfig.ConfigFileContents;
             startingSimConfig = data.Simulator.SimulatorVersion.SimulatorConfig.ConfigFileContents;
@@ -63,8 +67,7 @@ namespace EW.Duenna
                 GrossWeight = data.Aircraft.Weight,
                 FuelWeight = data.Aircraft.FuelWeight,
                 Airport = airport,
-                Weather = data.Weather,
-                Position = data.Aircraft.Position,
+                Weather = data.Weather
             };
 
             LogPoint(data);
@@ -72,8 +75,10 @@ namespace EW.Duenna
             IsStarted = true;
         }
 
-        public void LogPoint(SimulatorData data)
+        public void LogPoint(FSData data)
         {
+            iasPoints.Add(data.Aircraft.IndicatedAirspeed);
+
 
             var point = GetFlightPoint(data);
             // Log points
@@ -111,7 +116,7 @@ namespace EW.Duenna
 
         }
       
-        public void LogError(SimulatorData data, string errorMsg)
+        public void LogError(FSData data, string errorMsg)
         {
             var point = GetFlightPoint(data);
 
@@ -125,7 +130,7 @@ namespace EW.Duenna
             errors.Add(error);
         }
 
-        public void EndBaton(SimulatorData data, Airport airport, FlightStatus status, bool crashed, EnrouteData eData)
+        public void EndBaton(FSData data, Airport airport, FlightStatus status, bool crashed, EnrouteData eData)
         {
             IsStarted = false;
 
@@ -138,14 +143,13 @@ namespace EW.Duenna
                 GrossWeight = data.Aircraft.Weight,
                 FuelWeight = data.Aircraft.FuelWeight,
                 Airport = airport,
-                Weather = data.Weather,
-                Position = data.Aircraft.Position,
+                Weather = data.Weather
             };
 
             EnrouteData = eData;
         }
 
-        private FlightPoint GetFlightPoint(SimulatorData data)
+        private FlightPoint GetFlightPoint(FSData data)
         {
             var point = new FlightPoint()
             {
@@ -170,7 +174,7 @@ namespace EW.Duenna
         }
     }
 
-    internal class Location
+    class Location
     {
         public InternetDateTime InternetDateTime { get; set; }
         public DateTime SystemDateTime { get; set; }
@@ -179,11 +183,10 @@ namespace EW.Duenna
         public Mass GrossWeight { get; set; }
         public Mass FuelWeight { get; set; }
         public Airport Airport { get; set; }
-        public Weather Weather { get; set; }
-        public GeoPosition Position { get; set; }
+        public WeatherData Weather { get; set; }
     }
 
-    internal class Sim
+    class Sim
     {
         public string FSUIPCVersion { get; set; }
         public Version FSUIPCClientVersion { get; set; }
@@ -199,7 +202,7 @@ namespace EW.Duenna
         
     }
 
-    internal class FlightPoint
+    class FlightPoint
     {
         public DateTime PointDateTime { get; set; }
         public GeoPosition Position { get; set; }
@@ -218,14 +221,14 @@ namespace EW.Duenna
         public double Heading { get; set; }
     }
 
-    internal class FlightError
+    class FlightError
     {
         public DateTime ErrorDateTime { get; set; }
         public FlightPoint FlightPoint { get; set; }
         public string ErrorMessage { get; set; }
     }
 
-    internal class EnrouteData
+    class EnrouteData
     {
         public Velocity MaxGS { get; set; }
         public Velocity MaxIAS { get; set; }
@@ -236,7 +239,5 @@ namespace EW.Duenna
         public TimeSpan InvertedTime { get; set; }
         public int OverspeedCount { get; set; }
         public int InvertedCount { get; set; }
-        
-
     }
 }

@@ -15,7 +15,7 @@ namespace EW.Duenna.Rules
         private GeoPosition lastPosition;
         private Altitude lastAltitude;
 
-        public RuleResult ProcessRule(SimulatorData data)
+        public RuleResult ProcessRule(FSData data)
         {
             if (lastPositionDT == default(DateTime))
                 lastPositionDT = data.Simulator.DateTimeZulu;
