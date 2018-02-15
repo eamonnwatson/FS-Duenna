@@ -74,8 +74,8 @@ namespace EW.FlightSimulator.Common.Units
         }
         #endregion
 
-        public override string ToString() =>
-            string.Format($"{kg} Kilograms", kg);
+        public override string ToString() 
+            => $"{kg:N1} kgs";
 
         #region STATIC OPERATIONS
 

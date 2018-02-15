@@ -91,7 +91,9 @@ namespace EW.Duenna.States
             }
             else if (Math.Abs(data.Aircraft.Bank) <= BANK_LIMIT && invertedTimer.IsRunning)
                 invertedTimer.Stop();
-            
+
+            baton.LogPoint(data);
+
             foreach (var item in rules)
             {
                 var result = item.ProcessRule(data);

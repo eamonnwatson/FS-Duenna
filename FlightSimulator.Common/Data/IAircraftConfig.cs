@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 
 namespace EW.FlightSimulator.Common.Data
@@ -12,6 +13,7 @@ namespace EW.FlightSimulator.Common.Data
         string Message { get; }
         FileInfo ConfigFile { get; }
         FileInfo AirFile { get; }
+        IDictionary<string, string> Configurations { get; }
         string AirFileHash { get; }
         string ConfigFileContents { get; }
 

@@ -63,7 +63,8 @@ namespace EW.Duenna
                 GrossWeight = data.Aircraft.Weight,
                 FuelWeight = data.Aircraft.FuelWeight,
                 Airport = airport,
-                Weather = data.Weather
+                Weather = data.Weather,
+                Position = data.Aircraft.Position,
             };
 
             LogPoint(data);
@@ -137,7 +138,8 @@ namespace EW.Duenna
                 GrossWeight = data.Aircraft.Weight,
                 FuelWeight = data.Aircraft.FuelWeight,
                 Airport = airport,
-                Weather = data.Weather
+                Weather = data.Weather,
+                Position = data.Aircraft.Position,
             };
 
             EnrouteData = eData;
@@ -178,6 +180,7 @@ namespace EW.Duenna
         public Mass FuelWeight { get; set; }
         public Airport Airport { get; set; }
         public Weather Weather { get; set; }
+        public GeoPosition Position { get; set; }
     }
 
     internal class Sim

@@ -54,8 +54,22 @@ namespace EW.FlightSimulator.Common.Data
                 return;
             }
 
-            Configurations = new Dictionary<string, string>();
-
+            Configurations = new Dictionary<string, string>
+            {
+                { "Cruise Speed", string.Empty },
+                { "Max IAS", string.Empty },
+                { "Max Mach", string.Empty },
+                { "Empty Weight", string.Empty },
+                { "Type Name", string.Empty },
+                { "Model Name", string.Empty },
+                { "Fuel Flow Scalar", string.Empty },
+                { "Power Scalar", string.Empty },
+                { "Max Design MP", string.Empty },
+                { "Thrust Scalar", string.Empty },
+                { "Autopilot Avail", string.Empty },
+                { "Autothrottle Avail", string.Empty }
+            };
+            
             Parse(true);
             ReadConfig();
         }
