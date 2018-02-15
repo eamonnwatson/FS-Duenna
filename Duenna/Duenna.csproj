@@ -44,6 +44,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Interfaces\IImageBuilder.cs" />
     <Compile Include="Rules\AircraftConfigRule.cs" />
     <Compile Include="Rules\AirportNameDisplayRule.cs" />
     <Compile Include="Rules\OverspeedRule.cs" />
@@ -54,7 +55,7 @@
     <Compile Include="DuennaConfiguration.cs" />
     <Compile Include="States\EndState.cs" />
     <Compile Include="Enums\FlightStatus.cs" />
-    <Compile Include="ImageBuilder.cs" />
+    <Compile Include="Builders\ImageBuilder.cs" />
     <Compile Include="InternetDateTime.cs" />
     <Compile Include="Map\GoogleMapBuilder.cs" />
     <Compile Include="Map\IMapBuilder.cs" />
@@ -85,7 +86,7 @@
     <Compile Include="Rules\SimRateRule.cs" />
     <Compile Include="Rules\SlewRule.cs" />
     <Compile Include="States\State.cs" />
-    <Compile Include="TextBuilder.cs" />
+    <Compile Include="Builders\TextBuilder.cs" />
     <Compile Include="Util\Diff.cs" />
     <Compile Include="Util\Extensions.cs" />
   </ItemGroup>

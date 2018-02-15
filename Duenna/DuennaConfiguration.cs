@@ -1,4 +1,6 @@
-﻿using System;
+﻿using EW.Duenna.Builders;
+using EW.Duenna.Interfaces;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -12,6 +14,6 @@ namespace EW.Duenna
         public bool StartBaton { get; set; }
         public bool DropBaton { get; set; }
         public TextBuilder TextBuilder { get; set; }
-        public ImageBuilder ImageBuilder { get; set; }
+        public IImageBuilder ImageBuilder { get; set; }
     }
 }

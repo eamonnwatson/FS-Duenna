@@ -10,42 +10,42 @@ using System.Threading.Tasks;
 
 namespace EW.FlightSimulator.Common.Builders.Interface
 {
-    interface IAircraftConfigHolder
+    interface IExpectAircraftConfig
     {
-        IAircraftDataHolder AddConfig(IAircraftConfig aircraftConfig);
+        IExpectAircraftData AddConfig(IAircraftConfig aircraftConfig);
     }
 
-    interface IAircraftDataHolder
+    interface IExpectAircraftData
     {
-        IAircraftPositionHolder AddAircraft(string name, string airfile, ushort airfilecount, bool onground, bool stall, bool overspeed);
+        IExpectAircraftPosition AddAircraft(string name, string airfile, ushort airfilecount, bool onground, bool stall, bool overspeed);
     }
 
-    interface IAircraftPositionHolder
+    interface IExpectAircraftPosition
     {
-        IAircraftSpeedsHolder AddPosition(Latitude latitude, Longitude longitude, Altitude groundAlt, Altitude trueAlt, Altitude pressureAlt);
+        IExpectAircraftSpeeds AddPosition(Latitude latitude, Longitude longitude, Altitude groundAlt, Altitude trueAlt, Altitude pressureAlt);
     }
 
-    interface IAircraftSpeedsHolder
+    interface IExpectAircraftSpeeds
     {
-        IAircraftOrientationHolder AddSpeeds(Velocity gs, Velocity tas, Velocity ias, Velocity barber, Velocity vs, Velocity mach);
+        IExpectAircraftOrientation AddSpeeds(Velocity gs, Velocity tas, Velocity ias, Velocity barber, Velocity vs, Velocity mach);
     }
 
-    interface IAircraftOrientationHolder
+    interface IExpectAircraftOrientation
     {
-        IAircraftEngineHolder AddOrientation(double hdg, double magvar, double pitch, double bank);
+        IExpectAircraftEngines AddOrientation(double hdg, double magvar, double pitch, double bank);
     }
 
-    interface IAircraftEngineHolder
+    interface IExpectAircraftEngines
     {
-        IAircraftWeightsHolder AddEngines(short engineCount, EngineType type);
+        IExpectAircraftWeights AddEngines(short engineCount, EngineType type);
     }
 
-    interface IAircraftWeightsHolder
+    interface IExpectAircraftWeights
     {
-        IAircraftAutopilotHolder AddWeights(Mass fuel, Mass total);
+        IExpectAircraftAutopilot AddWeights(Mass fuel, Mass total);
     }
 
-    interface IAircraftAutopilotHolder
+    interface IExpectAircraftAutopilot
     {
         IAircraftDataBuilder AddAutopilot(bool hasAP, bool apMaster);
     }

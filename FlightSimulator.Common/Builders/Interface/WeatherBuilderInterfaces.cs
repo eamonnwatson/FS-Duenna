@@ -9,22 +9,22 @@ using System.Threading.Tasks;
 
 namespace EW.FlightSimulator.Common.Builders.Interface
 {
-    interface IWeatherWindsHolder
+    interface IExpectWeatherWinds
     {
-        IWeatherCloudsHolder AddWinds(Velocity windSpeed, double windDirection, double sfcTurb, Velocity sfcGusts);
+        IExpectWeatherClouds AddWinds(Velocity windSpeed, double windDirection, double sfcTurb, Velocity sfcGusts);
     }
 
-    interface IWeatherCloudsHolder
+    interface IExpectWeatherClouds
     {
-        IWeatherTemperatureHolder AddClouds(uint cloudCover, CloudOkta okta, Altitude cloudbase, Distance visibility);
+        IExpectWeatherTemperature AddClouds(uint cloudCover, CloudOkta okta, Altitude cloudbase, Distance visibility);
     }
 
-    interface IWeatherTemperatureHolder
+    interface IExpectWeatherTemperature
     {
-        IWeatherPressureHolder AddTemperature(Temperature oat, Temperature dewpoint);
+        IExpectWeatherPressure AddTemperature(Temperature oat, Temperature dewpoint);
     }
 
-    interface IWeatherPressureHolder
+    interface IExpectWeatherPressure
     {
         IWeatherDataBuilder AddPressure(Pressure pressure);
     }

@@ -74,30 +74,35 @@ namespace EW.FlightSimulator.Common.Units
         /// Create a Velocity using an implicit operator
         /// </summary>
         /// <param name="knots">Inital value in knots</param>
-        public static implicit operator Velocity(double knots) =>
-            new Velocity(knots);
+        public static implicit operator Velocity(double knots) 
+            => new Velocity(knots);
 
-        public static Velocity FromMPH(double mph) =>
-            new Velocity(mph * KNOTS_PER_MPH);
+        public static Velocity FromMPH(double mph) 
+            => new Velocity(mph * KNOTS_PER_MPH);
 
-        public static Velocity FromFPS(double fps) =>
-            new Velocity(fps * KNOTS_PER_FPS);
+        public static Velocity FromFPS(double fps) 
+            => new Velocity(fps * KNOTS_PER_FPS);
 
-        public static Velocity FromFPM(double fpm) =>
-            new Velocity(fpm * KNOTS_PER_FPM);
+        public static Velocity FromFPM(double fpm) 
+            => new Velocity(fpm * KNOTS_PER_FPM);
 
-        public static Velocity FromMetresPS(double metresPS) =>
-            new Velocity(metresPS * KNOTS_PER_METRESPS);
+        public static Velocity FromMetresPS(double metresPS) 
+            => new Velocity(metresPS * KNOTS_PER_METRESPS);
 
-        public static Velocity FromKPH(double kph) =>
-            new Velocity(kph * KNOTS_PER_KPH);
+        public static Velocity FromKPH(double kph) 
+            => new Velocity(kph * KNOTS_PER_KPH);
 
-        public static Velocity FormKnots(double knots) =>
-            new Velocity(knots);
+        public static Velocity FormKnots(double knots) 
+            => new Velocity(knots);
 
-        public static Velocity FromMach(double mach) =>
-            new Velocity(mach * KNOTS_PER_MACH);
+        public static Velocity FromMach(double mach) 
+            => new Velocity(mach * KNOTS_PER_MACH);
+        
         #endregion
+
+        public static Velocity operator -(Velocity left, Velocity right)
+            => new Velocity(left.knots - right.knots);
+
 
         #region Equality
         /// <summary>

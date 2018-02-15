@@ -9,7 +9,8 @@ using System.Threading.Tasks;
 
 namespace EW.Duenna.Map
 {
-    internal class GoogleMapBuilder : IMapBuilder
+    sealed class GoogleMapBuilder : IMapBuilder, IExpectMapZoom, IExpectMapCenter, IExpectMapImageFormat, IExpectMapType, IExpectMapMarkers, 
+        IExpectMapPath, IExpectBuild
     {
         private string url = "https://maps.googleapis.com/maps/api/staticmap?{0}{1}{2}{3}{4}{5}{6}{7}";
         private string apiKey;
@@ -23,15 +24,21 @@ namespace EW.Duenna.Map
         private IEnumerable<Marker> markers;
         private PolyLine path;
 
-        public GoogleMapBuilder(string api)
+        private GoogleMapBuilder(string api)
         {
-            if (string.IsNullOrWhiteSpace(api))
-                throw new ArgumentNullException("api","API Key must be provided");
-
             apiKey = api;
         }
+
+        public static IMapBuilder Initialize(string api)
+        {
+            if (string.IsNullOrWhiteSpace(api))
+                throw new ArgumentNullException("api", "API Key must be provided");
+
+            return new GoogleMapBuilder(api);
+        }
+
             
-        public IMapBuilder SetSize(int height, int width)
+        public IExpectMapZoom SetSize(int height, int width)
         {
             if (height < 0 || height > 480) throw new ArgumentException("Height must be between 0 and 480 pixels", "height");
             if (width < 0 || width > 640) throw new ArgumentException("Width must be between 0 and 480 pixels", "width");
@@ -42,14 +49,19 @@ namespace EW.Duenna.Map
             return this;
         }
 
-        public IMapBuilder SetZoom(int zoom)
+        public IExpectMapCenter SetZoom(int zoom)
         {
             if (zoom < 0 || zoom > 21) throw new ArgumentException("Zoom must be between 0 and 21", "zoom");
             this.zoom = zoom;
             return this;
         }
 
-        public IMapBuilder SetCenter(double lat, double @long)
+        public IExpectMapCenter NoZoom()
+        {
+            return this;
+        }
+
+        public IExpectMapImageFormat SetCenter(double lat, double @long)
         {
             if (lat < -90 || lat > 90) throw new ArgumentException("Latitude must be between -90 and 90 degreed", "lat");
             if (@long < -180 || @long > 180) throw new ArgumentException("Longitude must be between -180 and 180 degrees", "@long");
@@ -60,25 +72,30 @@ namespace EW.Duenna.Map
             return this;
         }
 
-        public IMapBuilder SetImageFormat(MapImageFormat format)
+        public IExpectMapImageFormat NoCenter()
+        {
+            return this;
+        }
+
+        public IExpectMapType SetImageFormat(MapImageFormat format)
         {
             imageFormat = format;
             return this;
         }
 
-        public IMapBuilder SetMapType(MapType type)
+        public IExpectMapMarkers SetMapType(MapType type)
         {
             mapType = type;
             return this;
         }
 
-        public IMapBuilder AddMarkers(IEnumerable<Marker> markers)
+        public IExpectMapPath AddMarkers(IEnumerable<Marker> markers)
         {
             this.markers = markers;
             return this;
         }
 
-        public IMapBuilder AddPath(PolyLine polyLine)
+        public IExpectBuild AddPath(PolyLine polyLine)
         {
             path = polyLine;
             return this;
@@ -233,7 +250,16 @@ namespace EW.Duenna.Map
             => c.R.ToString("X2") + c.G.ToString("X2") + c.B.ToString("X2");
         
         private string ConvertToHexAlpha(Color c)
-            => c.R.ToString("X2") + c.G.ToString("X2") + c.B.ToString("X2") + c.A.ToString("X2");      
+            => c.R.ToString("X2") + c.G.ToString("X2") + c.B.ToString("X2") + c.A.ToString("X2");
 
+        public IExpectMapPath AddNoMarkers()
+        {
+            return this;
+        }
+
+        public IExpectBuild AddNoPath()
+        {
+            return this;
+        }
     }
 }

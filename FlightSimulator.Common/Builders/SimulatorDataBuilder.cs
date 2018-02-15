@@ -10,24 +10,24 @@ using System.Threading.Tasks;
 
 namespace EW.FlightSimulator.Common.Builders
 {
-    class SimulatorDataBuilder : ISimulatorVersionHolder, IFSUIPCDataHolder, ISimulatorTimeHolder, ISimulatorDataHolder, ISimulatorDataBuilder
+    class SimulatorDataBuilder : IExpectSimulatorVersion, IExpectFSUIPCVersion, IExpectSimulatorTimeData, IExpectSimulatorData, ISimulatorDataBuilder
     {
         private SimulatorData simulator;
 
         private SimulatorDataBuilder() { simulator = new SimulatorData(); }
 
-        public static ISimulatorVersionHolder Initialize()
+        public static IExpectSimulatorVersion Initialize()
         {
             return new SimulatorDataBuilder();
         }
 
-        public IFSUIPCDataHolder AddSimulatorVersion(IFlightSim version)
+        public IExpectFSUIPCVersion AddSimulatorVersion(IFlightSim version)
         {
             simulator.SimulatorVersion = version;
             return this;
         }
 
-        public ISimulatorTimeHolder AddFSUIPCData(Version fsuipcVersion, string fsuipcVersionString, Version dLLVersion, bool isConnectedToWideClient)
+        public IExpectSimulatorTimeData AddFSUIPCVersion(Version fsuipcVersion, string fsuipcVersionString, Version dLLVersion, bool isConnectedToWideClient)
         {
             simulator.FSUIPCVersion = fsuipcVersion;
             simulator.FSUIPCVersionHumanReadable = fsuipcVersionString;
@@ -37,7 +37,7 @@ namespace EW.FlightSimulator.Common.Builders
             return this;
         }
 
-        public ISimulatorDataHolder AddTimeData(DateTime dtZulu, DateTime dtLocal, TimeofDay tod, Season season)
+        public IExpectSimulatorData AddTimeData(DateTime dtZulu, DateTime dtLocal, TimeofDay tod, Season season)
         {
             simulator.DateTimeZulu = dtZulu;
             simulator.DateTimeLocal = dtLocal;

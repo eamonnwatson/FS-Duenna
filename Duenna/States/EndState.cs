@@ -15,6 +15,7 @@ namespace EW.Duenna.States
 
         protected override State GetState(FSData data)
         {
+            mData.FlightStatus = baton.FlightStatus;
             mData.State = Enums.DuennaState.END;
             return this;
         }

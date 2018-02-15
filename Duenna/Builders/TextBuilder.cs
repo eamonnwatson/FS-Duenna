@@ -2,10 +2,11 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace EW.Duenna
+namespace EW.Duenna.Builders
 {
     class TextBuilder
     {
@@ -52,7 +53,7 @@ namespace EW.Duenna
             sb.AppendLine($"  Fuel weight :              {batonData.StartLocation.FuelWeight.TotalKilograms:N1} kgs / {batonData.StartLocation.FuelWeight.TotalPounds:N1} lbs");
             sb.AppendLine($"  Location :                 {batonData.StartLocation.Position.ToString().Replace(Convert.ToChar("°"), Convert.ToChar("*"))}");
             sb.AppendLine($"  Airport :                  {batonData.StartLocation.Airport.ICAO} ({batonData.StartLocation.Airport.AirportName}) - {batonData.StartLocation.Airport.Distance.TotalNauticalMiles:N1} nm");
-            sb.AppendLine($"  Weather :                  ");
+            sb.AppendLine($"  Weather :                  {batonData.StartLocation.Weather}");
             sb.AppendLine("");
 
             sb.AppendLine("Enroute:");
@@ -60,15 +61,15 @@ namespace EW.Duenna
             sb.AppendLine($"  Max IAS :                  {batonData.EnrouteData.MaxIAS.TotalKnots:N1} kts");
             sb.AppendLine($"  Max Altitude :             {batonData.EnrouteData.MaxAlt.TotalFeet:N1} ft");
             sb.AppendLine($"  Max Mach :                 M{batonData.EnrouteData.MaxMach.TotalMACH:N3}");
-            sb.AppendLine($"  Avg Groundspeed :          ");
-            sb.AppendLine($"  Avg IAS :                  ");
-            sb.AppendLine($"  Avg Altitude :             ");
-            sb.AppendLine($"  Avg Altitude AGL :         ");
-            sb.AppendLine($"  Avg Head / Tailwind :      ");
+            sb.AppendLine($"  Avg Groundspeed :          {batonData.EnrouteData.AvgGS.TotalKnots:N1} kts");
+            sb.AppendLine($"  Avg IAS :                  {batonData.EnrouteData.AvgIAS.TotalKnots:N1} kts");
+            sb.AppendLine($"  Avg Altitude :             {batonData.EnrouteData.AvgAlt.TotalFeet:N1} ft");
+            sb.AppendLine($"  Avg Altitude AGL :         {batonData.EnrouteData.AvgAltAGL.TotalFeet:N1} ft");
+            sb.AppendLine($"  Avg Head / Tailwind :      {batonData.EnrouteData.AvgHW.TotalKnots:N1} kts");
             sb.AppendLine($"  Roll count / Time :        {batonData.EnrouteData.InvertedCount:N0} / {batonData.EnrouteData.InvertedTime:hh\\:mm\\:ss}");
             sb.AppendLine($"  Overspeed Count / Time :   {batonData.EnrouteData.OverspeedCount:N0} / {batonData.EnrouteData.OverspeedTime:hh\\:mm\\:ss}");
-            sb.AppendLine($"  Flight aborted :           ");
-            sb.AppendLine($"  Error count :              Error(s)");
+            sb.AppendLine($"  Flight aborted :           {(batonData.Aborted ? "YES" : "NO")}");
+            sb.AppendLine($"  Error count :              {batonData.Errors.Count:N0} Error(s)");
             sb.AppendLine("");
 
             sb.AppendLine("Landing:");
@@ -79,29 +80,60 @@ namespace EW.Duenna
             sb.AppendLine($"  Fuel weight :              {batonData.EndLocation.FuelWeight.TotalKilograms:N1} kgs / {batonData.EndLocation.FuelWeight.TotalPounds:N1} lbs");
             sb.AppendLine($"  Location :                 {batonData.EndLocation.Position.ToString().Replace(Convert.ToChar("°"), Convert.ToChar("*"))}");
             sb.AppendLine($"  Airport :                  {batonData.EndLocation.Airport.ICAO} ({batonData.EndLocation.Airport.AirportName}) - {batonData.EndLocation.Airport.Distance.TotalNauticalMiles:N1} nm");
-            sb.AppendLine($"  Weather :                  ");
+            sb.AppendLine($"  Weather :                  {batonData.EndLocation.Weather}");
             sb.AppendLine("");
 
             sb.AppendLine("Summary:");
-            sb.AppendLine($"  Baton Auto Pickup :        ");
-            sb.AppendLine($"  Autopilot Disabled :       ");
-            sb.AppendLine($"  Direct Distance :          ");
-            sb.AppendLine($"  Flight Distance :          ");
-            sb.AppendLine($"  Flight Time :              ");
-            sb.AppendLine($"  Baton Time :               ");
+            sb.AppendLine($"  Baton Auto Pickup :        {(batonData.AutoBaton ? "YES" : "NO")}");
+            sb.AppendLine($"  Autopilot Disabled :       {(batonData.DisableAP ? "YES" : "NO")}");
+            sb.AppendLine($"  Direct Distance :          {batonData.StartLocation.Airport.Position.DistanceTo(batonData.EndLocation.Airport.Position).TotalNauticalMiles:N1} nm");
+            sb.AppendLine($"  Flight Distance :          {batonData.EnrouteData.FlightDistance.TotalNauticalMiles:N1} nm");
+            sb.AppendLine($"  Flight Time :              {batonData.EnrouteData.FlightTime:hh\\:mm\\:ss}");
+            sb.AppendLine($"  Baton Time :               {batonData.GetBatonTime("hh\\:mm\\:ss")}");
             sb.AppendLine("");
 
-            sb.AppendLine("  VALID :                    ");
-            sb.AppendLine("  Validation ID :            ");
+            sb.Append("  VALID :                    ");
+
+            if (batonData.Crashed)
+                sb.AppendLine("CRASHED");
+            else if (batonData.Aborted)
+                sb.AppendLine("ABORTED");
+            else
+                sb.AppendLine(batonData.FlightStatus.ToString());
+
+            sb.AppendLine($"  Validation ID :            {batonData.GetValidationID()}");
             sb.AppendLine("");
 
             sb.AppendLine("Errors:");
+            sb.AppendLine("Date / Time(UTC); Latitude; Longitude; Altitude; GS : ERROR");
+
+            foreach (var item in batonData.Errors)
+            {
+                sb.AppendLine($"{item.ErrorDateTime.ToLongString()}; {item.FlightPoint.Position.Lat}; {item.FlightPoint.Position.Long}; " +
+                    $"{item.FlightPoint.GS.TotalKnots:N1} : {item.ErrorMessage}");
+            }
+
             sb.AppendLine("");
 
             sb.AppendLine("Flight-Points:");
             sb.AppendLine("Date / Time(UTC); Latitude; Longitude; Altitude; VS; GS; TAS; IAS; Mach; Fuel(lbs); Wind Direction; Wind Speed; Pitch; Bank; OnGround;");
 
+            foreach (var item in batonData.FlightPoints)
+            {
+                sb.AppendLine($"{item.PointDateTime.ToLongString()}; {item.Position.Lat}; {item.Position.Long}; {item.Altitude.TotalFeet:N1}; {item.VS.TotalFPM:N1}; " +
+                    $"{item.GS.TotalKnots:N1}; {item.TAS.TotalKnots:N1}; {item.IAS.TotalKnots:N1}; {item.Mach.TotalMACH:N3}; {item.Fuel.TotalPounds:N1} " +
+                    $"{item.WindDirection:N0}; {item.WindSpeed.TotalKnots:N1}; {item.Pitch:N1}; {item.Bank:N1}; {item.OnGround}");
+            }
+            
             sb.Append("[/CERTIFY][CERTIFY-ID]");
+
+            var certifyText = sb.ToString().Substring(sb.ToString().IndexOf("[CERTIFY]") + 9);
+            certifyText = certifyText.Substring(0, certifyText.IndexOf("[/CERTIFY]"));
+
+            using (var sha1 = SHA1.Create())
+            {
+                sb.Append(BitConverter.ToString(sha1.ComputeHash(Encoding.UTF8.GetBytes(certifyText))).Replace("-", "").ToLower());
+            }
 
             sb.AppendLine("[/CERTIFY-ID]");
 
@@ -110,7 +142,7 @@ namespace EW.Duenna
             sb.AppendLine("(just copy the above path+files into your forum-attachment field.)");
             sb.AppendLine("");
             sb.AppendLine($"This file was created on {DateTime.UtcNow.ToLongString()} UTC");
-            sb.AppendLine("Created by FS-Duenna - V Copyright (c) 2015-2018 Eamonn Watson / Johannes Mueller. All Rights Reserved. http://fsduenna.software");
+            sb.AppendLine($"Created by FS-Duenna - V Copyright (c) 2015-{DateTime.UtcNow.Year} Eamonn Watson / Johannes Mueller. All Rights Reserved. http://fsduenna.software");
             sb.AppendLine("Original Duenna Written by Johannes Mueller - http://johannesmueller.com/fs/web/duenna/");
             sb.AppendLine("");
             sb.AppendLine("Uses the FSUIPC Client DLL for .NET by Paul Henty");

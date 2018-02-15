@@ -404,7 +404,7 @@ namespace EW.FlightSimulator.Common.Connector
             var simData = SimulatorDataBuilder
                 .Initialize()
                 .AddSimulatorVersion(FSVersion)
-                .AddFSUIPCData(fsuipcVersion, fsuipcVersionString, FSUIPCConnection.DLLVersion, FSUIPCConnection.IsConnectedToWideClient)
+                .AddFSUIPCVersion(fsuipcVersion, fsuipcVersionString, FSUIPCConnection.DLLVersion, FSUIPCConnection.IsConnectedToWideClient)
                 .AddTimeData(dtZulu, dtLocal, tod, (Season)ofseason.Value)
                 .AddSimulatorData(ofpaused.Value.IsTrue(), ofslew.Value.IsTrue(), !ofready.Value.IsTrue(), ofcrashed.Value.IsTrue(), Convert.ToInt16(ofsimulationRate.Value / 256), ofairportNameDisplay.Value)
                 .Build();

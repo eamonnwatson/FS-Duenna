@@ -1,4 +1,5 @@
-﻿using EW.Duenna.Enums;
+﻿using EW.Duenna.Builders;
+using EW.Duenna.Enums;
 using EW.Duenna.Map;
 using EW.Duenna.States;
 using EW.FlightSimulator.AirportFinder;
@@ -31,9 +32,13 @@ namespace EW.Duenna
             connector.SimulatorDataReceived += Sim_SimulatorDataReceived;
             connector.SimulatorError += Sim_SimulatorError;
 
-            var gmapBuilder = new GoogleMapBuilder("test");
+            var gmapBuilder = GoogleMapBuilder
+                .Initialize("test");
+
             var tBuilder = new TextBuilder();
-            var iBuilder = new ImageBuilder(gmapBuilder);
+
+            var iBuilder = ImageBuilder
+                .Initialize(gmapBuilder);
 
             baton = new Baton();
             duennaConfiguration = new DuennaConfiguration() { AutoBaton = false, TextBuilder = tBuilder, ImageBuilder = iBuilder };

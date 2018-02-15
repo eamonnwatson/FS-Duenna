@@ -11,19 +11,19 @@ using EW.FlightSimulator.Common.Enums;
 
 namespace EW.FlightSimulator.Common.Builders
 {
-    class AircraftDataBuilder : IAircraftConfigHolder, IAircraftDataHolder, IAircraftPositionHolder, IAircraftSpeedsHolder, IAircraftOrientationHolder, IAircraftEngineHolder, IAircraftWeightsHolder, 
-        IAircraftAutopilotHolder, IAircraftDataBuilder
+    class AircraftDataBuilder : IExpectAircraftConfig, IExpectAircraftData, IExpectAircraftPosition, IExpectAircraftSpeeds, IExpectAircraftOrientation, IExpectAircraftEngines, IExpectAircraftWeights, 
+        IExpectAircraftAutopilot, IAircraftDataBuilder
     {
         private AircraftData aircraft;
 
         private AircraftDataBuilder() { aircraft = new AircraftData(); }
 
-        public static IAircraftConfigHolder Initialize()
+        public static IExpectAircraftConfig Initialize()
         {
             return new AircraftDataBuilder();
         }
 
-        public IAircraftPositionHolder AddAircraft(string name, string airfile, ushort airfilecount, bool onground, bool stall, bool overspeed)
+        public IExpectAircraftPosition AddAircraft(string name, string airfile, ushort airfilecount, bool onground, bool stall, bool overspeed)
         {
             aircraft.Name = name;
             aircraft.AirFileName = airfile;
@@ -42,20 +42,20 @@ namespace EW.FlightSimulator.Common.Builders
             return this;
         }
 
-        public IAircraftDataHolder AddConfig(IAircraftConfig aircraftConfig)
+        public IExpectAircraftData AddConfig(IAircraftConfig aircraftConfig)
         {
             aircraft.AircraftConfig = aircraftConfig;
             return this;
         }
 
-        public IAircraftWeightsHolder AddEngines(short engineCount, EngineType type)
+        public IExpectAircraftWeights AddEngines(short engineCount, EngineType type)
         {
             aircraft.EngineCount = engineCount;
             aircraft.EngineType = type;
             return this;
         }
 
-        public IAircraftEngineHolder AddOrientation(double hdg, double magvar, double pitch, double bank)
+        public IExpectAircraftEngines AddOrientation(double hdg, double magvar, double pitch, double bank)
         {
             aircraft.Heading = hdg;
             aircraft.MagneticVariation = magvar;
@@ -65,7 +65,7 @@ namespace EW.FlightSimulator.Common.Builders
             return this;
         }
 
-        public IAircraftSpeedsHolder AddPosition(Latitude latitude, Longitude longitude, Altitude groundAlt, Altitude trueAlt, Altitude pressureAlt)
+        public IExpectAircraftSpeeds AddPosition(Latitude latitude, Longitude longitude, Altitude groundAlt, Altitude trueAlt, Altitude pressureAlt)
         {
             aircraft.Position = new GeoPosition(latitude, longitude);
             aircraft.GroundAltitude = groundAlt;
@@ -75,7 +75,7 @@ namespace EW.FlightSimulator.Common.Builders
             return this;
         }
 
-        public IAircraftOrientationHolder AddSpeeds(Velocity gs, Velocity tas, Velocity ias, Velocity barber, Velocity vs, Velocity mach)
+        public IExpectAircraftOrientation AddSpeeds(Velocity gs, Velocity tas, Velocity ias, Velocity barber, Velocity vs, Velocity mach)
         {
             aircraft.GroundSpeed = gs;
             aircraft.TrueAirspeed = tas;
@@ -86,7 +86,7 @@ namespace EW.FlightSimulator.Common.Builders
             return this;
         }
 
-        public IAircraftAutopilotHolder AddWeights(Mass fuel, Mass total)
+        public IExpectAircraftAutopilot AddWeights(Mass fuel, Mass total)
         {
             aircraft.Weight = total;
             aircraft.FuelWeight = fuel;

@@ -7,6 +7,7 @@ using EW.FlightSimulator.Common.Units;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -15,25 +16,43 @@ namespace EW.Duenna
     class Baton
     {
         public bool IsStarted { get; private set; } = false;
+        public bool Aborted { get; private set; } = false;
+        public bool Crashed { get; private set; } = false;
+        public bool AutoBaton { get; private set; } = false;
+        public bool DisableAP { get; private set; } = false;
+        public bool IsCompleted { get; private set; }
+
+        public FlightStatus FlightStatus { get; private set; }
 
         private string startingAircraftConfig;
         private string startingSimConfig;
-        private IList<FlightPoint> points;
-        private IList<FlightError> errors;
         private IList<Velocity> iasPoints;
+        private IList<Velocity> gsPoints;
+        private IList<Altitude> altPoints;
+        private IList<Altitude> altAGLPoints;
+        private IList<Velocity> hwPoints;
+        private DateTime listLastPointDateTime;
+        private string validationID;
 
+        public IList<FlightError> Errors { get; private set; }
+        public IList<FlightPoint> FlightPoints { get; private set; }
         public Sim FlightSimulator { get; private set; }
         public AircraftData Aircraft { get; private set; }
         public Location StartLocation { get; private set; }
         public Location EndLocation { get; private set; }
         public EnrouteData EnrouteData { get; private set; }
-
+        
 
         public Baton()
         {
-            points = new List<FlightPoint>();
-            errors = new List<FlightError>();
+            Errors = new List<FlightError>();
+            FlightPoints = new List<FlightPoint>();
+
             iasPoints = new List<Velocity>();
+            gsPoints = new List<Velocity>();
+            altPoints = new List<Altitude>();
+            altAGLPoints = new List<Altitude>();
+            hwPoints = new List<Velocity>();
         }
 
         public void StartBaton(FSData data, Airport airport)
@@ -67,7 +86,8 @@ namespace EW.Duenna
                 GrossWeight = data.Aircraft.Weight,
                 FuelWeight = data.Aircraft.FuelWeight,
                 Airport = airport,
-                Weather = data.Weather
+                Weather = data.Weather,
+                Position = data.Aircraft.Position,
             };
 
             LogPoint(data);
@@ -77,8 +97,16 @@ namespace EW.Duenna
 
         public void LogPoint(FSData data)
         {
-            iasPoints.Add(data.Aircraft.IndicatedAirspeed);
-
+            if ((DateTime.UtcNow - listLastPointDateTime).TotalSeconds >= 1)
+            {
+                iasPoints.Add(data.Aircraft.IndicatedAirspeed);
+                gsPoints.Add(data.Aircraft.GroundSpeed);
+                altPoints.Add(data.Aircraft.TrueAltitude);
+                altAGLPoints.Add(data.Aircraft.TrueAltitude - data.Aircraft.GroundAltitude);
+                hwPoints.Add(data.Aircraft.TrueAirspeed - data.Aircraft.GroundSpeed);
+                listLastPointDateTime = DateTime.UtcNow;
+            }
+            
 
             var point = GetFlightPoint(data);
             // Log points
@@ -90,11 +118,11 @@ namespace EW.Duenna
 
             var logPoint = false;
 
-            if (points.Count == 0)
+            if (FlightPoints.Count == 0)
                 logPoint = true;
             else
             {
-                var lastPoint = points.Last();
+                var lastPoint = FlightPoints.Last();
                 var seconds = (DateTime.UtcNow - lastPoint.PointDateTime).TotalSeconds;
                 var altitude = (data.Aircraft.TrueAltitude - data.Aircraft.GroundAltitude).TotalFeet;
 
@@ -111,7 +139,7 @@ namespace EW.Duenna
             }
 
             if (logPoint)
-                points.Add(point);
+                FlightPoints.Add(point);
 
 
         }
@@ -127,12 +155,20 @@ namespace EW.Duenna
                 FlightPoint = point,
             };
 
-            errors.Add(error);
+            Errors.Add(error);
         }
 
-        public void EndBaton(FSData data, Airport airport, FlightStatus status, bool crashed, EnrouteData eData)
+        public void EndBaton(FSData data, Airport airport, FlightStatus status, bool crashed, bool aborted, EnrouteData eData)
         {
             IsStarted = false;
+            Aborted = aborted;
+            Crashed = crashed;
+
+            if (Aborted)
+                status = FlightStatus.INVALID;
+            
+
+            FlightStatus = status;
 
             EndLocation = new Location()
             {
@@ -143,10 +179,19 @@ namespace EW.Duenna
                 GrossWeight = data.Aircraft.Weight,
                 FuelWeight = data.Aircraft.FuelWeight,
                 Airport = airport,
-                Weather = data.Weather
+                Weather = data.Weather,
+                Position = data.Aircraft.Position,
             };
 
             EnrouteData = eData;
+
+            EnrouteData.AvgAlt = altPoints.Average(a => a.TotalFeet);
+            EnrouteData.AvgAltAGL = altAGLPoints.Average(a => a.TotalFeet);
+            EnrouteData.AvgGS = gsPoints.Average(a => a.TotalKnots);
+            EnrouteData.AvgIAS = iasPoints.Average(a => a.TotalKnots);
+            EnrouteData.AvgHW = hwPoints.Average(a => a.TotalKnots);
+
+            IsCompleted = true;
         }
 
         private FlightPoint GetFlightPoint(FSData data)
@@ -172,6 +217,46 @@ namespace EW.Duenna
 
             return point;
         }
+
+        public string GetBatonTime(string format)
+        {
+            if (StartLocation.InternetDateTime.Type == InternetDateTime.DateTimeType.INTERNET &&
+                EndLocation.InternetDateTime.Type == InternetDateTime.DateTimeType.INTERNET)
+                return (EndLocation.InternetDateTime.NetDateTime - StartLocation.InternetDateTime.NetDateTime).ToString(format) + " (INTERNET)";
+
+            return (EndLocation.SystemDateTime - StartLocation.SystemDateTime).ToString(format) + " (SYSTEM)";
+
+        }
+
+        public string GetValidationID()
+        {
+            if (!string.IsNullOrEmpty(validationID))
+                return validationID;
+
+            var sb = new StringBuilder();
+
+            sb.Append(StartLocation.SystemDateTime.ToString("yyyyMMddHHmmss"));
+            sb.Append(EndLocation.SystemDateTime.ToString("yyyyMMddHHmmss"));
+            sb.Append(StartLocation.Airport.ICAO);
+            sb.Append(EndLocation.Airport.ICAO);
+            sb.Append(StartLocation.GrossWeight.TotalKilograms.ToString("N1"));
+            sb.Append(EndLocation.GrossWeight.TotalKilograms.ToString("N1"));
+            sb.Append(StartLocation.Weather);
+            sb.Append(EndLocation.Weather);
+            sb.Append(Aircraft.Name);
+            sb.Append(EnrouteData.FlightDistance.TotalNauticalMiles.ToString("N1"));
+            sb.Append(EnrouteData.FlightTime.TotalMilliseconds.ToString("N1"));
+            sb.Append(FlightStatus);
+            sb.Append(Aborted);
+            sb.Append(Crashed);
+
+            using (var sha1 = SHA1.Create())
+            {
+                validationID = BitConverter.ToString(sha1.ComputeHash(Encoding.UTF8.GetBytes(sb.ToString()))).Replace("-", "").ToLower();
+                return validationID;
+            }
+            
+        }
     }
 
     class Location
@@ -184,6 +269,7 @@ namespace EW.Duenna
         public Mass FuelWeight { get; set; }
         public Airport Airport { get; set; }
         public WeatherData Weather { get; set; }
+        public GeoPosition Position { get; set; }
     }
 
     class Sim
@@ -234,9 +320,15 @@ namespace EW.Duenna
         public Velocity MaxIAS { get; set; }
         public Altitude MaxAlt { get; set; }
         public Velocity MaxMach { get; set; }
+        public Velocity AvgGS { get; set; }
+        public Velocity AvgIAS { get; set; }
+        public Altitude AvgAlt { get; set; }
+        public Altitude AvgAltAGL { get; set; }
+        public Velocity AvgHW { get; set; }
         public Distance FlightDistance { get; set; }
         public TimeSpan OverspeedTime { get; set; }
         public TimeSpan InvertedTime { get; set; }
+        public TimeSpan FlightTime { get; set; }
         public int OverspeedCount { get; set; }
         public int InvertedCount { get; set; }
     }

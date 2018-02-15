@@ -9,22 +9,22 @@ using System.Threading.Tasks;
 
 namespace EW.FlightSimulator.Common.Builders.Interface
 {
-    interface ISimulatorVersionHolder
+    interface IExpectSimulatorVersion
     {
-        IFSUIPCDataHolder AddSimulatorVersion(IFlightSim version);
+        IExpectFSUIPCVersion AddSimulatorVersion(IFlightSim version);
     }
 
-    interface IFSUIPCDataHolder
+    interface IExpectFSUIPCVersion
     {
-        ISimulatorTimeHolder AddFSUIPCData(Version fsuipcVersion, string fsuipcVersionString, Version dLLVersion, bool isConnectedToWideClient);
+        IExpectSimulatorTimeData AddFSUIPCVersion(Version fsuipcVersion, string fsuipcVersionString, Version dLLVersion, bool isConnectedToWideClient);
     }
 
-    interface ISimulatorTimeHolder
+    interface IExpectSimulatorTimeData
     {
-        ISimulatorDataHolder AddTimeData(DateTime dtZulu, DateTime dtLocal, TimeofDay tod, Season season);
+        IExpectSimulatorData AddTimeData(DateTime dtZulu, DateTime dtLocal, TimeofDay tod, Season season);
     }
 
-    interface ISimulatorDataHolder
+    interface IExpectSimulatorData
     {
         ISimulatorDataBuilder AddSimulatorData(bool paused, bool slew, bool ready, bool crashed, short simrate, byte namedisplay);
     }

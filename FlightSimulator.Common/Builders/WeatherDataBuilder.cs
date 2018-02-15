@@ -10,18 +10,18 @@ using System.Threading.Tasks;
 
 namespace EW.FlightSimulator.Common.Builders
 {
-    class WeatherDataBuilder : IWeatherWindsHolder, IWeatherCloudsHolder, IWeatherTemperatureHolder, IWeatherPressureHolder, IWeatherDataBuilder
+    class WeatherDataBuilder : IExpectWeatherWinds, IExpectWeatherClouds, IExpectWeatherTemperature, IExpectWeatherPressure, IWeatherDataBuilder
     {
         private WeatherData weather;
 
         private WeatherDataBuilder() { weather = new WeatherData(); }
 
-        public static IWeatherWindsHolder Initialize()
+        public static IExpectWeatherWinds Initialize()
         {
             return new WeatherDataBuilder();
         }
 
-        public IWeatherTemperatureHolder AddClouds(uint cloudCover, CloudOkta okta, Altitude cloudbase, Distance visibility)
+        public IExpectWeatherTemperature AddClouds(uint cloudCover, CloudOkta okta, Altitude cloudbase, Distance visibility)
         {
             weather.CloudCover = cloudCover;
             weather.CloudCoverOkta = okta;
@@ -36,14 +36,14 @@ namespace EW.FlightSimulator.Common.Builders
             return this;
         }
 
-        public IWeatherPressureHolder AddTemperature(Temperature oat, Temperature dewpoint)
+        public IExpectWeatherPressure AddTemperature(Temperature oat, Temperature dewpoint)
         {
             weather.OAT = oat;
             weather.DewPoint = dewpoint;
             return this;
         }
 
-        public IWeatherCloudsHolder AddWinds(Velocity windSpeed, double windDirection, double sfcTurb, Velocity sfcGusts)
+        public IExpectWeatherClouds AddWinds(Velocity windSpeed, double windDirection, double sfcTurb, Velocity sfcGusts)
         {
             weather.WindSpeed = windSpeed;
             weather.WindDirection = windDirection;

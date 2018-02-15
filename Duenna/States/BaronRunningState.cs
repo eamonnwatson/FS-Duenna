@@ -142,10 +142,22 @@ namespace EW.Duenna.States
                 return new EndState(baton, configuration);
             }
 
+            //Drop baton based on Drop baton button press
+            if (configuration.DropBaton)
+            {
+                // if airplane is on the ground and not moving this hasn't been aborted otherwise its an aborted flight (Fails)
+                if (data.Aircraft.OnGround && data.Aircraft.GroundSpeed.TotalKnots == 0)
+                    EndBaton(data);
+                else
+                    EndBaton(data, true);
+
+                return new EndState(baton, configuration);
+            }
+
             return this;
         }
 
-        private void EndBaton(FSData data)
+        private void EndBaton(FSData data, bool aborted = false)
         {
             // force a current closest airport
             var airport = Finder.FindClosestAirport(data.Aircraft.Position, data.Simulator.SimulatorVersion, true);
@@ -162,13 +174,17 @@ namespace EW.Duenna.States
                 MaxMach = maxMach,
                 OverspeedCount = osCount,
                 OverspeedTime = osTimer.Elapsed,
+                FlightTime = flightTimer.Elapsed,
             };
 
             // end the baton
-            baton.EndBaton(data, airport, status, data.Simulator.IsCrashed, eData);
+            baton.EndBaton(data, airport, status, data.Simulator.IsCrashed, aborted, eData);
 
             // run the image and text builders
-            configuration.ImageBuilder.Build(baton);
+            configuration.ImageBuilder
+                .AddBatonData(baton)
+                .Build();
+
             configuration.TextBuilder.Build(baton);
         }
     }
