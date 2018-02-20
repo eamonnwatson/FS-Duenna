@@ -10,7 +10,6 @@ using EW.FlightSimulator.Common.Configuration;
 
 namespace EW.FlightSimulator.Common.Data
 {
-
     public sealed class FlightSimulator9 : IFlightSim
     {
         public string Name => "Flight Simulator 9";

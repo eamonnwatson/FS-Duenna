@@ -42,7 +42,7 @@ namespace EW.FlightSimulator.Common.Units
             new Latitude(decimalDegrees);
 
         public override string ToString() =>
-            ToString(true, "m", 2);
+            ToString(true, "s", 3);
 
         public string ToString(bool hemisphereAsText, string detailLevel, short decimalPlaces)
         {

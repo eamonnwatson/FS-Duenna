@@ -4,6 +4,11 @@ namespace EW.Duenna.Interfaces
 {
     interface IImageBuilder
     {
+        IExpectBatonData Initialize();
+    }
+
+    interface IExpectBatonData
+    {
         IExpectImageBuilder AddBatonData(Baton batondata);
     }
     

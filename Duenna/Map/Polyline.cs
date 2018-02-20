@@ -9,21 +9,16 @@ namespace EW.Duenna.Map
 {
     internal class PolyLine
     {
-        public Color LineColor { get; }
-        public Color FillColor { get; }
-        public int Weight { get; }
-        public bool Geodesic { get; }
+        public Color LineColor { get; set; }
+        public Color FillColor { get; set; }
+        public int Weight { get; set; }
+        public bool Geodesic { get; set; }
+        public bool EncodePoints { get; set; }
 
-        private bool encode;
-        private IList<MapPoint> points;
+        private readonly IList<MapPoint> points;
 
-        public PolyLine(Color color, Color fillColor, int weight, bool geodesic = true, bool encodePoints = true)
+        public PolyLine()
         {
-            LineColor = color;
-            FillColor = fillColor;
-            Weight = weight;
-            Geodesic = geodesic;
-            encode = encodePoints;
             points = new List<MapPoint>();
         }
 
@@ -37,7 +32,7 @@ namespace EW.Duenna.Map
 
         public string GetPoints()
         {
-            if (encode)
+            if (EncodePoints)
                 return "enc:" + EncodePolyline();
 
             var sb = new StringBuilder();

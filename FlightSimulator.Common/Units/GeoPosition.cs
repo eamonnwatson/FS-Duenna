@@ -24,6 +24,9 @@ namespace EW.FlightSimulator.Common.Units
         public override string ToString() 
             => Lat.ToString(true, "s", 3) + ", " + Long.ToString(true, "s", 3);
 
+        public string ToString(bool hemisphereAsText, string detailLevel, short decimalPlaces)
+            => Lat.ToString(hemisphereAsText, detailLevel, decimalPlaces) + ", " + Long.ToString(hemisphereAsText, detailLevel, decimalPlaces);
+
         public Distance DistanceTo(GeoPosition target)
         {
             var dLat = (target.Lat.DecimalDegrees - Lat.DecimalDegrees).ToRadians();

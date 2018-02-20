@@ -179,7 +179,7 @@ namespace EW.FlightSimulator.Common.Connector
             }
             catch (FSUIPCException ex)
             {
-                throw new FlightSimulatorException("Error Connecting to Flight Simulator", ex);
+                throw new FlightSimulatorException("Error Connecting to Flight Simulator", ex, FlightSimulatorError.CONNECTION_ERROR);
             }
         }
 
@@ -235,7 +235,7 @@ namespace EW.FlightSimulator.Common.Connector
             }
             catch (FSUIPCException ex)
             {
-                var fsEX = new FlightSimulatorException("Error occured setting Autopilot Value", ex);
+                var fsEX = new FlightSimulatorException("Error occured setting Autopilot Value", ex, FlightSimulatorError.SET_AUTOPILOT_ERROR);
                 exceptionList.Add(fsEX);
                 throw fsEX;
             }
@@ -260,7 +260,7 @@ namespace EW.FlightSimulator.Common.Connector
             }
             catch (FSUIPCException ex)
             {
-                var fsEX = new FlightSimulatorException("Error occured setting DateTime Value", ex);
+                var fsEX = new FlightSimulatorException("Error occured setting DateTime Value", ex, FlightSimulatorError.SET_TIMEDATE_ERROR);
                 exceptionList.Add(fsEX);
                 throw fsEX;
             }
@@ -283,7 +283,7 @@ namespace EW.FlightSimulator.Common.Connector
             }
             catch (FSUIPCException ex)
             {
-                var fsEX = new FlightSimulatorException("Error occured setting display text", ex);
+                var fsEX = new FlightSimulatorException("Error occured setting display text", ex, FlightSimulatorError.DISPLAY_TEXT_ERROR);
                 exceptionList.Add(fsEX);
                 throw fsEX;
             }
@@ -308,7 +308,7 @@ namespace EW.FlightSimulator.Common.Connector
             }
             catch (FSUIPCException ex)
             {
-                var fsEX = new FlightSimulatorException("Error occured setting fuel level", ex);
+                var fsEX = new FlightSimulatorException("Error occured setting fuel level", ex, FlightSimulatorError.SETTING_FUEL_ERROR);
                 exceptionList.Add(fsEX);
                 throw fsEX;
             }
@@ -364,7 +364,7 @@ namespace EW.FlightSimulator.Common.Connector
                             // close connection, invoke final error event and stop timer.  This will STOP all data collection until another 
                             // open command is called.
                             Close();
-                            var newEX = new FlightSimulatorException("Connection Lost");
+                            var newEX = new FlightSimulatorException("Connection Lost", FlightSimulatorError.CONNECTION_LOST);
                             SimulatorError?.Invoke(this, new SimErrorArgs(newEX));
                         }
                     }
@@ -385,7 +385,7 @@ namespace EW.FlightSimulator.Common.Connector
             }
             catch (FSUIPCException ex)
             {
-                throw new FlightSimulatorException("An Error occured processing the data", ex);
+                throw new FlightSimulatorException("An Error occured processing the data", ex, FlightSimulatorError.PROCESSING_ERROR);
             }
 
             // get aircraft config data
@@ -436,6 +436,7 @@ namespace EW.FlightSimulator.Common.Connector
                 Weather = weatherData,
                 WatchDog = sw.ElapsedMilliseconds,
                 DataDateTime = DateTime.UtcNow,
+                SimConnector = this
             };
 
             sw.Stop();

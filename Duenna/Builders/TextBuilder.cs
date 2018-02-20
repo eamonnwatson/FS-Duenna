@@ -1,4 +1,5 @@
-﻿using System;
+﻿using EW.Duenna.Interfaces;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -8,9 +9,24 @@ using System.Threading.Tasks;
 
 namespace EW.Duenna.Builders
 {
-    class TextBuilder
+    class TextBuilder : ITextBuilder, IExpectTextBuilder
     {
-        public string Build(Baton batonData)
+        private Baton batonData;
+
+        private TextBuilder() { }
+
+        public static ITextBuilder Initialize()
+        {
+            return new TextBuilder();
+        }
+
+        public IExpectTextBuilder AddBatonData(Baton batondata)
+        {
+            batonData = batondata;
+            return this;
+        }
+
+        public string Build()
         {
             var sb = new StringBuilder();
 
@@ -52,7 +68,7 @@ namespace EW.Duenna.Builders
             sb.AppendLine($"  Aircraft gross weight :    {batonData.StartLocation.GrossWeight.TotalKilograms:N1} kgs / {batonData.StartLocation.GrossWeight.TotalPounds:N1} lbs");
             sb.AppendLine($"  Fuel weight :              {batonData.StartLocation.FuelWeight.TotalKilograms:N1} kgs / {batonData.StartLocation.FuelWeight.TotalPounds:N1} lbs");
             sb.AppendLine($"  Location :                 {batonData.StartLocation.Position.ToString().Replace(Convert.ToChar("°"), Convert.ToChar("*"))}");
-            sb.AppendLine($"  Airport :                  {batonData.StartLocation.Airport.ICAO} ({batonData.StartLocation.Airport.AirportName}) - {batonData.StartLocation.Airport.Distance.TotalNauticalMiles:N1} nm");
+            sb.AppendLine($"  Airport :                  {batonData.StartLocation.Airport.ICAO} ({batonData.StartLocation.Airport.AirportName}) - {batonData.StartLocation.AirportDistance.TotalNauticalMiles:N1} nm");
             sb.AppendLine($"  Weather :                  {batonData.StartLocation.Weather}");
             sb.AppendLine("");
 
@@ -79,7 +95,7 @@ namespace EW.Duenna.Builders
             sb.AppendLine($"  Aircraft gross weight :    {batonData.EndLocation.GrossWeight.TotalKilograms:N1} kgs / {batonData.EndLocation.GrossWeight.TotalPounds:N1} lbs");
             sb.AppendLine($"  Fuel weight :              {batonData.EndLocation.FuelWeight.TotalKilograms:N1} kgs / {batonData.EndLocation.FuelWeight.TotalPounds:N1} lbs");
             sb.AppendLine($"  Location :                 {batonData.EndLocation.Position.ToString().Replace(Convert.ToChar("°"), Convert.ToChar("*"))}");
-            sb.AppendLine($"  Airport :                  {batonData.EndLocation.Airport.ICAO} ({batonData.EndLocation.Airport.AirportName}) - {batonData.EndLocation.Airport.Distance.TotalNauticalMiles:N1} nm");
+            sb.AppendLine($"  Airport :                  {batonData.EndLocation.Airport.ICAO} ({batonData.EndLocation.Airport.AirportName}) - {batonData.EndLocation.AirportDistance.TotalNauticalMiles:N1} nm");
             sb.AppendLine($"  Weather :                  {batonData.EndLocation.Weather}");
             sb.AppendLine("");
 
@@ -105,12 +121,18 @@ namespace EW.Duenna.Builders
             sb.AppendLine("");
 
             sb.AppendLine("Errors:");
-            sb.AppendLine("Date / Time(UTC); Latitude; Longitude; Altitude; GS : ERROR");
 
-            foreach (var item in batonData.Errors)
+            if (batonData.Errors.Count == 0)
+                sb.AppendLine("  NO ERRORS");
+            else
             {
-                sb.AppendLine($"{item.ErrorDateTime.ToLongString()}; {item.FlightPoint.Position.Lat}; {item.FlightPoint.Position.Long}; " +
-                    $"{item.FlightPoint.GS.TotalKnots:N1} : {item.ErrorMessage}");
+                sb.AppendLine("Date / Time(UTC); Latitude; Longitude; Altitude; GS : ERROR");
+
+                foreach (var item in batonData.Errors)
+                {
+                    sb.AppendLine($"{item.ErrorDateTime.ToLongString()}; {item.FlightPoint.Position.Lat}; {item.FlightPoint.Position.Long}; " +
+                        $"{item.FlightPoint.GS.TotalKnots:N1} : {item.ErrorMessage}");
+                }
             }
 
             sb.AppendLine("");
@@ -121,10 +143,24 @@ namespace EW.Duenna.Builders
             foreach (var item in batonData.FlightPoints)
             {
                 sb.AppendLine($"{item.PointDateTime.ToLongString()}; {item.Position.Lat}; {item.Position.Long}; {item.Altitude.TotalFeet:N1}; {item.VS.TotalFPM:N1}; " +
-                    $"{item.GS.TotalKnots:N1}; {item.TAS.TotalKnots:N1}; {item.IAS.TotalKnots:N1}; {item.Mach.TotalMACH:N3}; {item.Fuel.TotalPounds:N1} " +
+                    $"{item.GS.TotalKnots:N1}; {item.TAS.TotalKnots:N1}; {item.IAS.TotalKnots:N1}; {item.Mach.TotalMACH:N3}; {item.Fuel.TotalPounds:N1}; " +
                     $"{item.WindDirection:N0}; {item.WindSpeed.TotalKnots:N1}; {item.Pitch:N1}; {item.Bank:N1}; {item.OnGround}");
             }
             
+            if (batonData.Crashed)
+            {
+                sb.AppendLine("");
+                sb.AppendLine("CRASHED-POINTS:");
+                sb.AppendLine("Date / Time(UTC); Latitude; Longitude; Altitude; VS; GS; TAS; IAS; Mach; Fuel(lbs); Wind Direction; Wind Speed; Pitch; Bank; OnGround;");
+
+                foreach (var item in batonData.LastPoints)
+                {
+                    sb.AppendLine($"{item.PointDateTime.ToLongString()}; {item.Position.Lat}; {item.Position.Long}; {item.Altitude.TotalFeet:N1}; {item.VS.TotalFPM:N1}; " +
+                        $"{item.GS.TotalKnots:N1}; {item.TAS.TotalKnots:N1}; {item.IAS.TotalKnots:N1}; {item.Mach.TotalMACH:N3}; {item.Fuel.TotalPounds:N1}; " +
+                        $"{item.WindDirection:N0}; {item.WindSpeed.TotalKnots:N1}; {item.Pitch:N1}; {item.Bank:N1}; {item.OnGround}");
+                }
+            }
+
             sb.Append("[/CERTIFY][CERTIFY-ID]");
 
             var certifyText = sb.ToString().Substring(sb.ToString().IndexOf("[CERTIFY]") + 9);
@@ -142,7 +178,7 @@ namespace EW.Duenna.Builders
             sb.AppendLine("(just copy the above path+files into your forum-attachment field.)");
             sb.AppendLine("");
             sb.AppendLine($"This file was created on {DateTime.UtcNow.ToLongString()} UTC");
-            sb.AppendLine($"Created by FS-Duenna - V Copyright (c) 2015-{DateTime.UtcNow.Year} Eamonn Watson / Johannes Mueller. All Rights Reserved. http://fsduenna.software");
+            sb.AppendLine($"Created by FS-Duenna - V Copyright (c) 2015-{DateTime.UtcNow.Year} Eamonn Watson. All Rights Reserved. http://fsduenna.software");
             sb.AppendLine("Original Duenna Written by Johannes Mueller - http://johannesmueller.com/fs/web/duenna/");
             sb.AppendLine("");
             sb.AppendLine("Uses the FSUIPC Client DLL for .NET by Paul Henty");

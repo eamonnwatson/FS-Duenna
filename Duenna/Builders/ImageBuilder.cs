@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.Linq;
+using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
 using EW.Duenna.Interfaces;
@@ -11,10 +12,8 @@ using EW.Duenna.Properties;
 
 namespace EW.Duenna.Builders
 {
-    sealed class ImageBuilder : IImageBuilder, IExpectImageBuilder
+    sealed class ImageBuilder : IImageBuilder, IExpectBatonData, IExpectImageBuilder
     {
-        private Baton baton;
-
         private const int IMAGE_WIDTH = 500;
         private const int IMAGE_HEIGHT = 450;
         private const int TOP_HEADER_SECTION_1 = 255;
@@ -42,17 +41,46 @@ namespace EW.Duenna.Builders
         private readonly Font fsVersionFont = new Font("Arial", 14, FontStyle.Regular, GraphicsUnit.Pixel);
         private readonly Font watermarkFont = new Font("Arial", 32, FontStyle.Bold, GraphicsUnit.Pixel);
 
-        private readonly Bitmap bitmap;
-        private readonly Graphics graphics;
-
         private readonly IMapBuilder mapBuilder;
+        private readonly Image watermark;
+
+        private Baton baton;
+        private Bitmap bitmap;
+        private Graphics graphics;
+
+        private Image largeMap;
+        private Image smallMap;
 
         private ImageBuilder(IMapBuilder map, Image watermark)
         {
             mapBuilder = map;
+            this.watermark = watermark;
+        }
 
-            bitmap = new Bitmap(Resources.BlankDuenna);
+        private void AddWatermarkImage(Image watermark)
+        {
+            if (watermark == null)
+                return;
+
+            var matrix = new ColorMatrix() { Matrix33 = 0.25F };
+            var attr = new ImageAttributes();
+            attr.SetColorMatrix(matrix, ColorMatrixFlag.Default, ColorAdjustType.Bitmap);
+            graphics.DrawImage(watermark, new Rectangle(29, 254, 192, 192), 0, 0, 256, 256, GraphicsUnit.Pixel, attr);
+        }
+
+        public static IImageBuilder CreateBuilder(IMapBuilder map, Image watermarkImage = null)
+        {
+            return new ImageBuilder(map, watermarkImage);
+        }
+
+        public IExpectBatonData Initialize()
+        {
+            largeMap = Resources.staticmap;
+            smallMap = null;
+            baton = null;
+            bitmap = new Bitmap(IMAGE_WIDTH, IMAGE_HEIGHT);
             graphics = Graphics.FromImage(bitmap);
+
             graphics.FillRectangle(background, 0, 0, IMAGE_WIDTH, IMAGE_HEIGHT);
             var watermarkSize = graphics.MeasureString("© FS-Duenna", watermarkFont);
             graphics.DrawString("© FS-Duenna", watermarkFont, new SolidBrush(Color.FromArgb(35, 0, 0, 0)), ((250 - watermarkSize.Width) / 2) + 250, ((200 - watermarkSize.Height) / 2) + 250);
@@ -81,31 +109,16 @@ namespace EW.Duenna.Builders
             graphics.DrawString("Avg H/T Wind:", valueFont, foreground, RIGHT_TEXT_SUBHEADINGS, TOP_HEADER_SECTION_1 + (12 * 5));
 
             graphics.DrawString("Summary", headerFont, foreground, RIGHT_TEXT_HEADINGS, TOP_HEADER_SECTION_2);
-            graphics.DrawString("Direct Distance:", valueFont, foreground, RIGHT_TEXT_SUBHEADINGS, TOP_HEADER_SECTION_2 + (12 * 1));
+            graphics.DrawString("Distance:", valueFont, foreground, RIGHT_TEXT_SUBHEADINGS, TOP_HEADER_SECTION_2 + (12 * 1));
             graphics.DrawString("Flight Time:", valueFont, foreground, RIGHT_TEXT_SUBHEADINGS, TOP_HEADER_SECTION_2 + (12 * 2));
             graphics.DrawString("Baton Time:", valueFont, foreground, RIGHT_TEXT_SUBHEADINGS, TOP_HEADER_SECTION_2 + (12 * 3));
             graphics.DrawString("Flight Result:", valueFont, foreground, RIGHT_TEXT_SUBHEADINGS, TOP_HEADER_SECTION_2 + (12 * 4));
 
             //graphics.DrawString("User:", valueFont, foreground, RIGHT_TEXT_SUBHEADINGS, TOP_TEXT + (12 * 12));
             //graphics.DrawString("Event:", valueFont, foreground, RIGHT_TEXT_SUBHEADINGS, TOP_TEXT + (12 * 13));
-            //graphics.DrawString("Validation:", valueFont, foreground, LEFT_TEXT_HEADINGS, TOP_TEXT + (12 * 14));
-
-        }
-
-        private void AddWatermarkImage(Image watermark)
-        {
-            if (watermark == null)
-                return;
-
-            var matrix = new ColorMatrix() { Matrix33 = 0.25F };
-            var attr = new ImageAttributes();
-            attr.SetColorMatrix(matrix, ColorMatrixFlag.Default, ColorAdjustType.Bitmap);
-            graphics.DrawImage(watermark, new Rectangle(29, 254, 192, 192), 0, 0, 256, 256, GraphicsUnit.Pixel, attr);
-        }
-
-        public static IImageBuilder Initialize(IMapBuilder map, Image watermarkImage = null)
-        {
-            return new ImageBuilder(map, watermarkImage);
+            graphics.DrawString("Validation:", valueFont, foreground, LEFT_TEXT_HEADINGS, TOP_HEADER_SECTION_2 + (12 * 7));
+  
+            return this;
         }
 
         public IExpectImageBuilder AddBatonData(Baton batondata)
@@ -114,56 +127,135 @@ namespace EW.Duenna.Builders
                 throw new ArgumentException("Baton is not in a valid state");
 
             baton = batondata;
+
+
+            graphics.DrawString(OutputDateTime(baton.StartLocation.InternetDateTime, baton.StartLocation.SystemDateTime), valueFont, foreground, LEFT_TEXT_VALUES, TOP_HEADER_SECTION_1 + (12 * 1));
+            graphics.DrawString(baton.StartLocation.FSLocalTime.ToLongString(), valueFont, foreground, LEFT_TEXT_VALUES, TOP_HEADER_SECTION_1 + (12 * 2));
+            graphics.DrawString($"{baton.StartLocation.GrossWeight.TotalKilograms:N1} kgs", valueFont, foreground, LEFT_TEXT_VALUES, TOP_HEADER_SECTION_1 + (12 * 3));
+            graphics.DrawString(baton.StartLocation.Position.ToString(true, "s", 2), valueFont, foreground, LEFT_TEXT_VALUES, TOP_HEADER_SECTION_1 + (12 * 4));
+            graphics.DrawString($"{baton.StartLocation.Airport.ICAO} - {baton.StartLocation.AirportDistance.TotalNauticalMiles:N1} nm", valueFont, foreground, LEFT_TEXT_VALUES, TOP_HEADER_SECTION_1 + (12 * 5));
+
+            graphics.DrawString(OutputDateTime(baton.EndLocation.InternetDateTime, baton.EndLocation.SystemDateTime), valueFont, foreground, LEFT_TEXT_VALUES, TOP_HEADER_SECTION_2 + (12 * 1));
+            graphics.DrawString(baton.EndLocation.FSLocalTime.ToLongString(), valueFont, foreground, LEFT_TEXT_VALUES, TOP_HEADER_SECTION_2 + (12 * 2));
+            graphics.DrawString($"{baton.EndLocation.GrossWeight.TotalKilograms:N1} kgs", valueFont, foreground, LEFT_TEXT_VALUES, TOP_HEADER_SECTION_2 + (12 * 3));
+            graphics.DrawString(baton.EndLocation.Position.ToString(true, "s", 2), valueFont, foreground, LEFT_TEXT_VALUES, TOP_HEADER_SECTION_2 + (12 * 4));
+            graphics.DrawString($"{baton.EndLocation.Airport.ICAO} - {baton.EndLocation.AirportDistance.TotalNauticalMiles:N1} nm", valueFont, foreground, LEFT_TEXT_VALUES, TOP_HEADER_SECTION_2 + (12 * 5));
+
+            graphics.DrawString($"[{baton.Aircraft.EngineType.ToString().Substring(0,1).ToUpper()}{baton.Aircraft.EngineCount}] {baton.Aircraft.Name}", valueFont, foreground, RIGHT_TEXT_VALUES, TOP_HEADER_SECTION_1 + (12 * 1));
+            graphics.DrawString($"{baton.EnrouteData.MaxGS.TotalKnots:N1} kts / {baton.EnrouteData.AvgGS.TotalKnots:N1} kts", valueFont, foreground, RIGHT_TEXT_VALUES, TOP_HEADER_SECTION_1 + (12 * 2));
+            graphics.DrawString($"{baton.EnrouteData.MaxIAS.TotalKnots:N1} kts / {baton.EnrouteData.AvgIAS.TotalKnots:N1} kts", valueFont, foreground, RIGHT_TEXT_VALUES, TOP_HEADER_SECTION_1 + (12 * 3));
+            graphics.DrawString($"{baton.EnrouteData.MaxAlt.TotalFeet:N1} ft / {baton.EnrouteData.AvgAlt.TotalFeet:N1} ft", valueFont, foreground, RIGHT_TEXT_VALUES, TOP_HEADER_SECTION_1 + (12 * 4));
+            graphics.DrawString($"{baton.EnrouteData.AvgHW.TotalKnots:N1} kts", valueFont, foreground, RIGHT_TEXT_VALUES, TOP_HEADER_SECTION_1 + (12 * 5));
+
+            graphics.DrawString($"{baton.EnrouteData.FlightDistance.TotalNauticalMiles:N1} nm / {baton.StartLocation.Airport.Position.DistanceTo(baton.EndLocation.Airport.Position).TotalNauticalMiles:N1} nm", valueFont, foreground, RIGHT_TEXT_VALUES, TOP_HEADER_SECTION_2 + (12 * 1));
+            graphics.DrawString($"{baton.EnrouteData.FlightTime:hh\\:mm\\:ss}", valueFont, foreground, RIGHT_TEXT_VALUES, TOP_HEADER_SECTION_2 + (12 * 2));
+            graphics.DrawString($"{baton.GetBatonTime("hh\\:mm\\:ss", true)}", valueFont, foreground, RIGHT_TEXT_VALUES, TOP_HEADER_SECTION_2 + (12 * 3));
+            graphics.DrawString($"{baton.GetValidationID()}", valueFont, foreground, LEFT_TEXT_VALUES, TOP_HEADER_SECTION_2 + (12 * 7));
+
             return this;
         }
-        
+
+        private string OutputDateTime(InternetDateTime iDateTime, DateTime sDateTime)
+        {
+            if (iDateTime.Type == InternetDateTime.DateTimeType.INTERNET)
+                return iDateTime.NetDateTime.ToLongString() + " (I)";
+            else
+                return sDateTime.ToLongString() + " (S)";
+        }
 
         public Image Build()
         {
-            var markers = new List<Marker>
+
+            GetGoogleImages();
+
+            graphics.DrawImage(largeMap, 2, 2);
+
+            if (smallMap != null)
+                graphics.DrawImage(smallMap, 2, 2);
+
+            graphics.DrawString($"Created by FS-Duenna v3.0 / {DateTime.UtcNow.ToLongString()} / © Eamonn Watson", copyFont, foreground, 4, IMAGE_HEIGHT - 12);
+
+
+            if (baton.Aborted)
             {
-                new Marker()
-                {
-                    Color = Color.Green,
-                    Label = "A",
-                    Size = MarkerSize.NORMAL,
-                    Point = new MapPoint(baton.StartLocation.Position.Lat.DecimalDegrees, baton.StartLocation.Position.Long.DecimalDegrees)
-                },
-                new Marker()
-                {
-                    Color = Color.Red,
-                    Label = "B",
-                    Size = MarkerSize.NORMAL,
-                    Point = new MapPoint(baton.EndLocation.Position.Lat.DecimalDegrees, baton.EndLocation.Position.Long.DecimalDegrees)
-                }
+                graphics.DrawRectangle(new Pen(borderFailed, 2), 1, 1, IMAGE_WIDTH - 2, IMAGE_HEIGHT - 2);
+                graphics.DrawString("ABORTED FLIGHT", resultFont, textFailed, RIGHT_TEXT_VALUES, TOP_HEADER_SECTION_2 + (12 * 4));
+            }
+            else if (baton.Crashed)
+            {
+                graphics.DrawRectangle(new Pen(borderFailed, 2), 1, 1, IMAGE_WIDTH - 2, IMAGE_HEIGHT - 2);
+                graphics.DrawString("CRASHED", resultFont, textFailed, RIGHT_TEXT_VALUES, TOP_HEADER_SECTION_2 + (12 * 4));
+            }
+            else if (baton.FlightStatus == Enums.FlightStatus.INVALID)
+            {
+                graphics.DrawRectangle(new Pen(borderFailed, 2), 1, 1, IMAGE_WIDTH - 2, IMAGE_HEIGHT - 2);
+                graphics.DrawString("INVALID FLIGHT", resultFont, textFailed, RIGHT_TEXT_VALUES, TOP_HEADER_SECTION_2 + (12 * 4));
+            }
+            else if (baton.FlightStatus == Enums.FlightStatus.CAUTION)
+            {
+                graphics.DrawRectangle(new Pen(borderCaution, 2), 1, 1, IMAGE_WIDTH - 2, IMAGE_HEIGHT - 2);
+                graphics.DrawString("POSSIBLE VIOLATION", resultFont, textCaution, RIGHT_TEXT_VALUES, TOP_HEADER_SECTION_2 + (12 * 4));
+            }
+            else if (baton.FlightStatus == Enums.FlightStatus.VALID)
+            {
+                graphics.DrawRectangle(new Pen(borderValid, 2), 1, 1, IMAGE_WIDTH - 2, IMAGE_HEIGHT - 2);
+                graphics.DrawString("VALID FLIGHT", resultFont, textValid, RIGHT_TEXT_VALUES, TOP_HEADER_SECTION_2 + (12 * 4));
+            }
+
+            graphics.TranslateTransform(0, 450);
+            graphics.RotateTransform(-90);
+            graphics.DrawString(baton.FlightSimulator.FlightSimulator.ShortName, fsVersionFont, foreground, 10, 482);
+
+            var outputImage = new Bitmap(bitmap);
+
+            graphics.Dispose();
+            bitmap.Dispose();
+
+            return outputImage;
+        }
+
+        private void GetGoogleImages()
+        {
+            var path = new PolyLine()
+            {
+                EncodePoints = true,
+                LineColor = Color.FromArgb(128,0,255,255),
+                Geodesic = true,
+                Weight = 5
             };
 
-            var largeGoogleMap = mapBuilder
-                .SetSize(496, 250)
+            foreach (var item in baton.FlightPoints)
+            {
+                path.AddPoint(item.Position.Lat.DecimalDegrees, item.Position.Long.DecimalDegrees);
+            }
+
+            largeMap = mapBuilder
+                .Initialize()
+                .SetSize(250, 496)
                 .NoZoom()
                 .NoCenter()
                 .SetImageFormat(MapImageFormat.PNG32)
-                .SetMapType(MapType.SATELLITE)
-                .AddMarkers(markers);
+                .SetMapType(MapType.HYBRID)
+                .AddMarker(MarkerSize.NORMAL, Color.Green, "A", baton.StartLocation.Position.Lat.DecimalDegrees, baton.StartLocation.Position.Long.DecimalDegrees)
+                .AddMarker(MarkerSize.NORMAL, Color.Red, "B", baton.EndLocation.Position.Lat.DecimalDegrees, baton.EndLocation.Position.Long.DecimalDegrees)
+                .NoMoreMarkers()    
+                .AddPath(path)
+                .Render();
 
-            var smallGoogleMap = mapBuilder
+            smallMap = mapBuilder
+                .Initialize()
                 .SetSize(80, 80)
-                .NoZoom()
+                .SetZoom(0)
                 .NoCenter()
                 .SetImageFormat(MapImageFormat.PNG32)
                 .SetMapType(MapType.TERRAIN)
-                .AddMarkers(markers);
+                .AddMarker(MarkerSize.TINY, Color.Green, string.Empty, baton.StartLocation.Position.Lat.DecimalDegrees, baton.StartLocation.Position.Long.DecimalDegrees)
+                .AddMarker(MarkerSize.TINY, Color.Red, string.Empty, baton.EndLocation.Position.Lat.DecimalDegrees, baton.EndLocation.Position.Long.DecimalDegrees)
+                .NoMoreMarkers()
+                .AddNoPath()
+                .Render();
 
-
-
-
-
-
-
-
-
-            return bitmap;
         }
-      
+
     }
 }

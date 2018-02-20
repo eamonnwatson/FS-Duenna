@@ -11,9 +11,10 @@ namespace EW.Duenna
     class DuennaConfiguration
     {
         public bool AutoBaton { get; set; }
+        public bool DisableAutopilot { get; set; }
         public bool StartBaton { get; set; }
-        public bool DropBaton { get; set; }
-        public TextBuilder TextBuilder { get; set; }
+        public bool StopBaton { get; set; }
+        public ITextBuilder TextBuilder { get; set; }
         public IImageBuilder ImageBuilder { get; set; }
     }
 }

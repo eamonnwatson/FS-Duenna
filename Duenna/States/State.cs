@@ -1,6 +1,7 @@
 ﻿using EW.Duenna.Enums;
 using EW.FlightSimulator.AirportFinder;
 using EW.FlightSimulator.Common.Data;
+using EW.FlightSimulator.Common.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,6 +15,7 @@ namespace EW.Duenna.States
         protected Baton baton;
         protected DuennaConfiguration configuration;
         protected MonitorData mData;
+        protected FSData lastData;
 
         public State(Baton baton, DuennaConfiguration duennaConfiguration)
         {
@@ -26,6 +28,8 @@ namespace EW.Duenna.States
 
         public Tuple<State, MonitorData> ProcessData(FSData data)
         {
+            lastData = data;
+
             // Get closest airport to current location
             var airport = Finder.FindClosestAirport(data.Aircraft.Position, data.Simulator.SimulatorVersion);
 
@@ -57,6 +61,20 @@ namespace EW.Duenna.States
         {
             var airport = Finder.FindClosestAirport(data.Aircraft.Position, data.Simulator.SimulatorVersion, true);
             baton.StartBaton(data, airport);
+            data.SimConnector.DisplayMessage("Starting Baton, Go Go Go", 5);
+        }
+
+        protected void CreateValidationImages()
+        {
+            // run the image and text builders
+            mData.ValidationImage = configuration.ImageBuilder
+                                                    .Initialize()
+                                                    .AddBatonData(baton)
+                                                    .Build();
+
+            mData.ValidationString = configuration.TextBuilder
+                                                    .AddBatonData(baton)
+                                                    .Build();
         }
     }
 }

@@ -6,6 +6,7 @@ using EW.FlightSimulator.Common.Interfaces;
 using EW.FlightSimulator.Common.Units;
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
@@ -41,7 +42,7 @@ namespace EW.Duenna
         public Location StartLocation { get; private set; }
         public Location EndLocation { get; private set; }
         public EnrouteData EnrouteData { get; private set; }
-        
+        public Stack<FlightPoint> LastPoints { get; private set; }
 
         public Baton()
         {
@@ -53,6 +54,7 @@ namespace EW.Duenna
             altPoints = new List<Altitude>();
             altAGLPoints = new List<Altitude>();
             hwPoints = new List<Velocity>();
+            LastPoints = new Stack<FlightPoint>(50);
         }
 
         public void StartBaton(FSData data, Airport airport)
@@ -88,6 +90,7 @@ namespace EW.Duenna
                 Airport = airport,
                 Weather = data.Weather,
                 Position = data.Aircraft.Position,
+                AirportDistance = airport.Distance,
             };
 
             LogPoint(data);
@@ -109,6 +112,9 @@ namespace EW.Duenna
             
 
             var point = GetFlightPoint(data);
+
+            LastPoints.Push(point);
+            LastPoints.TrimExcess();
             // Log points
             // Every 1 second on ground
             // Every 5 seconds below 1000 ft AGL
@@ -181,6 +187,7 @@ namespace EW.Duenna
                 Airport = airport,
                 Weather = data.Weather,
                 Position = data.Aircraft.Position,
+                AirportDistance = airport.Distance,
             };
 
             EnrouteData = eData;
@@ -194,37 +201,13 @@ namespace EW.Duenna
             IsCompleted = true;
         }
 
-        private FlightPoint GetFlightPoint(FSData data)
-        {
-            var point = new FlightPoint()
-            {
-                Altitude = data.Aircraft.TrueAltitude,
-                Bank = data.Aircraft.Bank,
-                Fuel = data.Aircraft.FuelWeight,
-                GS = data.Aircraft.GroundSpeed,
-                Heading = data.Aircraft.Heading,
-                IAS = data.Aircraft.IndicatedAirspeed,
-                Mach = data.Aircraft.Mach,
-                OnGround = data.Aircraft.OnGround,
-                Pitch = data.Aircraft.Pitch,
-                PointDateTime = DateTime.UtcNow,
-                Position = data.Aircraft.Position,
-                TAS = data.Aircraft.TrueAirspeed,
-                VS = data.Aircraft.VerticalSpeed,
-                WindDirection = data.Weather.WindDirection,
-                WindSpeed = data.Weather.WindSpeed
-            };
-
-            return point;
-        }
-
-        public string GetBatonTime(string format)
+        public string GetBatonTime(string format, bool abbr = false)
         {
             if (StartLocation.InternetDateTime.Type == InternetDateTime.DateTimeType.INTERNET &&
                 EndLocation.InternetDateTime.Type == InternetDateTime.DateTimeType.INTERNET)
-                return (EndLocation.InternetDateTime.NetDateTime - StartLocation.InternetDateTime.NetDateTime).ToString(format) + " (INTERNET)";
+                return (EndLocation.InternetDateTime.NetDateTime - StartLocation.InternetDateTime.NetDateTime).ToString(format) + (abbr ? " (I)" : " (INTERNET)");
 
-            return (EndLocation.SystemDateTime - StartLocation.SystemDateTime).ToString(format) + " (SYSTEM)";
+            return (EndLocation.SystemDateTime - StartLocation.SystemDateTime).ToString(format) + (abbr ? " (S)" : " (SYSTEM)");
 
         }
 
@@ -257,6 +240,30 @@ namespace EW.Duenna
             }
             
         }
+
+        private FlightPoint GetFlightPoint(FSData data)
+        {
+            var point = new FlightPoint()
+            {
+                Altitude = data.Aircraft.TrueAltitude,
+                Bank = data.Aircraft.Bank,
+                Fuel = data.Aircraft.FuelWeight,
+                GS = data.Aircraft.GroundSpeed,
+                Heading = data.Aircraft.Heading,
+                IAS = data.Aircraft.IndicatedAirspeed,
+                Mach = data.Aircraft.Mach,
+                OnGround = data.Aircraft.OnGround,
+                Pitch = data.Aircraft.Pitch,
+                PointDateTime = DateTime.UtcNow,
+                Position = data.Aircraft.Position,
+                TAS = data.Aircraft.TrueAirspeed,
+                VS = data.Aircraft.VerticalSpeed,
+                WindDirection = data.Weather.WindDirection,
+                WindSpeed = data.Weather.WindSpeed
+            };
+
+            return point;
+        }
     }
 
     class Location
@@ -270,6 +277,7 @@ namespace EW.Duenna
         public Airport Airport { get; set; }
         public WeatherData Weather { get; set; }
         public GeoPosition Position { get; set; }
+        public Distance AirportDistance { get; set; }
     }
 
     class Sim
@@ -329,6 +337,7 @@ namespace EW.Duenna
         public TimeSpan OverspeedTime { get; set; }
         public TimeSpan InvertedTime { get; set; }
         public TimeSpan FlightTime { get; set; }
+        public TimeSpan MachTime { get; set; }
         public int OverspeedCount { get; set; }
         public int InvertedCount { get; set; }
     }

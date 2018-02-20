@@ -45,10 +45,11 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Interfaces\IImageBuilder.cs" />
+    <Compile Include="Interfaces\ITextBuilder.cs" />
     <Compile Include="Rules\AircraftConfigRule.cs" />
     <Compile Include="Rules\AirportNameDisplayRule.cs" />
     <Compile Include="Rules\OverspeedRule.cs" />
-    <Compile Include="States\BaronRunningState.cs" />
+    <Compile Include="States\BatonRunningState.cs" />
     <Compile Include="Baton.cs" />
     <Compile Include="States\BatonArmedState.cs" />
     <Compile Include="States\CrashedState.cs" />
@@ -107,7 +108,7 @@
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
-    <None Include="Resources\blankDuenna.png" />
+    <Content Include="Resources\staticmap.png" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

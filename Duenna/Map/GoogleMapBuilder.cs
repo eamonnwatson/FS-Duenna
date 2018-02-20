@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Text;
@@ -9,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace EW.Duenna.Map
 {
-    sealed class GoogleMapBuilder : IMapBuilder, IExpectMapZoom, IExpectMapCenter, IExpectMapImageFormat, IExpectMapType, IExpectMapMarkers, 
+    sealed class GoogleMapBuilder : IMapBuilder, IExpectMapSize, IExpectMapZoom, IExpectMapCenter, IExpectMapImageFormat, IExpectMapType, IExpectMapMarkers, 
         IExpectMapPath, IExpectBuild
     {
         private string url = "https://maps.googleapis.com/maps/api/staticmap?{0}{1}{2}{3}{4}{5}{6}{7}";
@@ -21,7 +22,7 @@ namespace EW.Duenna.Map
         private double longitude;
         private MapImageFormat imageFormat = MapImageFormat.PNG8;
         private MapType mapType = MapType.ROADMAP;
-        private IEnumerable<Marker> markers;
+        private List<Marker> markers;
         private PolyLine path;
 
         private GoogleMapBuilder(string api)
@@ -29,15 +30,29 @@ namespace EW.Duenna.Map
             apiKey = api;
         }
 
-        public static IMapBuilder Initialize(string api)
+        public static IMapBuilder CreateBuilder(string api)
         {
             if (string.IsNullOrWhiteSpace(api))
                 throw new ArgumentNullException("api", "API Key must be provided");
 
             return new GoogleMapBuilder(api);
         }
+          
+        public IExpectMapSize Initialize()
+        {
+            height = 0;
+            width = 0;
+            zoom = -1;
+            latitude = 0;
+            longitude = 0;
+            imageFormat = default(MapImageFormat);
+            mapType = default(MapType);
+            markers = new List<Marker>();
+            path = default(PolyLine);
 
-            
+            return this;
+        }
+
         public IExpectMapZoom SetSize(int height, int width)
         {
             if (height < 0 || height > 480) throw new ArgumentException("Height must be between 0 and 480 pixels", "height");
@@ -89,9 +104,29 @@ namespace EW.Duenna.Map
             return this;
         }
 
-        public IExpectMapPath AddMarkers(IEnumerable<Marker> markers)
+        public IExpectMapMarkers AddMarkers(IEnumerable<Marker> markers)
         {
-            this.markers = markers;
+            this.markers.AddRange(markers);
+            return this;
+        }
+
+        public IExpectMapMarkers AddMarker(Marker marker)
+        {
+            markers.Add(marker);
+
+            return this;
+        }
+
+        public IExpectMapMarkers AddMarker(MarkerSize size, Color color, string label, double lat, double @long)
+        {
+            markers.Add(new Marker()
+            {
+                Size = size,
+                Color = color,
+                Label = label,
+                Point = new MapPoint(lat, @long)
+            });
+
             return this;
         }
 
@@ -106,18 +141,18 @@ namespace EW.Duenna.Map
 
         public async Task<Image> RenderAsync()
         {
-            var url = GetRenderURL();
-            url = WebUtility.UrlEncode(url);
+            var getURL = GetRenderURL();
+            //url = WebUtility.UrlEncode(url);
 
-            if (url.Length > 8192)
-                throw new ApplicationException("The following URL is too long : " + url);
+            if (getURL.Length > 8192)
+                throw new ApplicationException("The following URL is too long : " + getURL);
 
             Image img;
 
             using (HttpClient hc = new HttpClient())
             {
                 hc.Timeout = TimeSpan.FromSeconds(10);
-                var response = await hc.GetByteArrayAsync(url);
+                var response = await hc.GetByteArrayAsync(getURL);
 
                 using (MemoryStream ms = new MemoryStream(response))
                 {
@@ -242,9 +277,10 @@ namespace EW.Duenna.Map
                 pathStr = sb.ToString();
             }
 
-            return string.Format(url, center, zoomStr, size, format, type, mrkrs, pathStr, apiKey);
-        }
+            var key = "&key=" + apiKey;
 
+            return string.Format(url, center, zoomStr, size, format, type, mrkrs, pathStr, key);
+        }
 
         private string ConvertToHex(Color c)
             => c.R.ToString("X2") + c.G.ToString("X2") + c.B.ToString("X2");
@@ -258,6 +294,11 @@ namespace EW.Duenna.Map
         }
 
         public IExpectBuild AddNoPath()
+        {
+            return this;
+        }
+
+        public IExpectMapPath NoMoreMarkers()
         {
             return this;
         }

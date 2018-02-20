@@ -1,4 +1,5 @@
-﻿using System;
+﻿using EW.FlightSimulator.Common.Interfaces;
+using System;
 
 namespace EW.FlightSimulator.Common.Data
 {
@@ -15,6 +16,7 @@ namespace EW.FlightSimulator.Common.Data
         public AircraftData Aircraft { get; internal set; }
         public WeatherData Weather { get; internal set; }
         public long WatchDog { get; internal set; }
+        public IFlightSimConnector SimConnector { get; internal set; }
 
         internal FSData() { }
 

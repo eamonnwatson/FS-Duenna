@@ -22,6 +22,8 @@ namespace EW.Duenna
         private Baton baton;
         private DuennaConfiguration duennaConfiguration;
         private State state;
+        private MonitorData lastMonitorData;
+        private FSData lastSimData;
         #endregion
 
         public event EventHandler<MonitorEventArgs> DataReceived;
@@ -33,12 +35,13 @@ namespace EW.Duenna
             connector.SimulatorError += Sim_SimulatorError;
 
             var gmapBuilder = GoogleMapBuilder
-                .Initialize("test");
+                .CreateBuilder("YOUR_GOOGLE_API_KEY");
 
-            var tBuilder = new TextBuilder();
+            var tBuilder = TextBuilder
+                .Initialize();
 
             var iBuilder = ImageBuilder
-                .Initialize(gmapBuilder);
+                .CreateBuilder(gmapBuilder);
 
             baton = new Baton();
             duennaConfiguration = new DuennaConfiguration() { AutoBaton = false, TextBuilder = tBuilder, ImageBuilder = iBuilder };
@@ -51,20 +54,26 @@ namespace EW.Duenna
             state.UpdateConfiguration(duennaConfiguration);
         }
 
+        public void SetDisableAutopilot(bool disable)
+        {
+            duennaConfiguration.DisableAutopilot = disable;
+            state.UpdateConfiguration(duennaConfiguration);
+        }
+
         public void Start()
             => connector.Open();
 
         public void Stop()
             => connector.Close();
         
-        public void GrabBaton()
+        public void TakeBaton()
         {
             duennaConfiguration.StartBaton = true;
         }
 
         public void DropBaton()
         {
-            duennaConfiguration.DropBaton = true;
+            duennaConfiguration.StopBaton = true;
         }
 
         public void ResetBaton()
@@ -78,19 +87,34 @@ namespace EW.Duenna
 
         private void Sim_SimulatorDataReceived(object sender, SimEventArgs e)
         {
+            lastSimData = e.Data;
+
             // Process Data in the current state
             var data = state.ProcessData(e.Data);
+
+            lastMonitorData = data.Item2;
 
             // set current state
             state = data.Item1;
 
             // Run event to notify client of current duenna data
-            DataReceived?.Invoke(this, new MonitorEventArgs(data.Item2));
+            DataReceived?.Invoke(this, new MonitorEventArgs(lastMonitorData));
         }
 
         private void Sim_SimulatorError(object sender, SimErrorArgs e)
         {
-            throw new NotImplementedException();
+            baton.LogError(lastSimData, e.Exception.Message);
+
+            if (e.Exception.Error == FlightSimulatorError.CONNECTION_LOST)
+            {
+                if (state is BatonRunningState newState)
+                {
+                    newState.SimCrashed();
+                    state = new EndState(baton, duennaConfiguration);
+                }
+            }
+
+            DataReceived?.Invoke(this, new MonitorEventArgs(lastMonitorData));
         }
 
     }

@@ -30,6 +30,8 @@ namespace EW.Duenna.States
         private Stopwatch flightTimer;
         private Stopwatch invertedTimer;
         private Stopwatch osTimer;
+        private Stopwatch machTimer;
+
         private int osCount;
         private int invertedCount;
 
@@ -47,13 +49,13 @@ namespace EW.Duenna.States
             new SimRateRule(),
         };
 
-
         public BatonRunningState(Baton baton, DuennaConfiguration duennaConfiguration) : base(baton, duennaConfiguration)
         {
             flightDistance = new Distance(0);
             flightTimer = new Stopwatch();
             invertedTimer = new Stopwatch();
             osTimer = new Stopwatch();
+            machTimer = new Stopwatch();
         }
 
         protected override State GetState(FSData data)
@@ -91,6 +93,12 @@ namespace EW.Duenna.States
             else if (!data.Aircraft.IsOverspeed && osTimer.IsRunning)
                 osTimer.Stop();
 
+            // MachTimer when airplane exceeds M1.00
+            if (data.Aircraft.Mach.TotalMACH >= 1 && !machTimer.IsRunning)
+                machTimer.Start();
+            else if (data.Aircraft.Mach.TotalMACH < 1 && machTimer.IsRunning)
+                machTimer.Stop();
+
             // Inverted timer and counter if airplane exceeds bank limit
             if (Math.Abs(data.Aircraft.Bank) > BANK_LIMIT && !invertedTimer.IsRunning)
             {
@@ -121,6 +129,7 @@ namespace EW.Duenna.States
             mData.Inverted = invertedTimer.Elapsed;
             mData.NumOverspeed = osCount;
             mData.NumInverted = invertedCount;
+            mData.Mach = machTimer.Elapsed;
             
             mData.FlightStatus = status;
             mData.State = DuennaState.BATON_RUNNING;
@@ -131,6 +140,7 @@ namespace EW.Duenna.States
             // airplane has crashed (end baton and change state)
             if (data.Simulator.IsCrashed)
             {
+                baton.LogError(data, $"Aircraft Crashed");
                 EndBaton(data);
                 return new CrashedState(baton, configuration);
             }
@@ -143,7 +153,7 @@ namespace EW.Duenna.States
             }
 
             //Drop baton based on Drop baton button press
-            if (configuration.DropBaton)
+            if (configuration.StopBaton)
             {
                 // if airplane is on the ground and not moving this hasn't been aborted otherwise its an aborted flight (Fails)
                 if (data.Aircraft.OnGround && data.Aircraft.GroundSpeed.TotalKnots == 0)
@@ -175,17 +185,20 @@ namespace EW.Duenna.States
                 OverspeedCount = osCount,
                 OverspeedTime = osTimer.Elapsed,
                 FlightTime = flightTimer.Elapsed,
+                MachTime = machTimer.Elapsed,
             };
 
             // end the baton
             baton.EndBaton(data, airport, status, data.Simulator.IsCrashed, aborted, eData);
+            data.SimConnector.DisplayMessage("Baton Dropped", 10);
 
-            // run the image and text builders
-            configuration.ImageBuilder
-                .AddBatonData(baton)
-                .Build();
+            CreateValidationImages();
+        }
 
-            configuration.TextBuilder.Build(baton);
+        public void SimCrashed()
+        {
+            status = FlightStatus.INVALID;
+            EndBaton(lastData);
         }
     }
 }

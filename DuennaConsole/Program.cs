@@ -2,6 +2,7 @@
 using EW.FlightSimulator.Common.Connector;
 using System;
 using System.Collections.Generic;
+using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
 using System.Runtime.Serialization.Formatters.Binary;
@@ -48,6 +49,14 @@ namespace EW.DuennaConsole
                     Console.WriteLine("Message : " + item);
                 }
             }
+
+            if (!string.IsNullOrEmpty(data.ValidationString))
+            {
+                File.WriteAllText($@"C:\Users\Eamonn\Desktop\TEXT{DateTime.UtcNow.ToString("yyyyMMddHHmmss")}.txt", data.ValidationString);
+            }
+
+            if (data.ValidationImage != null)
+                data.ValidationImage.Save($@"C:\Users\Eamonn\Desktop\Graphics{DateTime.UtcNow.ToString("yyyyMMddHHmmss")}.jpg", ImageFormat.Jpeg);
 
         }
     }

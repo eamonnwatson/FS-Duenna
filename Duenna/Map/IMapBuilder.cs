@@ -6,6 +6,11 @@ namespace EW.Duenna.Map
 {
     interface IMapBuilder
     {
+        IExpectMapSize Initialize();
+    }
+
+    interface IExpectMapSize
+    {
         IExpectMapZoom SetSize(int height, int width);
     }
 
@@ -33,8 +38,11 @@ namespace EW.Duenna.Map
 
     interface IExpectMapMarkers
     {
-        IExpectMapPath AddMarkers(IEnumerable<Marker> markers);
+        IExpectMapMarkers AddMarker(Marker marker);
+        IExpectMapMarkers AddMarker(MarkerSize size, Color color, string label, double lat, double @long);
+        IExpectMapMarkers AddMarkers(IEnumerable<Marker> markers);
         IExpectMapPath AddNoMarkers();
+        IExpectMapPath NoMoreMarkers();
     }
 
     interface IExpectMapPath

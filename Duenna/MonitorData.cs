@@ -4,6 +4,7 @@ using EW.FlightSimulator.Common.Enums;
 using EW.FlightSimulator.Common.Units;
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -36,8 +37,11 @@ namespace EW.Duenna
         public int NumOverspeed { get; set; }
         public int NumInverted { get; set; }
         public TimeSpan OverSpeed { get; set; }
+        public TimeSpan Mach { get; set; }
         public GeoPosition Position { get; set; }
         public long WatchDog { get; set; }
         public DuennaState State { get; set; }
+        public Image ValidationImage { get; set; }
+        public string ValidationString { get; set; }
     }
 }
