@@ -20,48 +20,54 @@ namespace EW.FlightSimulator.Common.Units
         private const double METRES_PER_INCH = 0.0254;
         private const double METRES_PER_CENTIMETRE = 0.01;
 
-        #region PARAMETERS
         /// <summary>
         /// Returns the distance in Nautical Miles
         /// </summary>
-        public double TotalNauticalMiles => metres / METRES_PER_NAUTICAL_MILE;
+        public double TotalNauticalMiles 
+            => metres / METRES_PER_NAUTICAL_MILE;
 
         /// <summary>
         /// Returns the distance in Statute Miles
         /// </summary>
-        public double TotalStatuteMiles => metres / METRES_PER_STATUTE_MILE;
+        public double TotalStatuteMiles 
+            => metres / METRES_PER_STATUTE_MILE;
 
         /// <summary>
         /// Returns the distance in Kilometers
         /// </summary>
-        public double TotalKilometres => metres / METRES_PER_KILOMETRE;
+        public double TotalKilometres 
+            => metres / METRES_PER_KILOMETRE;
 
         /// <summary>
         /// Returns the distance in Metres
         /// </summary>
-        public double TotalMetres => metres;
+        public double TotalMetres 
+            => metres;
 
         /// <summary>
         /// Returns the distance in Yards
         /// </summary>
-        public double TotalYards => metres / METRES_PER_YARD;
+        public double TotalYards 
+            => metres / METRES_PER_YARD;
 
         /// <summary>
         /// Returns the distance in Feet
         /// </summary>
-        public double TotalFeet => metres / METRES_PER_FOOT; 
+        public double TotalFeet 
+            => metres / METRES_PER_FOOT; 
 
         /// <summary>
         /// Returns the distance in Inches
         /// </summary>
-        public double TotalInches => metres / METRES_PER_INCH;
+        public double TotalInches 
+            => metres / METRES_PER_INCH;
 
         /// <summary>
         /// Returns the distance in centimetres
         /// </summary>
-        public double TotalCentimetres => metres / METRES_PER_CENTIMETRE;
+        public double TotalCentimetres 
+            => metres / METRES_PER_CENTIMETRE;
 
-        #endregion
 
         /// <summary>
         /// Initializes a new Distance
@@ -75,12 +81,14 @@ namespace EW.FlightSimulator.Common.Units
         /// </summary>
         /// <returns>Current Distance value in metres</returns>
         public override string ToString() 
-            => $"{metres:F1} Metres";
+            => $"{metres:N1} Metres";
+
+        public static Distance operator -(Distance left, Distance right)
+            => new Distance(left.metres - right.metres);
 
         public static Distance operator +(Distance left, Distance right)
             => new Distance(left.metres + right.metres);
-
-        #region STATIC OPERATIONS
+        
         /// <summary>
         /// Create a Distance using an implicit operator
         /// </summary>
@@ -93,56 +101,56 @@ namespace EW.FlightSimulator.Common.Units
         /// </summary>
         /// <param name="nauticalMiles">Distance given in Nautical Miles</param>
         /// <returns>Distance value</returns>
-        public static Distance FromNauticalMiles(double nauticalMiles) =>
-            new Distance(nauticalMiles * METRES_PER_NAUTICAL_MILE);
+        public static Distance FromNauticalMiles(double nauticalMiles) 
+            => new Distance(nauticalMiles * METRES_PER_NAUTICAL_MILE);
 
         /// <summary>
         /// Returns a distance given an input of Statute Miles
         /// </summary>
         /// <param name="statuteMiles">Distance given in Statute Miles</param>
         /// <returns>Distance value</returns>
-        public static Distance FromStatuteMiles(double statuteMiles) =>
-            new Distance(statuteMiles * METRES_PER_STATUTE_MILE);
+        public static Distance FromStatuteMiles(double statuteMiles) 
+            => new Distance(statuteMiles * METRES_PER_STATUTE_MILE);
 
         /// <summary>
         /// Returns a distance given an input of Kilometers
         /// </summary>
         /// <param name="kilometres">Distance given in Kilometres</param>
         /// <returns>Distance value</returns>
-        public static Distance FromKilometres(double kilometres) =>
-            new Distance(kilometres * METRES_PER_KILOMETRE);
+        public static Distance FromKilometres(double kilometres) 
+            => new Distance(kilometres * METRES_PER_KILOMETRE);
 
         /// <summary>
         /// Returns a distance given an input of Metres
         /// </summary>
         /// <param name="metres">Distance given in Metres</param>
         /// <returns>Distance value</returns>
-        public static Distance FromMetres(double metres) =>
-            new Distance(metres);
+        public static Distance FromMetres(double metres) 
+            => new Distance(metres);
 
         /// <summary>
         /// Returns a distance given an input of Yards
         /// </summary>
         /// <param name="yards">Distance given in Yards</param>
         /// <returns>Distance value</returns>
-        public static Distance FromYards(double yards) =>
-            new Distance(yards * METRES_PER_YARD);
+        public static Distance FromYards(double yards) 
+            => new Distance(yards * METRES_PER_YARD);
 
         /// <summary>
         /// Returns a distance given an input of Feet
         /// </summary>
         /// <param name="feet">Distance given in Feet</param>
         /// <returns>Distance value</returns>
-        public static Distance FromFeet(double feet) =>
-            new Distance(feet * METRES_PER_FOOT);
+        public static Distance FromFeet(double feet) 
+            => new Distance(feet * METRES_PER_FOOT);
 
         /// <summary>
         /// Returns a distance given an input of Inches
         /// </summary>
         /// <param name="inches">Distance given in Inches</param>
         /// <returns>Distance value</returns>
-        public static Distance FromInches(double inches) =>
-            new Distance(inches * METRES_PER_INCH);
+        public static Distance FromInches(double inches) 
+            => new Distance(inches * METRES_PER_INCH);
 
         /// <summary>
         /// Returns a distance given an input of Feet and Inches
@@ -168,17 +176,15 @@ namespace EW.FlightSimulator.Common.Units
         public static Distance FromCentimetres(double centimetres) 
             => new Distance(centimetres * METRES_PER_CENTIMETRE);
 
-        #endregion
-
-        #region Equality
+        
         /// <summary>
         /// Determines if two distances are equal
         /// </summary>
         /// <param name="left">The first distance to compare</param>
         /// <param name="right">The second distance to compare</param>
         /// <returns>true if left equals right; otherwise, false</returns>
-        public static bool operator ==(Distance left, Distance right) =>
-            (ReferenceEquals(left, null) && ReferenceEquals(right, null)) ||
+        public static bool operator ==(Distance left, Distance right) 
+            => (ReferenceEquals(left, null) && ReferenceEquals(right, null)) ||
             (!ReferenceEquals(left, null) && left.Equals(right));
 
         /// <summary>
@@ -187,35 +193,32 @@ namespace EW.FlightSimulator.Common.Units
         /// <param name="left">The first distance to compare</param>
         /// <param name="right">The second distance to compare</param>
         /// <returns>true if left does not equals right; otherwise, false</returns>
-        public static bool operator !=(Distance left, Distance right) =>
-            !(left == right);
+        public static bool operator !=(Distance left, Distance right) 
+            => !(left == right);
 
         /// <summary>
         /// Returns a value indicating whether this instance and a specified System.Object represent the same type and value.
         /// </summary>
         /// <param name="obj">The object to compare with this instance.</param>
         /// <returns>true if value is a Distance and equal to this instance; otherwise, false.</returns>
-        public override bool Equals(object obj) =>
-            obj is Distance && Equals((Distance)obj);
+        public override bool Equals(object obj) 
+            => obj is Distance && Equals((Distance)obj);
 
         /// <summary>
         /// Returns the hash code of the distance in metres
         /// </summary>
         /// <returns>A 32-bit signed integer hash code.</returns>
-        public override int GetHashCode() =>
-            metres.GetHashCode();
+        public override int GetHashCode() 
+            => metres.GetHashCode();
 
-        #region IEquatable<Distance>
         /// <summary>
         /// Returns a value indicating whether this instance and a specified Distance represent the same value.
         /// </summary>
         /// <param name="other">The Distance to compare with this instance.</param>
         /// <returns>true if value equal to this instance; otherwise, false.</returns>
-        public bool Equals(Distance other) =>
-            other != null && metres == other.metres;
+        public bool Equals(Distance other) 
+            => other != null && metres == other.metres;
 
-        #endregion
-        #endregion
 
         public int CompareTo(Distance other) 
             => metres.CompareTo(other.metres);

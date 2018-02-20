@@ -22,7 +22,8 @@ namespace EW.FlightSimulator.Common.Configuration
         public bool IsError { get; private set; }
         public bool IsValid { get; private set; }
         public DateTime LastUpdated { get; private set; }
-        public string Message { get; private set; }
+        public string ErrorMessage { get; private set; }
+        public ConfigMessage Message { get; private set; }
         public Config StressDamage { get; private set; }
         public Config UnlimitedFuel { get; private set; }
         public FileInfo ConfigFile { get; }
@@ -30,6 +31,7 @@ namespace EW.FlightSimulator.Common.Configuration
 
         public FS9Config(string filePath)
         {
+            Message = new ConfigMessage();
             parser = new INIParser(filePath);
             if (File.Exists(filePath))
             {
@@ -49,7 +51,7 @@ namespace EW.FlightSimulator.Common.Configuration
             if (!FileExists)
             {
                 IsError = true;
-                Message = "Config file cannot be found";
+                ErrorMessage = "Config file cannot be found";
             }
 
             try
@@ -60,11 +62,11 @@ namespace EW.FlightSimulator.Common.Configuration
 
             try
             {
-                CrashDetection = new Config(parser.ReadValue("REALISM", "CrashDetection"), "1");
-                CrashTolerance = new Config(parser.ReadValue("REALISM", "CrashTolerance"), "1");
-                General = new Config(parser.ReadValue("REALISM", "General"), "1");
-                StressDamage = new Config(parser.ReadValue("REALISM", "StressDamage"), "true");
-                UnlimitedFuel = new Config(parser.ReadValue("REALISM", "UnlimitedFuel"), "false");
+                CrashDetection = new Config("CrashDetection", parser.ReadValue("REALISM", "CrashDetection"), "1");
+                CrashTolerance = new Config("CrashTolerance", parser.ReadValue("REALISM", "CrashTolerance"), "1");
+                General = new Config("General", parser.ReadValue("REALISM", "General"), "1");
+                StressDamage = new Config("StressDamange", parser.ReadValue("REALISM", "StressDamage"), "true");
+                UnlimitedFuel = new Config("UnlimitedFuel", parser.ReadValue("REALISM", "UnlimitedFuel"), "false");
 
                 IsValid = CrashDetection.IsValid && 
                           CrashTolerance.IsValid && 
@@ -72,11 +74,11 @@ namespace EW.FlightSimulator.Common.Configuration
                           StressDamage.IsValid && 
                           UnlimitedFuel.IsValid;
 
-                Message = string.Join(Environment.NewLine, "CrashDetection : " + CrashDetection.Message, 
-                                                           "CrashTolerance : " + CrashTolerance.Message, 
-                                                           "General : " + General.Message, 
-                                                           "StressDamage : " + StressDamage.Message, 
-                                                           "UnlimitedFuel : " + UnlimitedFuel.Message);
+                Message.Add(CrashDetection);
+                Message.Add(CrashTolerance);
+                Message.Add(General);
+                Message.Add(StressDamage);
+                Message.Add(UnlimitedFuel);
 
                 LastUpdated = DateTime.UtcNow;
             }
@@ -84,7 +86,7 @@ namespace EW.FlightSimulator.Common.Configuration
             {
                 IsValid = false;
                 IsError = true;
-                Message = "There was an error parsing the config file. " + ex.Message;
+                ErrorMessage = "There was an error parsing the config file. " + ex.Message;
             }
         }
 

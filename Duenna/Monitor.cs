@@ -17,19 +17,20 @@ namespace EW.Duenna
 {
     public class Monitor
     {
-        #region Fields
         private readonly IFlightSimConnector connector;
         private Baton baton;
         private DuennaConfiguration duennaConfiguration;
         private State state;
         private MonitorData lastMonitorData;
         private FSData lastSimData;
-        #endregion
+        private Version version;
 
         public event EventHandler<MonitorEventArgs> DataReceived;
+        //public event EventHandler ValidationReceived;
 
-        public Monitor(IFlightSimConnector sim)
+        public Monitor(IFlightSimConnector sim, Version programVersion)
         {
+            version = programVersion;
             connector = sim;
             connector.SimulatorDataReceived += Sim_SimulatorDataReceived;
             connector.SimulatorError += Sim_SimulatorError;
@@ -43,7 +44,7 @@ namespace EW.Duenna
             var iBuilder = ImageBuilder
                 .CreateBuilder(gmapBuilder);
 
-            baton = new Baton();
+            baton = new Baton { DuennaVersion = version };
             duennaConfiguration = new DuennaConfiguration() { AutoBaton = false, TextBuilder = tBuilder, ImageBuilder = iBuilder };
             state = new PreBatonState(baton, duennaConfiguration);
         }
@@ -80,7 +81,7 @@ namespace EW.Duenna
         {
             if (state is EndState || state is CrashedState)
             {
-                baton = new Baton();
+                baton = new Baton { DuennaVersion = version };
                 state = new PreBatonState(baton, duennaConfiguration);
             }
         }

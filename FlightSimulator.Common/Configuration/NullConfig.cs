@@ -18,7 +18,8 @@ namespace EW.FlightSimulator.Common.Configuration
         public bool IsError => false;
         public bool IsValid => false;
         public DateTime LastUpdated => DateTime.MinValue;
-        public string Message => "Unable to find simulator configuration file";
+        public string ErrorMessage => "Unable to find simulator configuration file";
+        public ConfigMessage Message => new ConfigMessage();
         public Config StressDamage => Config.NullConfig;
         public Config UnlimitedFuel => Config.NullConfig;
         public static NullConfig NullInstance => instance.Value;

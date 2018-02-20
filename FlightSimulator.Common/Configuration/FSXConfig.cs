@@ -21,7 +21,8 @@ namespace EW.FlightSimulator.Common.Configuration
         public bool IsError { get; private set; }
         public bool IsValid { get; private set; }
         public DateTime LastUpdated { get; private set; }
-        public string Message { get; private set; }
+        public string ErrorMessage { get; private set; }
+        public ConfigMessage Message { get; private set; }
         public Config StressDamage { get; private set; }
         public Config UnlimitedFuel { get; private set; }
         public FileInfo ConfigFile { get; }
@@ -29,6 +30,7 @@ namespace EW.FlightSimulator.Common.Configuration
 
         public FSXConfig(string filePath)
         {
+            Message = new ConfigMessage();
             parser = new INIParser(filePath);
             if (File.Exists(filePath))
             {
@@ -48,7 +50,7 @@ namespace EW.FlightSimulator.Common.Configuration
             if (!FileExists)
             {
                 IsError = true;
-                Message = "Config file cannot be found";
+                ErrorMessage = "Config file cannot be found";
             }
 
             try
@@ -59,12 +61,12 @@ namespace EW.FlightSimulator.Common.Configuration
 
             try
             {
-                AllowEngineDamage = new Config(parser.ReadValue("REALISM", "AllowEngineDamage"), "true");
-                CrashDetection = new Config(parser.ReadValue("REALISM", "CrashDetection"), "true");
-                CrashTolerance = new Config(parser.ReadValue("REALISM", "CrashTolerance"), "1");
-                General = new Config(parser.ReadValue("REALISM", "General"), "1");
-                StressDamage = new Config(parser.ReadValue("REALISM", "StressDamage"), "true");
-                UnlimitedFuel = new Config(parser.ReadValue("REALISM", "UnlimitedFuel"), "false");
+                AllowEngineDamage = new Config("AllowEngineDamange", parser.ReadValue("REALISM", "AllowEngineDamage"), "true");
+                CrashDetection = new Config("CrashDetection", parser.ReadValue("REALISM", "CrashDetection"), "true");
+                CrashTolerance = new Config("CrashTolerance", parser.ReadValue("REALISM", "CrashTolerance"), "1");
+                General = new Config("General", parser.ReadValue("REALISM", "General"), "1");
+                StressDamage = new Config("StressDamage", parser.ReadValue("REALISM", "StressDamage"), "true");
+                UnlimitedFuel = new Config("UnlimitedFuel", parser.ReadValue("REALISM", "UnlimitedFuel"), "false");
 
                 IsValid = AllowEngineDamage.IsValid &&
                           CrashDetection.IsValid &&
@@ -73,12 +75,12 @@ namespace EW.FlightSimulator.Common.Configuration
                           StressDamage.IsValid &&
                           UnlimitedFuel.IsValid;
 
-                Message = string.Join(Environment.NewLine, "AllowEngineDamage : " + AllowEngineDamage.Message,
-                                                           "CrashDetection : " + CrashDetection.Message,
-                                                           "CrashTolerance : " + CrashTolerance.Message,
-                                                           "General : " + General.Message,
-                                                           "StressDamage : " + StressDamage.Message,
-                                                           "UnlimitedFuel : " + UnlimitedFuel.Message);
+                Message.Add(AllowEngineDamage);
+                Message.Add(CrashDetection);
+                Message.Add(CrashTolerance);
+                Message.Add(General);
+                Message.Add(StressDamage);
+                Message.Add(UnlimitedFuel);
 
                 LastUpdated = DateTime.UtcNow;
             }
@@ -86,7 +88,7 @@ namespace EW.FlightSimulator.Common.Configuration
             {
                 IsValid = false;
                 IsError = true;
-                Message = "There was an error parsing the config file. " + ex.Message;
+                ErrorMessage = "There was an error parsing the config file. " + ex.Message;
             }
 
         }

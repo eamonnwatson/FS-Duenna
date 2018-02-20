@@ -109,6 +109,9 @@ namespace EW.FlightSimulator.Common.Connector
         private Statistics stats;
         private readonly System.Timers.Timer timer;
         private Version fsuipcVersion;
+        private IFlightSim fsVersion;
+        private IAircraftConfig aircraftConfig;
+             
 
         /// <summary>
         /// When Simulator data has been retrieved, this event is called.
@@ -120,16 +123,6 @@ namespace EW.FlightSimulator.Common.Connector
         /// </summary>
         public event EventHandler<SimErrorArgs> SimulatorError;
         
-        /// <summary>
-        /// The Version of Flight simulator currently connected to.  Will return UNKNOWN if not connected.
-        /// </summary>
-        public IFlightSim FSVersion { get; private set; }
-
-        /// <summary>
-        /// The currently loaded Aircraft config file.
-        /// </summary>
-        public IAircraftConfig AircraftConfig { get; private set; }
-
         /// <summary>
         /// Creates new instance of Flight Simulator Connector with default polling time of 50 ms
         /// </summary>
@@ -162,7 +155,7 @@ namespace EW.FlightSimulator.Common.Connector
                 FSUIPCConnection.Open();
                 FSUIPCConnection.Process("~initial");
 
-                FSVersion = factory.GetFlightSim(ofSimVersion.Value, ofSimSpecificVersion.Value, ofFSLocation.Value);
+                fsVersion = factory.GetFlightSim(ofSimVersion.Value, ofSimSpecificVersion.Value, ofFSLocation.Value);
 
                 payload = FSUIPCConnection.PayloadServices;
                 stats = FSUIPCConnection.Statistics;
@@ -170,7 +163,7 @@ namespace EW.FlightSimulator.Common.Connector
                 fsuipcVersion = new Version(FSUIPCConnection.FSUIPCVersion.Major, FSUIPCConnection.FSUIPCVersion.Minor, FSUIPCConnection.FSUIPCVersion.Build);
                 fsuipcVersionString = FSUIPCConnection.FSUIPCVersion.ToString();
 
-                if (FSVersion == UnknownFlightSimulator.Instance)
+                if (fsVersion == UnknownFlightSimulator.Instance)
                 {
                     throw new FlightSimulatorException($"Unknown Flight Simulator. Offset 3308 = {ofSimVersion.Value}, Offset 3124 = {ofSimSpecificVersion.Value}");
                 }
@@ -392,18 +385,18 @@ namespace EW.FlightSimulator.Common.Connector
             if (aircraftName != ofaircraftName.Value)
             {
                 aircraftName = ofaircraftName.Value;
-                AircraftConfig = new AircraftConfig(FSVersion.FlightSimulatorPath, ofairFile.Value);
+                aircraftConfig = new AircraftConfig(fsVersion.FlightSimulatorPath, ofairFile.Value);
             }
             
             var values = new Dictionary<string, object>();
 
-            var dtZulu = FSVersion.GetDateTime(ofzuluYear.Value, ofzuluMonth.Value, ofzuluDay.Value, ofZuluHour.Value, ofZuluMinute.Value, ofSecond.Value, ofdayOfYear.Value);
+            var dtZulu = fsVersion.GetDateTime(ofzuluYear.Value, ofzuluMonth.Value, ofzuluDay.Value, ofZuluHour.Value, ofZuluMinute.Value, ofSecond.Value, ofdayOfYear.Value);
             var dtLocal = dtZulu.AddMinutes(-oftimeOffset.Value);
-            var tod = GetTimeOfDay(FSVersion, oftod.Value, dtLocal);
+            var tod = GetTimeOfDay(fsVersion, oftod.Value, dtLocal);
 
             var simData = SimulatorDataBuilder
                 .Initialize()
-                .AddSimulatorVersion(FSVersion)
+                .AddSimulatorVersion(fsVersion)
                 .AddFSUIPCVersion(fsuipcVersion, fsuipcVersionString, FSUIPCConnection.DLLVersion, FSUIPCConnection.IsConnectedToWideClient)
                 .AddTimeData(dtZulu, dtLocal, tod, (Season)ofseason.Value)
                 .AddSimulatorData(ofpaused.Value.IsTrue(), ofslew.Value.IsTrue(), !ofready.Value.IsTrue(), ofcrashed.Value.IsTrue(), Convert.ToInt16(ofsimulationRate.Value / 256), ofairportNameDisplay.Value)
@@ -411,7 +404,7 @@ namespace EW.FlightSimulator.Common.Connector
 
             var aircraftData = AircraftDataBuilder
                 .Initialize()
-                .AddConfig(AircraftConfig)
+                .AddConfig(aircraftConfig)
                 .AddAircraft(ofaircraftName.Value, ofairFile.Value, ofairFileChange.Value, ofonGround.Value.IsTrue(), ofstallWarning.Value.IsTrue(), ofoverspeed.Value.IsTrue())
                 .AddPosition(new Latitude(ofcurrentLatitude.Value), new Longitude(ofcurrentLongitude.Value), Altitude.FromMetres(ofcurrentGA.Value / 256D), Altitude.FromMetres(ofcurrentAltitude.Value / (65536D * 65536D)), Altitude.FromMetres(ofcurrentPressureAlt.Value))
                 .AddSpeeds(Velocity.FromMetresPS(ofcurrentGS.Value / 65536D), ofcurrentTAS.Value / 128D, ofcurrentIAS.Value / 128D, ofcurrentBPA.Value / 128D, Velocity.FromMetresPS(ofcurrentVS.Value / 256D), Velocity.FromMach(ofcurrentMach.Value / 20480D))
@@ -424,7 +417,7 @@ namespace EW.FlightSimulator.Common.Connector
             var weatherData = WeatherDataBuilder
                 .Initialize()
                 .AddWinds(ofwindSpeed.Value, ofwindDirection.Value * 360D / 65536D, ofsurfaceTurbuluence.Value / 255D, ofsurfaceGusts.Value)
-                .AddClouds(Convert.ToUInt16(ofcloudCover.Value / 8192D), GetCloudOktaFromInt(Convert.ToUInt16(ofcloudCover.Value / 8192D)), Altitude.FromMetres(ofcloudBase.Value), Distance.FromStatuteMiles(ofvisibility.Value / 100D))
+                .AddClouds(Convert.ToUInt16(ofcloudCover.Value / 8192D), GetCloudOktaFromInt(Convert.ToUInt16(ofcloudCover.Value / 8192D)), Altitude.FromMetres(ofcloudBase.Value), Distance.FromStatuteMiles(ofvisibility.Value / 100D), Altitude.FromMetres(ofcurrentGA.Value / 256D))
                 .AddTemperature(ofoat.Value / 256D, ofdewPoint.Value / 256D)
                 .AddPressure(Pressure.FromHectopascals(ofpressure.Value / 16D))
                 .Build();

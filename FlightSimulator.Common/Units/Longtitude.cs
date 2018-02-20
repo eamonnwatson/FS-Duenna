@@ -38,11 +38,11 @@ namespace EW.FlightSimulator.Common.Units
             }
         }
 
-        public static implicit operator Longitude(double decimalDegrees) =>
-            new Longitude(decimalDegrees);
+        public static implicit operator Longitude(double decimalDegrees) 
+            => new Longitude(decimalDegrees);
 
-        public override string ToString() =>
-            ToString(true, "m", 2);
+        public override string ToString() 
+            => ToString(true, "s", 3);
 
         public string ToString(bool hemisphereAsText, string detailLevel, short decimalPlaces)
         {
@@ -62,21 +62,21 @@ namespace EW.FlightSimulator.Common.Units
 
         }
 
-        public static bool operator ==(Longitude left, Longitude right) =>
-            (ReferenceEquals(left, null) && ReferenceEquals(right, null)) ||
+        public static bool operator ==(Longitude left, Longitude right) 
+            => (ReferenceEquals(left, null) && ReferenceEquals(right, null)) ||
             (!ReferenceEquals(left, null) && left.Equals(right));
 
-        public static bool operator !=(Longitude left, Longitude right) =>
-            !(left == right);
+        public static bool operator !=(Longitude left, Longitude right) 
+            => !(left == right);
 
-        public override bool Equals(object obj) =>
-            obj is Longitude && Equals((Longitude)obj);
+        public override bool Equals(object obj) 
+            => obj is Longitude && Equals((Longitude)obj);
 
-        public override int GetHashCode() =>
-            longitude.GetHashCode();
+        public override int GetHashCode() 
+            => longitude.GetHashCode();
 
-        public bool Equals(Longitude other) =>
-            other != null && longitude == other.longitude;
+        public bool Equals(Longitude other) 
+            => other != null && longitude == other.longitude;
 
     }
 }

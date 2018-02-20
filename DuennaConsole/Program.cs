@@ -15,18 +15,23 @@ namespace EW.DuennaConsole
 
         static void Main(string[] args)
         {
-            var fs = new FSUIPCConnector();
-            var duennaMonitor = new Monitor(fs);
+            StartFS();
+            Console.ReadLine();
+        }
 
-          
+        static void StartFS()
+        {
+
+            var fs = new FSUIPCConnector();
+            var duennaMonitor = new Monitor(fs, new Version(3,0,0,0));
 
 
             duennaMonitor.DataReceived += DuennaMonitor_DataReceived;
             duennaMonitor.Start();
             duennaMonitor.SetAutoBaton(true);
 
-            Console.ReadLine();
         }
+
 
         private static void DuennaMonitor_DataReceived(object sender, MonitorEventArgs e)
         {

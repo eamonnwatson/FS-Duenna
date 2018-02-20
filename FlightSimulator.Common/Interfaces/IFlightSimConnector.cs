@@ -21,17 +21,6 @@ namespace EW.FlightSimulator.Common.Interfaces
         /// </summary>
         event EventHandler<SimErrorArgs> SimulatorError;
 
-        /// <summary>
-        /// The Version of Flight simulator currently connected to.  Will return UNKNOWN if not connected.
-        /// </summary>
-        IFlightSim FSVersion { get; }
-
-
-        /// <summary>
-        /// The currently loaded Aircraft config file.
-        /// </summary>
-        IAircraftConfig AircraftConfig { get; }
-
         void Open();
         void Close();
         void SetAutopilot(bool value);

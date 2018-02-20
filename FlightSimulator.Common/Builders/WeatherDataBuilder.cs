@@ -21,12 +21,13 @@ namespace EW.FlightSimulator.Common.Builders
             return new WeatherDataBuilder();
         }
 
-        public IExpectWeatherTemperature AddClouds(uint cloudCover, CloudOkta okta, Altitude cloudbase, Distance visibility)
+        public IExpectWeatherTemperature AddClouds(uint cloudCover, CloudOkta okta, Altitude cloudbase, Distance visibility, Altitude groundAlt)
         {
             weather.CloudCover = cloudCover;
             weather.CloudCoverOkta = okta;
             weather.CloudBase = cloudbase;
             weather.Visibility = visibility;
+            weather.GroundAlt = groundAlt;
             return this;
         }
 

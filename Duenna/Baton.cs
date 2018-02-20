@@ -1,6 +1,8 @@
 ﻿using EW.Duenna.Enums;
+using EW.Duenna.Util;
 using EW.FlightSimulator.AirportFinder;
 using EW.FlightSimulator.Common;
+using EW.FlightSimulator.Common.Configuration;
 using EW.FlightSimulator.Common.Data;
 using EW.FlightSimulator.Common.Interfaces;
 using EW.FlightSimulator.Common.Units;
@@ -21,9 +23,10 @@ namespace EW.Duenna
         public bool Crashed { get; private set; } = false;
         public bool AutoBaton { get; private set; } = false;
         public bool DisableAP { get; private set; } = false;
-        public bool IsCompleted { get; private set; }
+        public bool IsCompleted { get; private set; } = false;
+        public Version DuennaVersion { get; set; }
 
-        public FlightStatus FlightStatus { get; private set; }
+        public FlightStatus FlightStatus { get; private set; } = FlightStatus.VALID;
 
         private string startingAircraftConfig;
         private string startingSimConfig;
@@ -35,26 +38,31 @@ namespace EW.Duenna
         private DateTime listLastPointDateTime;
         private string validationID;
 
-        public IList<FlightError> Errors { get; private set; }
-        public IList<FlightPoint> FlightPoints { get; private set; }
+        private List<FlightError> errors;
+        private List<FlightPoint> flightpoints;
+        private LimitedStack<FlightPoint> lastpoints;
+
+        public IReadOnlyCollection<FlightError> Errors => errors;
+        public IReadOnlyCollection<FlightPoint> FlightPoints => flightpoints;
+        public IReadOnlyCollection<FlightPoint> LastPoints => lastpoints;
+
         public Sim FlightSimulator { get; private set; }
         public AircraftData Aircraft { get; private set; }
         public Location StartLocation { get; private set; }
         public Location EndLocation { get; private set; }
         public EnrouteData EnrouteData { get; private set; }
-        public Stack<FlightPoint> LastPoints { get; private set; }
 
         public Baton()
         {
-            Errors = new List<FlightError>();
-            FlightPoints = new List<FlightPoint>();
+            errors = new List<FlightError>();
+            flightpoints = new List<FlightPoint>();
+            lastpoints = new LimitedStack<FlightPoint>(50);
 
             iasPoints = new List<Velocity>();
             gsPoints = new List<Velocity>();
             altPoints = new List<Altitude>();
             altAGLPoints = new List<Altitude>();
             hwPoints = new List<Velocity>();
-            LastPoints = new Stack<FlightPoint>(50);
         }
 
         public void StartBaton(FSData data, Airport airport)
@@ -74,7 +82,7 @@ namespace EW.Duenna
                 CFGLocation = data.Simulator.SimulatorVersion.SimulatorConfig.ConfigFile.FullName,
                 CFGLastUpdated = data.Simulator.SimulatorVersion.SimulatorConfig.ConfigFile.LastWriteTimeUtc,
                 CFGFileSize = data.Simulator.SimulatorVersion.SimulatorConfig.ConfigFile.Length,
-                CFGMessage = data.Simulator.SimulatorVersion.SimulatorConfig.Message
+                CFGMessages = data.Simulator.SimulatorVersion.SimulatorConfig.Message
             };
 
             Aircraft = data.Aircraft;
@@ -113,8 +121,8 @@ namespace EW.Duenna
 
             var point = GetFlightPoint(data);
 
-            LastPoints.Push(point);
-            LastPoints.TrimExcess();
+            lastpoints.Push(point);
+
             // Log points
             // Every 1 second on ground
             // Every 5 seconds below 1000 ft AGL
@@ -145,7 +153,7 @@ namespace EW.Duenna
             }
 
             if (logPoint)
-                FlightPoints.Add(point);
+                flightpoints.Add(point);
 
 
         }
@@ -161,7 +169,7 @@ namespace EW.Duenna
                 FlightPoint = point,
             };
 
-            Errors.Add(error);
+            errors.Add(error);
         }
 
         public void EndBaton(FSData data, Airport airport, FlightStatus status, bool crashed, bool aborted, EnrouteData eData)
@@ -292,7 +300,7 @@ namespace EW.Duenna
         public string CFGLocation { get; set; }
         public DateTime CFGLastUpdated { get; set; }
         public long CFGFileSize { get; set; }
-        public string CFGMessage { get; set; }
+        public ConfigMessage CFGMessages { get; set; }
         
     }
 

@@ -38,11 +38,11 @@ namespace EW.FlightSimulator.Common.Units
             }
         }
 
-        public static implicit operator Latitude(double decimalDegrees) =>
-            new Latitude(decimalDegrees);
+        public static implicit operator Latitude(double decimalDegrees) 
+            => new Latitude(decimalDegrees);
 
-        public override string ToString() =>
-            ToString(true, "s", 3);
+        public override string ToString() 
+            => ToString(true, "s", 3);
 
         public string ToString(bool hemisphereAsText, string detailLevel, short decimalPlaces)
         {
@@ -61,20 +61,20 @@ namespace EW.FlightSimulator.Common.Units
             return output;
         }
 
-        public static bool operator ==(Latitude left, Latitude right) =>
-            (ReferenceEquals(left, null) && ReferenceEquals(right, null)) ||
+        public static bool operator ==(Latitude left, Latitude right) 
+            => (ReferenceEquals(left, null) && ReferenceEquals(right, null)) ||
             (!ReferenceEquals(left, null) && left.Equals(right));
 
-        public static bool operator !=(Latitude left, Latitude right) =>
-            !(left == right);
+        public static bool operator !=(Latitude left, Latitude right) 
+            => !(left == right);
 
-        public override bool Equals(object obj) =>
-            obj is Latitude && Equals((Latitude)obj);
+        public override bool Equals(object obj) 
+            => obj is Latitude && Equals((Latitude)obj);
 
-        public override int GetHashCode() =>
-            lat.GetHashCode();
+        public override int GetHashCode() 
+            => lat.GetHashCode();
 
-        public bool Equals(Latitude other) =>
-            other != null && lat == other.lat;
+        public bool Equals(Latitude other) 
+            => other != null && lat == other.lat;
     }
 }

@@ -90,6 +90,7 @@
     <Compile Include="Builders\TextBuilder.cs" />
     <Compile Include="Util\Diff.cs" />
     <Compile Include="Util\Extensions.cs" />
+    <Compile Include="Util\LimitedStack.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\FlightSimulator.AirportFinder\FlightSimulator.AirportFinder.csproj">

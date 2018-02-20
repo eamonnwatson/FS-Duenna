@@ -22,7 +22,7 @@ namespace EW.FlightSimulator.Common.Units
         }
 
         public override string ToString() 
-            => Lat.ToString(true, "s", 3) + ", " + Long.ToString(true, "s", 3);
+            => Lat.ToString() + ", " + Long.ToString();
 
         public string ToString(bool hemisphereAsText, string detailLevel, short decimalPlaces)
             => Lat.ToString(hemisphereAsText, detailLevel, decimalPlaces) + ", " + Long.ToString(hemisphereAsText, detailLevel, decimalPlaces);
@@ -94,7 +94,7 @@ namespace EW.FlightSimulator.Common.Units
             => Lat.GetHashCode() ^ Long.GetHashCode();
 
         public bool Equals(GeoPosition other) 
-            => other != null && Lat == other.Lat && Long == other.Long;
+            => other != null && Lat.Equals(other.Lat) && Long.Equals(other.Long);
 
     }
 }

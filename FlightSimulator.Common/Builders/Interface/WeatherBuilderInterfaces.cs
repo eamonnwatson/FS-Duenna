@@ -16,7 +16,7 @@ namespace EW.FlightSimulator.Common.Builders.Interface
 
     interface IExpectWeatherClouds
     {
-        IExpectWeatherTemperature AddClouds(uint cloudCover, CloudOkta okta, Altitude cloudbase, Distance visibility);
+        IExpectWeatherTemperature AddClouds(uint cloudCover, CloudOkta okta, Altitude cloudbase, Distance visibility, Altitude groundAlt);
     }
 
     interface IExpectWeatherTemperature

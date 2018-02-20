@@ -173,7 +173,7 @@ namespace EW.Duenna.Builders
             if (smallMap != null)
                 graphics.DrawImage(smallMap, 2, 2);
 
-            graphics.DrawString($"Created by FS-Duenna v3.0 / {DateTime.UtcNow.ToLongString()} / © Eamonn Watson", copyFont, foreground, 4, IMAGE_HEIGHT - 12);
+            graphics.DrawString($"Created by FS-Duenna v{baton.DuennaVersion} / {DateTime.UtcNow.ToLongString()} / © Eamonn Watson", copyFont, foreground, 4, IMAGE_HEIGHT - 12);
 
 
             if (baton.Aborted)

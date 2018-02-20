@@ -14,7 +14,8 @@ namespace EW.FlightSimulator.Common.Interfaces
         bool IsError { get; }
         bool IsValid { get; }
         DateTime LastUpdated { get; }
-        string Message { get; }
+        ConfigMessage Message { get; }
+        string ErrorMessage { get; }
         Config StressDamage { get; }
         Config UnlimitedFuel { get; }
         FileInfo ConfigFile { get; }

@@ -9,8 +9,13 @@ namespace EW.FlightSimulator.Common.Configuration
     /// <summary>
     /// Configuration Object used in Flight Sim Config File
     /// </summary>
-    public class Config
+    public sealed class Config
     {
+        /// <summary>
+        /// The configuration Item Name
+        /// </summary>
+        public string Item { get; }
+
         /// <summary>
         /// Value used in the config file
         /// </summary>
@@ -27,27 +32,24 @@ namespace EW.FlightSimulator.Common.Configuration
         public bool IsValid { get; private set; }
 
         /// <summary>
-        /// Message output for the config option
-        /// </summary>
-        public string Message { get; private set; }
-
-        /// <summary>
         /// Static NullConfig object
         /// </summary>
-        public static Config NullConfig => instance.Value;
+        public static Config NullConfig 
+            => instance.Value;
 
         /// <summary>
         /// Holds NullConfig option
         /// </summary>
-        private static readonly Lazy<Config> instance = new Lazy<Config>(() => new Config(string.Empty, string.Empty));
+        private static readonly Lazy<Config> instance = new Lazy<Config>(() => new Config(string.Empty, string.Empty, string.Empty));
         
         /// <summary>
         /// Creates new Configuration Object
         /// </summary>
         /// <param name="value">The actual value taken from the file</param>
         /// <param name="expectedValue">The expected value</param>
-        public Config(string value, string expectedValue)
+        public Config(string item, string value, string expectedValue)
         {
+            Item = item;
             Value = value;
             ExpectedValue = expectedValue;
             IsValid = Compare();
@@ -61,8 +63,6 @@ namespace EW.FlightSimulator.Common.Configuration
         {
             var comparer = new ConfigComparer();
             var comparison = comparer.Equals(Value, ExpectedValue);
-
-            Message = $"{Value} [{(comparison ? "OK" : "NOT OK - SHOULD BE " + ExpectedValue)}]";
 
             return comparison;
         }
