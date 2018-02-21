@@ -26,6 +26,7 @@ namespace EW.Duenna
         public FlightStatus FlightStatus { get; set; }
         public string FSUIPCConnected { get; set; }
         public Velocity GroundSpeed { get; set; }
+        public Velocity TrueAirSpeed { get; set; }
         public TimeSpan Inverted { get; set; }
         public string LastError { get; set; }
         public Altitude MaxAltitude { get; set; }
@@ -41,7 +42,7 @@ namespace EW.Duenna
         public GeoPosition Position { get; set; }
         public long WatchDog { get; set; }
         public DuennaState State { get; set; }
-        public Image ValidationImage { get; set; }
-        public string ValidationString { get; set; }
+        public double WindDirection { get; set; }
+        public Velocity WindSpeed { get; set; }
     }
 }

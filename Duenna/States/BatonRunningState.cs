@@ -118,6 +118,9 @@ namespace EW.Duenna.States
                 // will only change status if the new status is worse than previous
                 if (result.Status > status)
                     status = result.Status;
+
+                if (!string.IsNullOrEmpty(result.BatonMessage))
+                    baton.LogError(data, result.BatonMessage);
             }
 
             // update monitor data
@@ -190,7 +193,7 @@ namespace EW.Duenna.States
 
             // end the baton
             baton.EndBaton(data, airport, status, data.Simulator.IsCrashed, aborted, eData);
-            data.SimConnector.DisplayMessage("Baton Dropped", 10);
+            data.SimConnector.DisplayMessage("Baton Dropped", 5);
 
             CreateValidationImages();
         }

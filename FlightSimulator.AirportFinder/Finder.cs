@@ -24,10 +24,9 @@ namespace EW.FlightSimulator.AirportFinder
         private static Airport lastAirport;
         private static IFlightSim versionLoaded;
         private static long msLastRun;
-        
-        private const int INTERVAL = 30;
+        private static Dictionary<Airport, Distance> distances;
 
-        #region Properties
+        private const int INTERVAL = 30;
 
         /// <summary>
         /// Returns the current DLL Version.
@@ -50,8 +49,6 @@ namespace EW.FlightSimulator.AirportFinder
         /// The length of time in milliseconds it took to get the airport on the last run
         /// </summary>
         public static long LastRunTime { get { return msLastRun; } }
-
-        #endregion
 
         /// <summary>
         /// Loads the airports into a local variable
@@ -108,6 +105,8 @@ namespace EW.FlightSimulator.AirportFinder
                 }
             }
 
+            distances = airportList.ToDictionary(key => key, element => new Distance(0));
+
             versionLoaded = FlightSimVersion;
         }
 
@@ -134,9 +133,9 @@ namespace EW.FlightSimulator.AirportFinder
                 // then don't check for the cloest airport but update the last airport it found with current distance and bearing.
                 if ((DateTime.UtcNow - lastUpdated).TotalSeconds < INTERVAL && lastAirport != null && !force)
                 {
-                    lastAirport.Distance = position.DistanceTo(lastAirport.Position);
-                    lastAirport.Bearing = position.BearingTo(lastAirport.Position);
-                    lastAirport.DirectionFrom = position.DirectionFrom(lastAirport.Bearing);
+                    //lastAirport.Distance = position.DistanceTo(lastAirport.Position);
+                    //lastAirport.Bearing = position.BearingTo(lastAirport.Position);
+                    //lastAirport.DirectionFrom = position.DirectionFrom(lastAirport.Bearing);
                     return lastAirport;
                 }
 
@@ -149,10 +148,17 @@ namespace EW.FlightSimulator.AirportFinder
                 // Investigated wether or not to introduce multi-threading into this command however since there are only about 60,000
                 // records, there was no appreciable gain.
                 //Parallel.ForEach(airportList, a => a.Distance = a.Position.DistanceTo(position));
-                airportList.ForEach(a => a.Distance = a.Position.DistanceTo(position));
-               
+                //airportList.ForEach(a => a.Distance = a.Position.DistanceTo(position));
+                airportList.ForEach(a => 
+                {
+                    distances[a] = a.Position.DistanceTo(position);
+                });
+
+
                 // sort the list by distance.
-                var result = airportList.OrderBy(airport => airport.Distance);
+                //var result = airportList.OrderBy(airport => airport.Distance);
+                var result = distances.OrderBy(a => a.Value).Select(a => a.Key);
+
 
                 // get the airport at the top of the list which should be the closest.
                 var closestAirport = result.FirstOrDefault();
@@ -162,8 +168,8 @@ namespace EW.FlightSimulator.AirportFinder
                     return default(Airport);
 
                 // updates the bearing and direction (cardinal) from for the airport
-                closestAirport.Bearing = position.BearingTo(closestAirport.Position);
-                closestAirport.DirectionFrom = position.DirectionFrom(closestAirport.Bearing);
+                //closestAirport.Bearing = position.BearingTo(closestAirport.Position);
+                //closestAirport.DirectionFrom = position.DirectionFrom(closestAirport.Bearing);
 
                 // Set the last airport to be equal to the closest airport and set the last time it was updated to now.
                 lastAirport = closestAirport;

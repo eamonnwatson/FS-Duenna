@@ -89,7 +89,7 @@ namespace EW.Duenna
 
             StartLocation = new Location()
             {
-                InternetDateTime = InternetDateTime.GetNTPTime(),
+                InternetDateTime = InternetDateTime.GetSystemTime(),
                 SystemDateTime = DateTime.UtcNow,
                 FSLocalTime = data.Simulator.DateTimeLocal,
                 FSUTCTime = data.Simulator.DateTimeZulu,
@@ -98,9 +98,11 @@ namespace EW.Duenna
                 Airport = airport,
                 Weather = data.Weather,
                 Position = data.Aircraft.Position,
-                AirportDistance = airport.Distance,
+                AirportDistance = airport.Position.DistanceTo(data.Aircraft.Position),
             };
 
+            Task.Run(async () => { StartLocation.InternetDateTime = await InternetDateTime.GetNTPTimeAsync(); });
+            
             LogPoint(data);
 
             IsStarted = true;
@@ -186,7 +188,7 @@ namespace EW.Duenna
 
             EndLocation = new Location()
             {
-                InternetDateTime = InternetDateTime.GetNTPTime(),
+                InternetDateTime = InternetDateTime.GetSystemTime(),
                 SystemDateTime = DateTime.UtcNow,
                 FSLocalTime = data.Simulator.DateTimeLocal,
                 FSUTCTime = data.Simulator.DateTimeZulu,
@@ -195,8 +197,10 @@ namespace EW.Duenna
                 Airport = airport,
                 Weather = data.Weather,
                 Position = data.Aircraft.Position,
-                AirportDistance = airport.Distance,
+                AirportDistance = airport.Position.DistanceTo(data.Aircraft.Position),
             };
+
+            Task.Run(async () => { EndLocation.InternetDateTime = await InternetDateTime.GetNTPTimeAsync(); });
 
             EnrouteData = eData;
 

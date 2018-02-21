@@ -17,6 +17,7 @@ namespace EW.FlightSimulator.Common.Data
         public ISimConfig SimulatorConfig { get; } = NullConfig.NullInstance;
         public string FlightSimulatorPath { get; }
         public string FSEXEVersion { get; }
+        public int OverspeedTimeLimit { get; } = 60;
 
         internal FlightSimulator9(string fsLocation)
         {
@@ -41,6 +42,7 @@ namespace EW.FlightSimulator.Common.Data
         public ISimConfig SimulatorConfig { get; } = NullConfig.NullInstance;
         public string FlightSimulatorPath { get; }
         public string FSEXEVersion { get; }
+        public int OverspeedTimeLimit { get; } = 90;
 
         internal FlightSimulatorX(string fsLocation)
         {
@@ -64,6 +66,7 @@ namespace EW.FlightSimulator.Common.Data
         public ISimConfig SimulatorConfig { get; } = NullConfig.NullInstance;
         public string FlightSimulatorPath { get; }
         public string FSEXEVersion { get; }
+        public int OverspeedTimeLimit { get; } = 90;
 
         internal FlightSimulatorX_SE(string fsLocation)
         {
@@ -94,6 +97,7 @@ namespace EW.FlightSimulator.Common.Data
         public ISimConfig SimulatorConfig { get; } = NullConfig.NullInstance;
         public string FlightSimulatorPath { get; }
         public string FSEXEVersion { get; }
+        public int OverspeedTimeLimit { get; } = 90;
 
         internal Prepar3Dv1(string fsLocation)
         {
@@ -118,6 +122,7 @@ namespace EW.FlightSimulator.Common.Data
         public ISimConfig SimulatorConfig { get; } = NullConfig.NullInstance;
         public string FlightSimulatorPath { get; }
         public string FSEXEVersion { get; }
+        public int OverspeedTimeLimit { get; } = 90;
 
         internal Prepar3Dv2(string fsLocation)
         {
@@ -141,6 +146,7 @@ namespace EW.FlightSimulator.Common.Data
         public ISimConfig SimulatorConfig { get; } = NullConfig.NullInstance;
         public string FlightSimulatorPath { get; }
         public string FSEXEVersion { get; }
+        public int OverspeedTimeLimit { get; } = 90;
 
         internal Prepar3Dv3(string fsLocation)
         {
@@ -164,6 +170,7 @@ namespace EW.FlightSimulator.Common.Data
         public ISimConfig SimulatorConfig { get; } = NullConfig.NullInstance;
         public string FlightSimulatorPath { get; }
         public string FSEXEVersion { get; }
+        public int OverspeedTimeLimit { get; } = 90;
 
         internal Prepar3Dv4(string fsLocation)
         {
@@ -187,6 +194,7 @@ namespace EW.FlightSimulator.Common.Data
         public ISimConfig SimulatorConfig { get; } = NullConfig.NullInstance;
         public string FlightSimulatorPath { get; }
         public string FSEXEVersion { get; }
+        public int OverspeedTimeLimit { get; } = 0;
 
         private static readonly Lazy<UnknownFlightSimulator> instance = new Lazy<UnknownFlightSimulator>(() => new UnknownFlightSimulator());
         private UnknownFlightSimulator() { }

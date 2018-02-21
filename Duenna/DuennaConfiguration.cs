@@ -16,5 +16,6 @@ namespace EW.Duenna
         public bool StopBaton { get; set; }
         public ITextBuilder TextBuilder { get; set; }
         public IImageBuilder ImageBuilder { get; set; }
+        public EventHandler<ValidationEventArgs> ValidationEvent { get; set; }
     }
 }

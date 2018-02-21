@@ -43,17 +43,17 @@ namespace EW.FlightSimulator.Common.Data
         /// <summary>
         /// Distance airport is from a given position in the Finder
         /// </summary>
-        public Distance Distance { get; set; }
+        //public Distance Distance { get; set; }
 
         /// <summary>
         /// Bearing of the airport from a given position in the Finder
         /// </summary>
-        public double Bearing { get; set; }
+        //public double Bearing { get; set; }
 
         /// <summary>
         /// Cardinal Direction from the airport from a given position in the Finder
         /// </summary>
-        public Cardinal DirectionFrom { get; set; }
+        //public Cardinal DirectionFrom { get; set; }
 
         /// <summary>
         /// Will give the Airport name and ICAO code
@@ -61,5 +61,8 @@ namespace EW.FlightSimulator.Common.Data
         /// <returns>ICAO (Airport Name)</returns>
         public override string ToString() 
             => string.Format("{0} ({1})", ICAO, AirportName);
+
+        public override int GetHashCode()
+            => string.Format("{0}-{1}-{2}-{3}-{4}-{5}", ICAO, AirportName, Position, Country, State, City).GetHashCode();
     }
 }

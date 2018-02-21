@@ -74,6 +74,7 @@ namespace EW.FlightSimulator.Common.Configuration
                           StressDamage.IsValid && 
                           UnlimitedFuel.IsValid;
 
+                Message.Clear();
                 Message.Add(CrashDetection);
                 Message.Add(CrashTolerance);
                 Message.Add(General);

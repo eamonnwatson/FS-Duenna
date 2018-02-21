@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Net;
 using System.Net.Sockets;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace EW.Duenna
@@ -48,7 +49,7 @@ namespace EW.Duenna
 
                         //Stops code hang if NTP is blocked
                         mySocket.ReceiveTimeout = 3000;
-                        
+
                         mySocket.Send(myNTPDataArray);
                         mySocket.Receive(myNTPDataArray);
                     });
@@ -68,8 +69,11 @@ namespace EW.Duenna
             return networkTime;
         }
 
-        // Private Methods
+        public static InternetDateTime GetSystemTime()
+            => new InternetDateTime() { NetDateTime = DateTime.UtcNow, Type = DateTimeType.SYSTEM };
 
+
+        // Private Methods
         private static InternetDateTime ParseNetworkTime(byte[] TheByteArray)
         {
             InternetDateTime networkTime = new InternetDateTime();
@@ -110,9 +114,6 @@ namespace EW.Duenna
         private static uint SwapEndianness(ulong x)
             => (uint)(((x & 0x000000ff) << 24) + ((x & 0x0000ff00) << 8) +
                       ((x & 0x00ff0000) >> 8) + ((x & 0xff000000) >> 24));
-
-        private static InternetDateTime GetSystemTime()
-            => new InternetDateTime() { NetDateTime = DateTime.UtcNow, Type = DateTimeType.SYSTEM };
 
         public override string ToString()
             => $"({Type}) {NetDateTime}"; 

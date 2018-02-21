@@ -1,4 +1,5 @@
 ﻿using System.Drawing;
+using System.Threading.Tasks;
 
 namespace EW.Duenna.Interfaces
 {
@@ -14,6 +15,7 @@ namespace EW.Duenna.Interfaces
     
     interface IExpectImageBuilder
     {
+        Task<Image> BuildAsync();
         Image Build();
     }
 

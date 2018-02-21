@@ -26,7 +26,7 @@ namespace EW.Duenna
         private Version version;
 
         public event EventHandler<MonitorEventArgs> DataReceived;
-        //public event EventHandler ValidationReceived;
+        public event EventHandler<ValidationEventArgs> ValidationReceived;
 
         public Monitor(IFlightSimConnector sim, Version programVersion)
         {
@@ -45,7 +45,7 @@ namespace EW.Duenna
                 .CreateBuilder(gmapBuilder);
 
             baton = new Baton { DuennaVersion = version };
-            duennaConfiguration = new DuennaConfiguration() { AutoBaton = false, TextBuilder = tBuilder, ImageBuilder = iBuilder };
+            duennaConfiguration = new DuennaConfiguration() { AutoBaton = false, TextBuilder = tBuilder, ImageBuilder = iBuilder, ValidationEvent = ValidationReceived };
             state = new PreBatonState(baton, duennaConfiguration);
         }
 

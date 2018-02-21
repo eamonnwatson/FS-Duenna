@@ -132,13 +132,13 @@ namespace EW.Duenna.Builders
             graphics.DrawString(OutputDateTime(baton.StartLocation.InternetDateTime, baton.StartLocation.SystemDateTime), valueFont, foreground, LEFT_TEXT_VALUES, TOP_HEADER_SECTION_1 + (12 * 1));
             graphics.DrawString(baton.StartLocation.FSLocalTime.ToLongString(), valueFont, foreground, LEFT_TEXT_VALUES, TOP_HEADER_SECTION_1 + (12 * 2));
             graphics.DrawString($"{baton.StartLocation.GrossWeight.TotalKilograms:N1} kgs", valueFont, foreground, LEFT_TEXT_VALUES, TOP_HEADER_SECTION_1 + (12 * 3));
-            graphics.DrawString(baton.StartLocation.Position.ToString(true, "s", 2), valueFont, foreground, LEFT_TEXT_VALUES, TOP_HEADER_SECTION_1 + (12 * 4));
+            graphics.DrawString(baton.StartLocation.Position.ToString(true, "s", 1), valueFont, foreground, LEFT_TEXT_VALUES, TOP_HEADER_SECTION_1 + (12 * 4));
             graphics.DrawString($"{baton.StartLocation.Airport.ICAO} - {baton.StartLocation.AirportDistance.TotalNauticalMiles:N1} nm", valueFont, foreground, LEFT_TEXT_VALUES, TOP_HEADER_SECTION_1 + (12 * 5));
 
             graphics.DrawString(OutputDateTime(baton.EndLocation.InternetDateTime, baton.EndLocation.SystemDateTime), valueFont, foreground, LEFT_TEXT_VALUES, TOP_HEADER_SECTION_2 + (12 * 1));
             graphics.DrawString(baton.EndLocation.FSLocalTime.ToLongString(), valueFont, foreground, LEFT_TEXT_VALUES, TOP_HEADER_SECTION_2 + (12 * 2));
             graphics.DrawString($"{baton.EndLocation.GrossWeight.TotalKilograms:N1} kgs", valueFont, foreground, LEFT_TEXT_VALUES, TOP_HEADER_SECTION_2 + (12 * 3));
-            graphics.DrawString(baton.EndLocation.Position.ToString(true, "s", 2), valueFont, foreground, LEFT_TEXT_VALUES, TOP_HEADER_SECTION_2 + (12 * 4));
+            graphics.DrawString(baton.EndLocation.Position.ToString(true, "s", 1), valueFont, foreground, LEFT_TEXT_VALUES, TOP_HEADER_SECTION_2 + (12 * 4));
             graphics.DrawString($"{baton.EndLocation.Airport.ICAO} - {baton.EndLocation.AirportDistance.TotalNauticalMiles:N1} nm", valueFont, foreground, LEFT_TEXT_VALUES, TOP_HEADER_SECTION_2 + (12 * 5));
 
             graphics.DrawString($"[{baton.Aircraft.EngineType.ToString().Substring(0,1).ToUpper()}{baton.Aircraft.EngineCount}] {baton.Aircraft.Name}", valueFont, foreground, RIGHT_TEXT_VALUES, TOP_HEADER_SECTION_1 + (12 * 1));
@@ -163,10 +163,9 @@ namespace EW.Duenna.Builders
                 return sDateTime.ToLongString() + " (S)";
         }
 
-        public Image Build()
+        public async Task<Image> BuildAsync()
         {
-
-            GetGoogleImages();
+            await GetGoogleImages();
 
             graphics.DrawImage(largeMap, 2, 2);
 
@@ -174,7 +173,6 @@ namespace EW.Duenna.Builders
                 graphics.DrawImage(smallMap, 2, 2);
 
             graphics.DrawString($"Created by FS-Duenna v{baton.DuennaVersion} / {DateTime.UtcNow.ToLongString()} / © Eamonn Watson", copyFont, foreground, 4, IMAGE_HEIGHT - 12);
-
 
             if (baton.Aborted)
             {
@@ -214,7 +212,10 @@ namespace EW.Duenna.Builders
             return outputImage;
         }
 
-        private void GetGoogleImages()
+        public Image Build()
+            => BuildAsync().Result;
+
+        private async Task GetGoogleImages()
         {
             var path = new PolyLine()
             {
@@ -229,7 +230,7 @@ namespace EW.Duenna.Builders
                 path.AddPoint(item.Position.Lat.DecimalDegrees, item.Position.Long.DecimalDegrees);
             }
 
-            largeMap = mapBuilder
+            largeMap = await mapBuilder
                 .Initialize()
                 .SetSize(250, 496)
                 .NoZoom()
@@ -238,11 +239,11 @@ namespace EW.Duenna.Builders
                 .SetMapType(MapType.HYBRID)
                 .AddMarker(MarkerSize.NORMAL, Color.Green, "A", baton.StartLocation.Position.Lat.DecimalDegrees, baton.StartLocation.Position.Long.DecimalDegrees)
                 .AddMarker(MarkerSize.NORMAL, Color.Red, "B", baton.EndLocation.Position.Lat.DecimalDegrees, baton.EndLocation.Position.Long.DecimalDegrees)
-                .NoMoreMarkers()    
+                .NoMoreMarkers()
                 .AddPath(path)
-                .Render();
+                .RenderAsync();
 
-            smallMap = mapBuilder
+            smallMap = await mapBuilder
                 .Initialize()
                 .SetSize(80, 80)
                 .SetZoom(0)
@@ -253,7 +254,7 @@ namespace EW.Duenna.Builders
                 .AddMarker(MarkerSize.TINY, Color.Red, string.Empty, baton.EndLocation.Position.Lat.DecimalDegrees, baton.EndLocation.Position.Long.DecimalDegrees)
                 .NoMoreMarkers()
                 .AddNoPath()
-                .Render();
+                .RenderAsync();
 
         }
 

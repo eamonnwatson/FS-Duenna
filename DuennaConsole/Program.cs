@@ -12,7 +12,7 @@ namespace EW.DuennaConsole
 {
     class Program
     {
-
+        static DateTime lastPoint;
         static void Main(string[] args)
         {
             StartFS();
@@ -25,6 +25,7 @@ namespace EW.DuennaConsole
             var fs = new FSUIPCConnector();
             var duennaMonitor = new Monitor(fs, new Version(3,0,0,0));
 
+            lastPoint = DateTime.UtcNow;
 
             duennaMonitor.DataReceived += DuennaMonitor_DataReceived;
             duennaMonitor.Start();
@@ -35,16 +36,23 @@ namespace EW.DuennaConsole
 
         private static void DuennaMonitor_DataReceived(object sender, MonitorEventArgs e)
         {
+            var diff = (DateTime.UtcNow - lastPoint).TotalMilliseconds;
+            lastPoint = DateTime.UtcNow;
+
             var data = e.Data;
             Console.Clear();
             //Console.SetCursorPosition(0, 0);
             Console.WriteLine("FSUIPC : " + data.FSUIPCConnected);
             Console.WriteLine("FlightSimulator : " + data.FlightSimulator);
             Console.WriteLine("Location : " + data.Position.ToString() + " at " + data.Altitude.ToString() + " - " + data.GroundSpeed.ToString());
-            Console.WriteLine("Airport : " + data.ClosestAirport.Distance.TotalNauticalMiles.ToString("F1") + " nm " + data.ClosestAirport.DirectionFrom.ToString() + " of " + data.ClosestAirport.ToString());
+            Console.WriteLine("Speeds : " + data.TrueAirSpeed.ToString() + " - " + data.GroundSpeed.ToString());
+            Console.WriteLine("Airport : " + data.ClosestAirport.Position.DistanceTo(data.Position).TotalNauticalMiles.ToString("N1") + " nm " + data.Position.DirectionFrom(data.ClosestAirport.Position).ToString() + " of " + data.ClosestAirport.ToString());
+            Console.WriteLine("Airport Bearing : " + data.Position.BearingTo(data.ClosestAirport.Position).ToString("N1") + " - " + data.Position.DirectionFrom(data.ClosestAirport.Position).ToString());
             Console.WriteLine("Aircraft : " + data.AircraftName + " (" + data.AircraftEngineCount + " " + data.AircraftEngineType.ToString() + ")");
+            Console.WriteLine("Winds : " + data.WindDirection + " - " + data.WindSpeed);
             Console.WriteLine("Time/Date UTC : " + data.FlightSimDateTime.ToString());
             Console.WriteLine("Watchdog : " + data.WatchDog);
+            Console.WriteLine("Total Turnaround Time : " + diff + " - " + (diff - data.WatchDog));
             Console.WriteLine("Status : " + data.FlightStatus);
             Console.WriteLine("State : " + data.State);
             if (data.Messages.Count > 0)
@@ -55,13 +63,13 @@ namespace EW.DuennaConsole
                 }
             }
 
-            if (!string.IsNullOrEmpty(data.ValidationString))
-            {
-                File.WriteAllText($@"C:\Users\Eamonn\Desktop\TEXT{DateTime.UtcNow.ToString("yyyyMMddHHmmss")}.txt", data.ValidationString);
-            }
+            //if (!string.IsNullOrEmpty(data.ValidationString))
+            //{
+            //    File.WriteAllText($@"C:\Users\Eamonn\Desktop\TEXT{DateTime.UtcNow.ToString("yyyyMMddHHmmss")}.txt", data.ValidationString);
+            //}
 
-            if (data.ValidationImage != null)
-                data.ValidationImage.Save($@"C:\Users\Eamonn\Desktop\Graphics{DateTime.UtcNow.ToString("yyyyMMddHHmmss")}.jpg", ImageFormat.Jpeg);
+            //if (data.ValidationImage != null)
+            //    data.ValidationImage.Save($@"C:\Users\Eamonn\Desktop\Graphics{DateTime.UtcNow.ToString("yyyyMMddHHmmss")}.jpg", ImageFormat.Jpeg);
 
         }
     }

@@ -48,6 +48,9 @@ namespace EW.Duenna.States
                 Altitude = data.Aircraft.TrueAltitude,
                 GroundSpeed = data.Aircraft.GroundSpeed,
                 FlightStatus = FlightStatus.VALID,
+                WindDirection = data.Weather.WindDirection,
+                WindSpeed = data.Weather.WindSpeed,
+                TrueAirSpeed = data.Aircraft.TrueAirspeed
             };
 
 
@@ -61,20 +64,26 @@ namespace EW.Duenna.States
         {
             var airport = Finder.FindClosestAirport(data.Aircraft.Position, data.Simulator.SimulatorVersion, true);
             baton.StartBaton(data, airport);
-            data.SimConnector.DisplayMessage("Starting Baton, Go Go Go", 5);
+            data.SimConnector.DisplayMessage("Starting Baton, Go", 5);
         }
 
         protected void CreateValidationImages()
         {
             // run the image and text builders
-            mData.ValidationImage = configuration.ImageBuilder
+
+            Task.Run(async () =>
+            {
+                var text = configuration.TextBuilder
+                                            .AddBatonData(baton)
+                                            .Build();
+
+                var image = await configuration.ImageBuilder
                                                     .Initialize()
                                                     .AddBatonData(baton)
-                                                    .Build();
+                                                    .BuildAsync();
 
-            mData.ValidationString = configuration.TextBuilder
-                                                    .AddBatonData(baton)
-                                                    .Build();
+                configuration.ValidationEvent?.Invoke(this, new ValidationEventArgs(image, text));
+            });
         }
     }
 }

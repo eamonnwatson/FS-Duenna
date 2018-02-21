@@ -59,8 +59,10 @@ namespace EW.FlightSimulator.Common.Units
 
         }
 
-        public Cardinal DirectionFrom(double bearing)
+        public Cardinal DirectionFrom(GeoPosition target)
         {
+            var bearing = BearingTo(target);
+
             if (bearing < 11.25) { return Cardinal.S; }
             else if (bearing < 33.75) { return Cardinal.SSW; }
             else if (bearing < 56.25) { return Cardinal.SW; }

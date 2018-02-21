@@ -16,5 +16,17 @@ namespace EW.Duenna
             Data = data;
         }
     }
+
+    public class ValidationEventArgs : EventArgs
+    {
+        public Image ValidationImage { get; }
+        public string ValidationText { get; }
+
+        public ValidationEventArgs(Image image, string text)
+        {
+            ValidationImage = image;
+            ValidationText = text;
+        }
+    }
     
 }

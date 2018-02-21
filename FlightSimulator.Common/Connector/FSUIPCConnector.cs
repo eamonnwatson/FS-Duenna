@@ -307,7 +307,6 @@ namespace EW.FlightSimulator.Common.Connector
             }
         }
 
-        #region PRIVATE_METHODS
         private void Timer_Elapsed(object sender, ElapsedEventArgs e)
         {
             // Make sure this routine is only ever entered by one thread.  If this routine hasn't completed when it runs again it will be skipped
@@ -468,7 +467,6 @@ namespace EW.FlightSimulator.Common.Connector
             }
 
         }
-        #endregion
-
+ 
     }
 }

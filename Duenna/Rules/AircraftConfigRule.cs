@@ -14,6 +14,8 @@ namespace EW.Duenna.Rules
 
         public RuleResult ProcessRule(FSData data)
         {
+            data.Aircraft.AircraftConfig.Parse();
+
             if (lastUpdated == default(DateTime))
                 lastUpdated = data.Aircraft.AircraftConfig.ConfigFile.LastWriteTimeUtc;
 
