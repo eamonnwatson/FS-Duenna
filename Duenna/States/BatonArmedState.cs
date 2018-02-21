@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -18,36 +19,47 @@ namespace EW.Duenna.States
             new PausedRule(),
             new CrashedRule(),
             new SimRateRule(),
+            new JumpedRule(),
+            new RefuelledRule(),
         };
 
-        public BatonArmedState(Baton baton, DuennaConfiguration duennaConfiguration) : base(baton, duennaConfiguration)
+        public BatonArmedState(StateConstructorData data) : base(data)
         { }
 
         protected override State GetState(FSData data)
         {
             // Default to caution status in baton armed state
-            mData.FlightStatus = FlightStatus.CAUTION;
+            outputMonitorData.FlightStatus = FlightStatus.CAUTION;
 
             foreach (var item in rules)
             {
                 var result = item.ProcessRule(data);
                 if (!string.IsNullOrWhiteSpace(result.Message))
-                    mData.Messages.Add(result.Message);
+                    outputMonitorData.Messages.Add(result.Message);
 
-                if (result.Status > mData.FlightStatus)
-                    mData.FlightStatus = result.Status;
+                if (result.Status > outputMonitorData.FlightStatus)
+                    outputMonitorData.FlightStatus = result.Status;
 
             }
 
-            mData.State = DuennaState.BATON_ARMED;
+            outputMonitorData.State = DuennaState.BATON_ARMED;
 
-            if (data.Aircraft.GroundSpeed.TotalKnots < 5 || mData.FlightStatus == FlightStatus.INVALID)
-                return new PreBatonState(baton, configuration);
+            // If rules violated, put back in pre-baton state but disarm autobaton.
+            if (outputMonitorData.FlightStatus == FlightStatus.INVALID)
+            {
+                configuration.AutoBaton = false;
+                return new PreBatonState(new StateConstructorData() { Baton = baton, DuennaConfiguration = configuration, ValidationMethod = triggerValidation });
+            }
 
-            if (data.Aircraft.GroundSpeed.TotalKnots > 50 && mData.FlightStatus == FlightStatus.CAUTION)
+            // Aircraft slowed down, put back into prebaton state
+            if (data.Aircraft.GroundSpeed.TotalKnots < 5)
+                return new PreBatonState(new StateConstructorData() { Baton = baton, DuennaConfiguration = configuration, ValidationMethod = triggerValidation });
+
+            // aircraft has reached 50 knots and is still armed, start the baton.
+            if (data.Aircraft.GroundSpeed.TotalKnots >= 50 && outputMonitorData.FlightStatus == FlightStatus.CAUTION)
             {
                 StartBaton(data);
-                return new BatonRunningState(baton, configuration);
+                return new BatonRunningState(new StateConstructorData() { Baton = baton, DuennaConfiguration = configuration, ValidationMethod = triggerValidation });
             }
 
             return this;

@@ -11,7 +11,7 @@ namespace EW.Duenna
     {
         public MonitorData Data { get; }
 
-        public MonitorEventArgs(MonitorData data)
+        internal MonitorEventArgs(MonitorData data)
         {
             Data = data;
         }
@@ -22,7 +22,7 @@ namespace EW.Duenna
         public Image ValidationImage { get; }
         public string ValidationText { get; }
 
-        public ValidationEventArgs(Image image, string text)
+        internal ValidationEventArgs(Image image, string text)
         {
             ValidationImage = image;
             ValidationText = text;

@@ -4,6 +4,7 @@ using EW.FlightSimulator.Common.Data;
 using EW.FlightSimulator.Common.Interfaces;
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -14,13 +15,19 @@ namespace EW.Duenna.States
     {
         protected Baton baton;
         protected DuennaConfiguration configuration;
-        protected MonitorData mData;
-        protected FSData lastData;
+        protected MonitorData outputMonitorData;
+        protected FSData lastFSData;
 
-        public State(Baton baton, DuennaConfiguration duennaConfiguration)
+        protected bool start;
+        protected bool stop;
+
+        protected Action<Image, string> triggerValidation;
+
+        public State(StateConstructorData data)
         {
-            this.baton = baton;
-            configuration = duennaConfiguration;
+            baton = data.Baton;
+            configuration = data.DuennaConfiguration;
+            triggerValidation = data.ValidationMethod;
         }
 
         public void UpdateConfiguration(DuennaConfiguration config)
@@ -28,13 +35,13 @@ namespace EW.Duenna.States
 
         public Tuple<State, MonitorData> ProcessData(FSData data)
         {
-            lastData = data;
+            lastFSData = data;
 
             // Get closest airport to current location
             var airport = Finder.FindClosestAirport(data.Aircraft.Position, data.Simulator.SimulatorVersion);
 
             // set initial monitor data
-            mData = new MonitorData()
+            outputMonitorData = new MonitorData()
             {
                 AircraftName = data.Aircraft.Name,
                 AircraftEngineCount = data.Aircraft.EngineCount,
@@ -55,8 +62,14 @@ namespace EW.Duenna.States
 
 
             // return the current state and the data
-            return Tuple.Create(GetState(data), mData);
+            return Tuple.Create(GetState(data), outputMonitorData);
         }
+
+        public void Start()
+            => start = true;
+
+        public void Stop()
+            => stop = true;
 
         protected abstract State GetState(FSData data);
 
@@ -69,10 +82,16 @@ namespace EW.Duenna.States
 
         protected void CreateValidationImages()
         {
-            // run the image and text builders
-
+            // run the image and text builders in asynchronous mode
             Task.Run(async () =>
             {
+                // because the end baton internet time is captured asynchronously, it is possible baton may not be complete by this time.  Wait until it is before creating
+                // validation files.
+                while (!baton.IsCompleted)
+                {
+                    await Task.Delay(50);
+                }
+
                 var text = configuration.TextBuilder
                                             .AddBatonData(baton)
                                             .Build();
@@ -82,8 +101,10 @@ namespace EW.Duenna.States
                                                     .AddBatonData(baton)
                                                     .BuildAsync();
 
-                configuration.ValidationEvent?.Invoke(this, new ValidationEventArgs(image, text));
+                triggerValidation?.Invoke(image, text);
+
             });
         }
+
     }
 }

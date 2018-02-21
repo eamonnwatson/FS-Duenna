@@ -1,10 +1,12 @@
 ﻿using EW.Duenna.Interfaces;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace EW.Duenna.Builders
@@ -15,7 +17,7 @@ namespace EW.Duenna.Builders
 
         private TextBuilder() { }
 
-        public static ITextBuilder Initialize()
+        public static ITextBuilder CreateBuilder()
         {
             return new TextBuilder();
         }
@@ -28,6 +30,8 @@ namespace EW.Duenna.Builders
 
         public string Build()
         {
+            Thread.CurrentThread.CurrentCulture = new CultureInfo("en-US");
+
             var sb = new StringBuilder();
 
             sb.AppendLine($"Flight Log -- from FS-Duenna v" + baton.DuennaVersion.ToString());
@@ -52,13 +56,13 @@ namespace EW.Duenna.Builders
             }
             sb.AppendLine();
 
-            sb.AppendLine("Aircraft: (Captured at Takeoff)");
+            sb.AppendLine("Aircraft:");
             sb.AppendLine($"  Aircraft :                 {baton.Aircraft.Name} ({baton.Aircraft.EngineCount} {baton.Aircraft.EngineType})");
-            sb.AppendLine($"  Aircraft CFG File :        {baton.Aircraft.AircraftConfig.ConfigFile.FullName}");
-            sb.AppendLine($"  Aircraft CFG Last Update : {baton.Aircraft.AircraftConfig.ConfigFile.LastWriteTimeUtc.ToLongString()} UTC");
-            sb.AppendLine($"  Aircraft CFG Size :        {baton.Aircraft.AircraftConfig.ConfigFile.Length:N0} bytes");
+            sb.AppendLine($"  Aircraft CFG File :        {baton.Aircraft.AircraftConfig.ConfigFileName}");
+            sb.AppendLine($"  Aircraft CFG Last Update : {baton.Aircraft.AircraftConfig.ConfigFileLastWriteTimeUtc.ToLongString()} UTC");
+            sb.AppendLine($"  Aircraft CFG Size :        {baton.Aircraft.AircraftConfig.ConfigFileLength:N0} bytes");
             sb.AppendLine($"  ATC Type / Model :         {baton.Aircraft.AircraftConfig.Configurations["Type Name"]} / {baton.Aircraft.AircraftConfig.Configurations["Model Name"]}");
-            sb.AppendLine($"  Airfile :                  {baton.Aircraft.AircraftConfig.AirFile.Name} - {baton.Aircraft.AircraftConfig.AirFile.LastWriteTimeUtc.ToLongString()} UTC - {baton.Aircraft.AircraftConfig.AirFile.Length:N0} bytes");
+            sb.AppendLine($"  Airfile :                  {baton.Aircraft.AircraftConfig.AirFileName} - {baton.Aircraft.AircraftConfig.AirFileLastWriteTimeUtc.ToLongString()} UTC - {baton.Aircraft.AircraftConfig.AirFileLength:N0} bytes");
             sb.AppendLine($"  Airfile HASH :             {baton.Aircraft.AircraftConfig.AirFileHash}");
             sb.AppendLine($"  Aircraft - Reference :     Vne={baton.Aircraft.AircraftConfig.Configurations["Max IAS"]}KIAS, VCruise={baton.Aircraft.AircraftConfig.Configurations["Cruise Speed"]}KTAS, Mmo=M{baton.Aircraft.AircraftConfig.Configurations["Max Mach"]}, Empty weight={baton.Aircraft.AircraftConfig.Configurations["Empty Weight"]} lbs, ffs={baton.Aircraft.AircraftConfig.Configurations["Fuel Flow Scalar"]}, ps={baton.Aircraft.AircraftConfig.Configurations["Power Scalar"]}, ts={baton.Aircraft.AircraftConfig.Configurations["Thrust Scalar"]}, mdmp={baton.Aircraft.AircraftConfig.Configurations["Max Design MP"]}");
             sb.AppendLine($"  Autopilot / Autothrottle : {(baton.Aircraft.AircraftConfig.Configurations["Autopilot Avail"].Trim() == "1" ? "Yes" : "No")} / {(baton.Aircraft.AircraftConfig.Configurations["Autothrottle Avail"].Trim() == "1" ? "Yes" : "No")}");
@@ -76,6 +80,7 @@ namespace EW.Duenna.Builders
             sb.AppendLine("");
 
             sb.AppendLine("Enroute:");
+            sb.AppendLine($"  Min/Max G Force :          {baton.EnrouteData.MinGs:F2}G / {baton.EnrouteData.MaxGs:F2}G");
             sb.AppendLine($"  Max Groundspeed :          {baton.EnrouteData.MaxGS.TotalKnots:N1} kts");
             sb.AppendLine($"  Max IAS :                  {baton.EnrouteData.MaxIAS.TotalKnots:N1} kts");
             sb.AppendLine($"  Max Altitude :             {baton.EnrouteData.MaxAlt.TotalFeet:N1} ft");
@@ -112,58 +117,49 @@ namespace EW.Duenna.Builders
             sb.AppendLine($"  Baton Time :               {baton.GetBatonTime("hh\\:mm\\:ss")}");
             sb.AppendLine("");
 
-            sb.Append("  VALID :                    ");
-
-            if (baton.Crashed)
-                sb.AppendLine("CRASHED");
-            else if (baton.Aborted)
-                sb.AppendLine("ABORTED");
-            else
-                sb.AppendLine(baton.FlightStatus.ToString());
-
+            sb.AppendLine($"  VALID :                    {OutputFlightStatus()}");
             sb.AppendLine($"  Validation ID :            {baton.GetValidationID()}");
             sb.AppendLine("");
 
-            sb.AppendLine("Errors:");
+            sb.AppendLine("Flight Errors:");
 
             if (baton.Errors.Count == 0)
                 sb.AppendLine("  NO ERRORS");
             else
             {
-                sb.AppendLine("Date / Time(UTC); Latitude; Longitude; Altitude; GS : ERROR");
+                sb.AppendLine("Date / Time(UTC);    Latitude;         Longitude;         Altitude;      GS; ERROR");
 
                 foreach (var item in baton.Errors)
                 {
-                    sb.AppendLine($"{item.ErrorDateTime.ToLongString()}; {item.FlightPoint.Position.Lat}; {item.FlightPoint.Position.Long}; " +
-                        $"{item.FlightPoint.GS.TotalKnots:N1} : {item.ErrorMessage}");
+                    sb.AppendLine(OutputFlightError(item));
                 }
             }
 
             sb.AppendLine("");
 
             sb.AppendLine("Flight-Points:");
-            sb.AppendLine("Date / Time(UTC); Latitude; Longitude; Altitude; VS; GS; TAS; IAS; Mach; Fuel(lbs); Wind Direction; Wind Speed; Pitch; Bank; OnGround;");
+            sb.AppendLine("Date / Time(UTC);    Latitude;         Longitude;         Altitude;        VS;      GS;     TAS;     IAS;  Mach; Fuel(lbs); Wind Dir; Wind Speed; Headwind; Pitch;   Bank; OnGround; Stall;");
 
             foreach (var item in baton.FlightPoints)
             {
-                sb.AppendLine($"{item.PointDateTime.ToLongString()}; {item.Position.Lat}; {item.Position.Long}; {item.Altitude.TotalFeet:N1}; {item.VS.TotalFPM:N1}; " +
-                    $"{item.GS.TotalKnots:N1}; {item.TAS.TotalKnots:N1}; {item.IAS.TotalKnots:N1}; {item.Mach.TotalMACH:N3}; {item.Fuel.TotalPounds:N1}; " +
-                    $"{item.WindDirection:N0}; {item.WindSpeed.TotalKnots:N1}; {item.Pitch:N1}; {item.Bank:N1}; {item.OnGround}");
+                sb.AppendLine(OutputFlightPoint(item));
             }
             
             if (baton.Crashed)
             {
                 sb.AppendLine("");
                 sb.AppendLine("CRASHED-POINTS:");
-                sb.AppendLine("Date / Time(UTC); Latitude; Longitude; Altitude; VS; GS; TAS; IAS; Mach; Fuel(lbs); Wind Direction; Wind Speed; Pitch; Bank; OnGround;");
+                sb.AppendLine("Date / Time(UTC);    Latitude;         Longitude;         Altitude;        VS;      GS;     TAS;     IAS;  Mach; Fuel(lbs); Wind Dir; Wind Speed; Headwind; Pitch;   Bank; OnGround; Stall;");
 
                 foreach (var item in baton.LastPoints)
                 {
-                    sb.AppendLine($"{item.PointDateTime.ToLongString()}; {item.Position.Lat}; {item.Position.Long}; {item.Altitude.TotalFeet:N1}; {item.VS.TotalFPM:N1}; " +
-                        $"{item.GS.TotalKnots:N1}; {item.TAS.TotalKnots:N1}; {item.IAS.TotalKnots:N1}; {item.Mach.TotalMACH:N3}; {item.Fuel.TotalPounds:N1}; " +
-                        $"{item.WindDirection:N0}; {item.WindSpeed.TotalKnots:N1}; {item.Pitch:N1}; {item.Bank:N1}; {item.OnGround}");
+                    sb.AppendLine(OutputFlightPoint(item));
                 }
             }
+
+            if (!baton.StartingSimConfig.Equals(baton.EndingSimConfig) && baton.SimConfigDiff.Count() > 0)
+                sb.Append(OutputSimConfigDifferences());
+
 
             sb.Append("[/CERTIFY][CERTIFY-ID]");
 
@@ -202,14 +198,55 @@ namespace EW.Duenna.Builders
 
             var sb = new StringBuilder();
             sb.Append(iDateTime.NetDateTime.ToLongString());
-            sb.Append(" UTC (INTERNET) : SYSTEM ");
-            sb.AppendFormat("{0:N0}", timeDiff.TotalSeconds);
-            sb.Append(" SECONDS");
+            sb.Append(" UTC (INTERNET) ");
+
+            if (timeDiff.TotalSeconds > 0)
+            {
+                sb.Append(" : SYSTEM ");
+                sb.Append(timeDiff.TotalSeconds.ToString("+#;-#;0"));
+                sb.Append(" SECONDS");
+            }
 
             return sb.ToString();
 
         }
 
+        private string OutputFlightStatus()
+        {
+            if (baton.Crashed)
+                return "CRASHED";
+            else if (baton.Aborted)
+                return "ABORTED FLIGHT";
+            else if (baton.FlightStatus == Enums.FlightStatus.VALID)
+                return "VALID FLIGHT";
+            else if (baton.FlightStatus == Enums.FlightStatus.CAUTION)
+                return "POSSIBLE VIOLATION";
+
+            return "INVALID FLIGHT";
+
+        }
+
+        private string OutputFlightPoint(FlightPoint item)
+        {
+            return $"{item.PointDateTime.ToLongString(),-19}; {item.Position.Lat,-16}; {item.Position.Long,-17}; {item.Altitude.TotalFeet,8:N1}; {item.VS.TotalFPM,9:N1}; " +
+                    $"{item.GS.TotalKnots,7:N1}; {item.TAS.TotalKnots,7:N1}; {item.IAS.TotalKnots,7:N1}; {item.Mach.TotalMACH,5:N3}; {item.Fuel.TotalPounds,9:N1}; " +
+                    $"{item.WindDirection,8:N0}; {item.WindSpeed.TotalKnots,10:N1}; {item.HeadWind.TotalKnots,8:N1}; {item.Pitch,5:N1}; {item.Bank,6:N1}; {item.OnGround,8}; {item.Stall,5};";
+        }
+
+        private string OutputFlightError(FlightError item)
+        {
+            return $"{item.ErrorDateTime.ToLongString(),-19}; {item.FlightPoint.Position.Lat,-16}; {item.FlightPoint.Position.Long,-17}; {item.FlightPoint.Altitude.TotalFeet,8:N1}; " +
+                        $"{item.FlightPoint.GS.TotalKnots,7:N1}; {item.ErrorMessage}";
+        }
+
+        private string OutputSimConfigDifferences()
+        {
+
+
+
+            return string.Empty;
+
+        }
 
     }
 }

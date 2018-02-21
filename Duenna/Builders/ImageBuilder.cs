@@ -2,9 +2,11 @@
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Imaging;
+using System.Globalization;
 using System.Linq;
 using System.Net.Http;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using EW.Duenna.Interfaces;
 using EW.Duenna.Map;
@@ -123,6 +125,8 @@ namespace EW.Duenna.Builders
 
         public IExpectImageBuilder AddBatonData(Baton batondata)
         {
+            Thread.CurrentThread.CurrentCulture = new CultureInfo("en-US");
+
             if (!batondata.IsCompleted)
                 throw new ArgumentException("Baton is not in a valid state");
 
@@ -165,7 +169,13 @@ namespace EW.Duenna.Builders
 
         public async Task<Image> BuildAsync()
         {
-            await GetGoogleImages();
+            Thread.CurrentThread.CurrentCulture = new CultureInfo("en-US");
+
+            try
+            {
+                await GetGoogleImages();
+            }
+            catch (Exception) { }
 
             graphics.DrawImage(largeMap, 2, 2);
 

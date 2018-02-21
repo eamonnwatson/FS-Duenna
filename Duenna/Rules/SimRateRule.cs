@@ -19,7 +19,7 @@ namespace EW.Duenna.Rules
             if (data.Simulator.SimulationRate > 1 && !simRateChanged)
             {
                 simRateChanged = true;
-                result.BatonMessage = $"Simulator Rate was changed";
+                result.BatonMessage = $"Simulator Rate was changed to {data.Simulator.SimulationRate}";
             }
             else if (data.Simulator.SimulationRate == 1 && simRateChanged)
                 simRateChanged = false;

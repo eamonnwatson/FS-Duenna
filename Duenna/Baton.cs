@@ -18,18 +18,7 @@ namespace EW.Duenna
 {
     class Baton
     {
-        public bool IsStarted { get; private set; } = false;
-        public bool Aborted { get; private set; } = false;
-        public bool Crashed { get; private set; } = false;
-        public bool AutoBaton { get; private set; } = false;
-        public bool DisableAP { get; private set; } = false;
-        public bool IsCompleted { get; private set; } = false;
-        public Version DuennaVersion { get; set; }
 
-        public FlightStatus FlightStatus { get; private set; } = FlightStatus.VALID;
-
-        private string startingAircraftConfig;
-        private string startingSimConfig;
         private IList<Velocity> iasPoints;
         private IList<Velocity> gsPoints;
         private IList<Altitude> altPoints;
@@ -37,20 +26,34 @@ namespace EW.Duenna
         private IList<Velocity> hwPoints;
         private DateTime listLastPointDateTime;
         private string validationID;
-
         private List<FlightError> errors;
         private List<FlightPoint> flightpoints;
         private LimitedStack<FlightPoint> lastpoints;
 
+
+        public bool IsStarted { get; private set; } = false;
+        public bool Aborted { get; private set; } = false;
+        public bool Crashed { get; private set; } = false;
+        public bool AutoBaton { get; private set; } = false;
+        public bool DisableAP { get; private set; } = false;
+        public bool IsCompleted { get; private set; } = false;
+        public Version DuennaVersion { get; set; }
+        public FlightStatus FlightStatus { get; private set; } = FlightStatus.VALID;
         public IReadOnlyCollection<FlightError> Errors => errors;
         public IReadOnlyCollection<FlightPoint> FlightPoints => flightpoints;
         public IReadOnlyCollection<FlightPoint> LastPoints => lastpoints;
-
         public Sim FlightSimulator { get; private set; }
         public AircraftData Aircraft { get; private set; }
         public Location StartLocation { get; private set; }
         public Location EndLocation { get; private set; }
         public EnrouteData EnrouteData { get; private set; }
+
+        public string StartingAircraftConfig { get; private set; }
+        public string StartingSimConfig { get; private set; }
+        public string EndingAircraftConfig { get; private set; }
+        public string EndingSimConfig { get; private set; }
+        public Diff.Item[] SimConfigDiff { get; private set; }
+        public Diff.Item[] AircraftConfigDiff { get; private set; }
 
         public Baton()
         {
@@ -67,8 +70,8 @@ namespace EW.Duenna
 
         public void StartBaton(FSData data, Airport airport)
         {
-            startingAircraftConfig = data.Aircraft.AircraftConfig.ConfigFileContents;
-            startingSimConfig = data.Simulator.SimulatorVersion.SimulatorConfig.ConfigFileContents;
+            StartingAircraftConfig = data.Aircraft.AircraftConfig.ConfigFileContents;
+            StartingSimConfig = data.Simulator.SimulatorVersion.SimulatorConfig.ConfigFileContents;
 
             FlightSimulator = new Sim()
             {
@@ -116,21 +119,20 @@ namespace EW.Duenna
                 gsPoints.Add(data.Aircraft.GroundSpeed);
                 altPoints.Add(data.Aircraft.TrueAltitude);
                 altAGLPoints.Add(data.Aircraft.TrueAltitude - data.Aircraft.GroundAltitude);
-                hwPoints.Add(data.Aircraft.TrueAirspeed - data.Aircraft.GroundSpeed);
+                hwPoints.Add(data.Weather.Headwind);
                 listLastPointDateTime = DateTime.UtcNow;
-            }
-            
+            }           
 
             var point = GetFlightPoint(data);
 
             lastpoints.Push(point);
 
             // Log points
-            // Every 1 second on ground
+            // Every 2 second on ground
             // Every 5 seconds below 1000 ft AGL
             // Above 1000ft AGL when altitude changes by 1000 feet and 30 seconds
             // Above 1000ft AGL when heading changes by 2 degrees and 30 seconds
-            // Every 5 minutes when on constant heading normally.
+            // Every 5 minutes when on constant heading and altitude normally.
 
             var logPoint = false;
 
@@ -141,14 +143,16 @@ namespace EW.Duenna
                 var lastPoint = FlightPoints.Last();
                 var seconds = (DateTime.UtcNow - lastPoint.PointDateTime).TotalSeconds;
                 var altitude = (data.Aircraft.TrueAltitude - data.Aircraft.GroundAltitude).TotalFeet;
+                var altitudeChange = Math.Abs((data.Aircraft.TrueAltitude - lastPoint.Altitude).TotalFeet);
+                var headingChange = Math.Abs(FSMath.CalculateHeading(lastPoint.Heading, data.Aircraft.Heading));
 
-                if (data.Aircraft.OnGround && seconds >= 1)
+                if (data.Aircraft.OnGround && seconds >= 2)
                     logPoint = true;
                 else if (!data.Aircraft.OnGround && altitude <= 1000 && seconds >= 5)
                     logPoint = true;
-                else if (!data.Aircraft.OnGround && altitude > 1000 && seconds >= 30 && Math.Abs((data.Aircraft.TrueAltitude - lastPoint.Altitude).TotalFeet) > 1000)
+                else if (!data.Aircraft.OnGround && altitude > 1000 && seconds >= 30 && altitudeChange > 1000)
                     logPoint = true;
-                else if (!data.Aircraft.OnGround && altitude > 1000 && seconds >= 30 && Math.Abs(FSMath.CalculateHeading(lastPoint.Heading, data.Aircraft.Heading)) >= 2)
+                else if (!data.Aircraft.OnGround && altitude > 1000 && seconds >= 30 && headingChange >= 2)
                     logPoint = true;
                 else if (!data.Aircraft.OnGround && altitude > 1000 && seconds >= 300)
                     logPoint = true;
@@ -156,7 +160,6 @@ namespace EW.Duenna
 
             if (logPoint)
                 flightpoints.Add(point);
-
 
         }
       
@@ -181,10 +184,18 @@ namespace EW.Duenna
             Crashed = crashed;
 
             if (Aborted)
-                status = FlightStatus.INVALID;
-            
+                status = FlightStatus.INVALID;           
 
             FlightStatus = status;
+
+            data.Aircraft.AircraftConfig.UpdateConfig(true);
+            data.Simulator.SimulatorVersion.SimulatorConfig.Parse(true);
+
+            EndingAircraftConfig = data.Aircraft.AircraftConfig.ConfigFileContents;
+            EndingSimConfig = data.Simulator.SimulatorVersion.SimulatorConfig.ConfigFileContents;
+
+            SimConfigDiff = Diff.DiffText(StartingAircraftConfig, EndingAircraftConfig, true, true, true);
+            AircraftConfigDiff = Diff.DiffText(StartingAircraftConfig, EndingAircraftConfig, true, true, true);
 
             EndLocation = new Location()
             {
@@ -200,8 +211,6 @@ namespace EW.Duenna
                 AirportDistance = airport.Position.DistanceTo(data.Aircraft.Position),
             };
 
-            Task.Run(async () => { EndLocation.InternetDateTime = await InternetDateTime.GetNTPTimeAsync(); });
-
             EnrouteData = eData;
 
             EnrouteData.AvgAlt = altPoints.Average(a => a.TotalFeet);
@@ -210,7 +219,8 @@ namespace EW.Duenna
             EnrouteData.AvgIAS = iasPoints.Average(a => a.TotalKnots);
             EnrouteData.AvgHW = hwPoints.Average(a => a.TotalKnots);
 
-            IsCompleted = true;
+            Task.Run(async () => { EndLocation.InternetDateTime = await InternetDateTime.GetNTPTimeAsync(); IsCompleted = true; });
+           
         }
 
         public string GetBatonTime(string format, bool abbr = false)
@@ -271,7 +281,9 @@ namespace EW.Duenna
                 TAS = data.Aircraft.TrueAirspeed,
                 VS = data.Aircraft.VerticalSpeed,
                 WindDirection = data.Weather.WindDirection,
-                WindSpeed = data.Weather.WindSpeed
+                WindSpeed = data.Weather.WindSpeed,
+                HeadWind = data.Weather.Headwind,
+                Stall = data.Aircraft.IsStall,
             };
 
             return point;
@@ -321,10 +333,12 @@ namespace EW.Duenna
         public Mass Fuel { get; set; }
         public double WindDirection { get; set; }
         public Velocity WindSpeed { get; set; }
+        public Velocity HeadWind { get; set; }
         public double Pitch { get; set; }
         public double Bank { get; set; }
         public bool OnGround { get; set; }
         public double Heading { get; set; }
+        public bool Stall { get; set; }
     }
 
     class FlightError
@@ -336,6 +350,8 @@ namespace EW.Duenna
 
     class EnrouteData
     {
+        public double MaxGs { get; set; }
+        public double MinGs { get; set; }
         public Velocity MaxGS { get; set; }
         public Velocity MaxIAS { get; set; }
         public Altitude MaxAlt { get; set; }

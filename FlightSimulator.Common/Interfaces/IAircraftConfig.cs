@@ -6,18 +6,22 @@ namespace EW.FlightSimulator.Common.Interfaces
 {
     public interface IAircraftConfig
     {
-        FileInfo AirFile { get; }
-        string AirFileHash { get; }
-        FileInfo ConfigFile { get; }
+        string ConfigFileName { get; }
+        DateTime ConfigFileLastWriteTimeUtc { get; }
+        long ConfigFileLength { get; }
         string ConfigFileContents { get; }
-        IDictionary<string, string> Configurations { get; }
-        bool FileExists { get; }
+
+        string AirFileHash { get; }
+        string AirFileName { get; }
+        DateTime AirFileLastWriteTimeUtc { get; }
+        long AirFileLength { get; }
+
+        IReadOnlyDictionary<string, string> Configurations { get; }
+
         bool IsError { get; }
         bool IsValid { get; }
-        DateTime LastUpdated { get; }
         string Message { get; }
 
-        void Parse(bool force = false);
-        void ReadConfig();
+        void UpdateConfig(bool force = false);
     }
 }

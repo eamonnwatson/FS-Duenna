@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -9,14 +10,12 @@ namespace EW.Duenna.States
 {
     internal class CrashedState : State
     {
-        public CrashedState(Baton baton, DuennaConfiguration duennaConfiguration) : base(baton, duennaConfiguration)
-        {
-        }
+        public CrashedState(StateConstructorData data) : base(data) { }
 
         protected override State GetState(FSData data)
         {
-            mData.FlightStatus = Enums.FlightStatus.INVALID;
-            mData.State = Enums.DuennaState.CRASHED;
+            outputMonitorData.FlightStatus = Enums.FlightStatus.INVALID;
+            outputMonitorData.State = Enums.DuennaState.CRASHED;
             return this;
         }
     }

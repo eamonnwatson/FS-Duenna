@@ -73,7 +73,7 @@ namespace EW.Duenna.Util
     /// 2008.10.08 Fixing a test case and adding a new test case.
     /// </summary>
 
-    public class Diff
+    class Diff
     {
 
         /// <summary>details of one difference.</summary>

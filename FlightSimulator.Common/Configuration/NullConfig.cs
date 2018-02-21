@@ -32,7 +32,5 @@ namespace EW.FlightSimulator.Common.Configuration
         { }
         public void Parse(bool force = false)
         { }
-        public void ReadConfig()
-        { }
     }
 }

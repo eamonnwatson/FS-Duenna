@@ -177,7 +177,7 @@ namespace EW.Duenna.Map
             if (latitude != 0 || longitude != 0)
                 center = $"center={latitude:00.000000},{longitude:#00.000000}";
 
-            if (zoom != 0)
+            if (zoom != -1)
                 zoomStr = $"&zoom={zoom}";
 
             if (string.IsNullOrWhiteSpace(center))

@@ -7,6 +7,7 @@ using EW.FlightSimulator.Common.Data;
 using EW.FlightSimulator.AirportFinder;
 using EW.Duenna.Rules;
 using EW.Duenna.Enums;
+using System.Drawing;
 
 namespace EW.Duenna.States
 {
@@ -14,8 +15,9 @@ namespace EW.Duenna.States
     {
         private IRule[] rules = new IRule[] 
         {
+            new AircraftConfigValidRule(),
             new CrashedRule(),
-            new FSINIRule(),
+            new FSINIValidRule(),
             new OnGroundRule(),
             new PausedRule(),
             new ReadyRule(),
@@ -23,7 +25,7 @@ namespace EW.Duenna.States
             new SlewRule(),
         };
 
-        public PreBatonState(Baton baton, DuennaConfiguration duennaConfiguration) : base(baton, duennaConfiguration)
+        public PreBatonState(StateConstructorData data) : base(data)
         { }
 
         protected override State GetState(FSData data)
@@ -32,36 +34,38 @@ namespace EW.Duenna.States
             {
                 var result = item.ProcessRule(data);
                 if (!string.IsNullOrWhiteSpace(result.Message))
-                    mData.Messages.Add(result.Message);
+                    outputMonitorData.Messages.Add(result.Message);
 
-                if (result.Status > mData.FlightStatus)
-                    mData.FlightStatus = result.Status;
+                if (result.Status > outputMonitorData.FlightStatus)
+                    outputMonitorData.FlightStatus = result.Status;
 
             }
 
-            mData.State = DuennaState.PRE_BATON;
+            if (configuration.DisableAutopilot && (data.Aircraft.AutopilotMaster || data.Aircraft.AutoThrottleMaster))
+                data.SimConnector.SetAutopilot(false);
 
-            if (mData.FlightStatus != FlightStatus.VALID)
+            outputMonitorData.State = DuennaState.PRE_BATON;
+
+            if (outputMonitorData.FlightStatus != FlightStatus.VALID)
                 return this;
 
-            if (mData.GroundSpeed.TotalKnots > 5)
+            if (outputMonitorData.GroundSpeed.TotalKnots > 5)
             {
                 if (configuration.AutoBaton)
-                    return new BatonArmedState(baton, configuration);
+                    return new BatonArmedState(new StateConstructorData() { Baton = baton, DuennaConfiguration = configuration, ValidationMethod = triggerValidation });
                 else
                 {
-                    mData.FlightStatus = FlightStatus.INVALID;
-                    mData.Messages.Add("Aircraft > 5 knots");
+                    outputMonitorData.FlightStatus = FlightStatus.INVALID;
+                    outputMonitorData.Messages.Add("Aircraft > 5 knots");
+                    return this;
                 }
             }
-            else if (mData.GroundSpeed.TotalKnots == 0)
+
+            if (start)
             {
-                if (configuration.StartBaton)
-                {
-                    configuration.StartBaton = false;
-                    StartBaton(data);
-                    return new BatonRunningState(baton, configuration);
-                }
+                start = false;
+                StartBaton(data);
+                return new BatonRunningState(new StateConstructorData() { Baton = baton, DuennaConfiguration = configuration, ValidationMethod = triggerValidation });
             }
 
             return this;

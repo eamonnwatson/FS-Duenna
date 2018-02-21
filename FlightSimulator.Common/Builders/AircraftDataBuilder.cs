@@ -35,10 +35,11 @@ namespace EW.FlightSimulator.Common.Builders
             return this;
         }
 
-        public IAircraftDataBuilder AddAutopilot(bool hasAP, bool apMaster)
+        public IAircraftDataBuilder AddAutopilot(bool hasAP, bool apMaster, bool atMaster)
         {
             aircraft.HasAutopilot = hasAP;
             aircraft.AutopilotMaster = apMaster;
+            aircraft.AutoThrottleMaster = atMaster;
             return this;
         }
 
@@ -55,12 +56,13 @@ namespace EW.FlightSimulator.Common.Builders
             return this;
         }
 
-        public IExpectAircraftEngines AddOrientation(double hdg, double magvar, double pitch, double bank)
+        public IExpectAircraftEngines AddOrientation(double hdg, double magvar, double pitch, double bank, double gforce)
         {
             aircraft.Heading = hdg;
             aircraft.MagneticVariation = magvar;
             aircraft.Pitch = pitch;
             aircraft.Bank = bank;
+            aircraft.GForce = gforce;
 
             return this;
         }

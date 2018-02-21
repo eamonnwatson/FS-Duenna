@@ -11,7 +11,7 @@ namespace EW.FlightSimulator.Common.Builders.Interface
 {
     interface IExpectWeatherWinds
     {
-        IExpectWeatherClouds AddWinds(Velocity windSpeed, double windDirection, double sfcTurb, Velocity sfcGusts);
+        IExpectWeatherClouds AddWinds(Velocity windSpeed, double windDirection, double sfcTurb, Velocity sfcGusts, Velocity headwind);
     }
 
     interface IExpectWeatherClouds

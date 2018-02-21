@@ -32,6 +32,12 @@
     <WarningLevel>4</WarningLevel>
     <Prefer32Bit>false</Prefer32Bit>
   </PropertyGroup>
+  <PropertyGroup>
+    <SignAssembly>true</SignAssembly>
+  </PropertyGroup>
+  <PropertyGroup>
+    <AssemblyOriginatorKeyFile>Eamonn Watson.pfx</AssemblyOriginatorKeyFile>
+  </PropertyGroup>
   <ItemGroup>
     <Reference Include="System" />
     <Reference Include="System.Core" />
@@ -46,8 +52,9 @@
   <ItemGroup>
     <Compile Include="Interfaces\IImageBuilder.cs" />
     <Compile Include="Interfaces\ITextBuilder.cs" />
-    <Compile Include="Rules\AircraftConfigRule.cs" />
+    <Compile Include="Rules\AircraftConfigValidRule.cs" />
     <Compile Include="Rules\AirportNameDisplayRule.cs" />
+    <Compile Include="Rules\FSINIChangedRule.cs" />
     <Compile Include="Rules\OverspeedRule.cs" />
     <Compile Include="States\BatonRunningState.cs" />
     <Compile Include="Baton.cs" />
@@ -76,7 +83,7 @@
     </Compile>
     <Compile Include="Rules\AircraftChangedRule.cs" />
     <Compile Include="Rules\CrashedRule.cs" />
-    <Compile Include="Rules\FSINIRule.cs" />
+    <Compile Include="Rules\FSINIValidRule.cs" />
     <Compile Include="Rules\IRule.cs" />
     <Compile Include="Rules\JumpedRule.cs" />
     <Compile Include="Rules\OnGroundRule.cs" />
@@ -88,6 +95,7 @@
     <Compile Include="Rules\SlewRule.cs" />
     <Compile Include="States\State.cs" />
     <Compile Include="Builders\TextBuilder.cs" />
+    <Compile Include="States\StateConstructorData.cs" />
     <Compile Include="Util\Diff.cs" />
     <Compile Include="Util\Extensions.cs" />
     <Compile Include="Util\LimitedStack.cs" />
@@ -110,6 +118,9 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="Resources\staticmap.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Eamonn Watson.pfx" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

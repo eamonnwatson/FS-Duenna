@@ -32,7 +32,7 @@ namespace EW.FlightSimulator.Common.Builders.Interface
 
     interface IExpectAircraftOrientation
     {
-        IExpectAircraftEngines AddOrientation(double hdg, double magvar, double pitch, double bank);
+        IExpectAircraftEngines AddOrientation(double hdg, double magvar, double pitch, double bank, double gforce);
     }
 
     interface IExpectAircraftEngines
@@ -47,7 +47,7 @@ namespace EW.FlightSimulator.Common.Builders.Interface
 
     interface IExpectAircraftAutopilot
     {
-        IAircraftDataBuilder AddAutopilot(bool hasAP, bool apMaster);
+        IAircraftDataBuilder AddAutopilot(bool hasAP, bool apMaster, bool atMaster);
     }
 
     interface IAircraftDataBuilder

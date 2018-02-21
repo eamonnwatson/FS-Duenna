@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Drawing;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -21,6 +22,8 @@ namespace EW.Duenna.States
         private bool tookFlight = false;
         private FlightStatus status = FlightStatus.VALID;
 
+        private double maxGs;
+        private double minGs;
         private Velocity maxGS;
         private Velocity maxIAS;
         private Altitude maxAlt;
@@ -39,9 +42,8 @@ namespace EW.Duenna.States
         private IRule[] rules = new IRule[]
         {
             new AircraftChangedRule(),
-            new AircraftConfigRule(),
             new AirportNameDisplayRule(),
-            new FSINIRule(),
+            new FSINIChangedRule(),
             new JumpedRule(),
             new OverspeedRule(),
             new RefuelledRule(),
@@ -49,7 +51,7 @@ namespace EW.Duenna.States
             new SimRateRule(),
         };
 
-        public BatonRunningState(Baton baton, DuennaConfiguration duennaConfiguration) : base(baton, duennaConfiguration)
+        public BatonRunningState(StateConstructorData data) : base(data)
         {
             flightDistance = new Distance(0);
             flightTimer = new Stopwatch();
@@ -65,6 +67,8 @@ namespace EW.Duenna.States
             maxIAS = FSMath.Max(data.Aircraft.IndicatedAirspeed, maxIAS);
             maxAlt = FSMath.Max(data.Aircraft.TrueAltitude, maxAlt);
             maxMach = FSMath.Max(data.Aircraft.Mach, maxMach);
+            maxGs = Math.Max(data.Aircraft.GForce, maxGs);
+            minGs = Math.Min(data.Aircraft.GForce, minGs);
 
             // updates distance flown (baton moved)
             if (lastPosition != default(GeoPosition))
@@ -113,7 +117,7 @@ namespace EW.Duenna.States
             {
                 var result = item.ProcessRule(data);
                 if (!string.IsNullOrWhiteSpace(result.Message))
-                    mData.Messages.Add(result.Message);
+                    outputMonitorData.Messages.Add(result.Message);
 
                 // will only change status if the new status is worse than previous
                 if (result.Status > status)
@@ -123,19 +127,32 @@ namespace EW.Duenna.States
                     baton.LogError(data, result.BatonMessage);
             }
 
+            if (configuration.DisableAutopilot && data.Aircraft.AutopilotMaster)
+            {
+                data.SimConnector.SetAutopilot(false);
+                baton.LogError(data, "Autopilot Switched On");
+            }
+                
+
+            if (configuration.DisableAutopilot && data.Aircraft.AutoThrottleMaster)
+            {
+                data.SimConnector.SetAutopilot(false);
+                baton.LogError(data, "AutoThrottle Switched On");
+            }
+
             // update monitor data
-            mData.MaxAltitude = maxAlt;
-            mData.MaxGroundSpeed = maxGS;
-            mData.MaxIndicatedAirSpeed = maxIAS;
-            mData.MaxMach = maxMach;
-            mData.OverSpeed = osTimer.Elapsed;
-            mData.Inverted = invertedTimer.Elapsed;
-            mData.NumOverspeed = osCount;
-            mData.NumInverted = invertedCount;
-            mData.Mach = machTimer.Elapsed;
+            outputMonitorData.MaxAltitude = maxAlt;
+            outputMonitorData.MaxGroundSpeed = maxGS;
+            outputMonitorData.MaxIndicatedAirSpeed = maxIAS;
+            outputMonitorData.MaxMach = maxMach;
+            outputMonitorData.OverSpeed = osTimer.Elapsed;
+            outputMonitorData.Inverted = invertedTimer.Elapsed;
+            outputMonitorData.NumOverspeed = osCount;
+            outputMonitorData.NumInverted = invertedCount;
+            outputMonitorData.Mach = machTimer.Elapsed;
             
-            mData.FlightStatus = status;
-            mData.State = DuennaState.BATON_RUNNING;
+            outputMonitorData.FlightStatus = status;
+            outputMonitorData.State = DuennaState.BATON_RUNNING;
 
             // Log Point
             baton.LogPoint(data);
@@ -143,28 +160,29 @@ namespace EW.Duenna.States
             // airplane has crashed (end baton and change state)
             if (data.Simulator.IsCrashed)
             {
-                baton.LogError(data, $"Aircraft Crashed");
                 EndBaton(data);
-                return new CrashedState(baton, configuration);
+                return new CrashedState(new StateConstructorData() { Baton = baton, DuennaConfiguration = configuration, ValidationMethod = triggerValidation });
             }
 
             // autobaton is armed, airplane is on the ground, it did take flight and it no longer moving, baton can be safely dropped
             if (configuration.AutoBaton && data.Aircraft.OnGround && tookFlight && data.Aircraft.GroundSpeed.TotalKnots == 0)
             {
                 EndBaton(data);
-                return new EndState(baton, configuration);
+                return new EndState(new StateConstructorData() { Baton = baton, DuennaConfiguration = configuration, ValidationMethod = triggerValidation });
             }
 
             //Drop baton based on Drop baton button press
-            if (configuration.StopBaton)
+            if (stop)
             {
+                stop = false;
+
                 // if airplane is on the ground and not moving this hasn't been aborted otherwise its an aborted flight (Fails)
                 if (data.Aircraft.OnGround && data.Aircraft.GroundSpeed.TotalKnots == 0)
                     EndBaton(data);
                 else
                     EndBaton(data, true);
 
-                return new EndState(baton, configuration);
+                return new EndState(new StateConstructorData() { Baton = baton, DuennaConfiguration = configuration, ValidationMethod = triggerValidation });
             }
 
             return this;
@@ -174,6 +192,9 @@ namespace EW.Duenna.States
         {
             // force a current closest airport
             var airport = Finder.FindClosestAirport(data.Aircraft.Position, data.Simulator.SimulatorVersion, true);
+
+            if (data.Simulator.IsCrashed)
+                baton.LogError(data, $"Aircraft Crashed {data.Aircraft.Position.DistanceTo(airport.Position).TotalNauticalMiles:N1}nm {data.Aircraft.Position.DirectionFrom(airport.Position)} of {airport.ICAO}");
 
             // updates the baton's enroute data
             var eData = new EnrouteData()
@@ -189,6 +210,8 @@ namespace EW.Duenna.States
                 OverspeedTime = osTimer.Elapsed,
                 FlightTime = flightTimer.Elapsed,
                 MachTime = machTimer.Elapsed,
+                MaxGs = maxGs,
+                MinGs = minGs,
             };
 
             // end the baton
@@ -196,12 +219,13 @@ namespace EW.Duenna.States
             data.SimConnector.DisplayMessage("Baton Dropped", 5);
 
             CreateValidationImages();
+           
         }
 
         public void SimCrashed()
         {
             status = FlightStatus.INVALID;
-            EndBaton(lastData);
+            EndBaton(lastFSData);
         }
     }
 }

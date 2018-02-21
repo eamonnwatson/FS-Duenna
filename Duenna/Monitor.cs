@@ -9,6 +9,7 @@ using EW.FlightSimulator.Common.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Drawing;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -39,14 +40,14 @@ namespace EW.Duenna
                 .CreateBuilder("YOUR_GOOGLE_API_KEY");
 
             var tBuilder = TextBuilder
-                .Initialize();
+                .CreateBuilder();
 
             var iBuilder = ImageBuilder
                 .CreateBuilder(gmapBuilder);
 
             baton = new Baton { DuennaVersion = version };
-            duennaConfiguration = new DuennaConfiguration() { AutoBaton = false, TextBuilder = tBuilder, ImageBuilder = iBuilder, ValidationEvent = ValidationReceived };
-            state = new PreBatonState(baton, duennaConfiguration);
+            duennaConfiguration = new DuennaConfiguration() { AutoBaton = false, TextBuilder = tBuilder, ImageBuilder = iBuilder };
+            state = new PreBatonState(new StateConstructorData() { Baton = baton, DuennaConfiguration = duennaConfiguration, ValidationMethod = TriggerValidationEvent });
         }
 
         public void SetAutoBaton(bool autobaton)
@@ -66,23 +67,19 @@ namespace EW.Duenna
 
         public void Stop()
             => connector.Close();
-        
+
         public void TakeBaton()
-        {
-            duennaConfiguration.StartBaton = true;
-        }
+            => state.Start();
 
         public void DropBaton()
-        {
-            duennaConfiguration.StopBaton = true;
-        }
+            => state.Stop();
 
         public void ResetBaton()
         {
             if (state is EndState || state is CrashedState)
             {
                 baton = new Baton { DuennaVersion = version };
-                state = new PreBatonState(baton, duennaConfiguration);
+                state = new PreBatonState(new StateConstructorData() { Baton = baton, DuennaConfiguration = duennaConfiguration, ValidationMethod = TriggerValidationEvent });
             }
         }
 
@@ -111,12 +108,16 @@ namespace EW.Duenna
                 if (state is BatonRunningState newState)
                 {
                     newState.SimCrashed();
-                    state = new EndState(baton, duennaConfiguration);
+                    state = new EndState(new StateConstructorData() { Baton = baton, DuennaConfiguration = duennaConfiguration, ValidationMethod = TriggerValidationEvent });
                 }
             }
 
             DataReceived?.Invoke(this, new MonitorEventArgs(lastMonitorData));
         }
 
+        private void TriggerValidationEvent(Image image, string text)
+        {
+            ValidationReceived?.Invoke(this, new ValidationEventArgs(image, text));
+        }
     }
 }

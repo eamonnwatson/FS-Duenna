@@ -23,6 +23,5 @@ namespace EW.FlightSimulator.Common.Interfaces
 
 
         void Parse(bool force = false);
-        void ReadConfig();
     }
 }

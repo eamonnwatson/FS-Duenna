@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -9,14 +10,13 @@ namespace EW.Duenna.States
 {
     internal class EndState : State
     {
-        public EndState(Baton baton, DuennaConfiguration duennaConfiguration) : base(baton, duennaConfiguration)
-        {
-        }
+        public EndState(StateConstructorData data) : base(data)
+        { }
 
         protected override State GetState(FSData data)
         {
-            mData.FlightStatus = baton.FlightStatus;
-            mData.State = Enums.DuennaState.END;
+            outputMonitorData.FlightStatus = baton.FlightStatus;
+            outputMonitorData.State = Enums.DuennaState.END;
             return this;
         }
     }

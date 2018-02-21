@@ -44,12 +44,13 @@ namespace EW.FlightSimulator.Common.Builders
             return this;
         }
 
-        public IExpectWeatherClouds AddWinds(Velocity windSpeed, double windDirection, double sfcTurb, Velocity sfcGusts)
+        public IExpectWeatherClouds AddWinds(Velocity windSpeed, double windDirection, double sfcTurb, Velocity sfcGusts, Velocity headwind)
         {
             weather.WindSpeed = windSpeed;
             weather.WindDirection = windDirection;
             weather.SurfaceTurbulence = sfcTurb;
             weather.SurfaceGusts = sfcGusts;
+            weather.Headwind = headwind;
             return this;
         }
 

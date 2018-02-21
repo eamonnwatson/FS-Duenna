@@ -9,7 +9,7 @@ namespace EW.FlightSimulator.Common.Data
         public Velocity WindSpeed { get; internal set; }
 
         /// <summary>
-        /// Current Wind Direction AT aircraft in degrees True unless surface layer than DEG Magnetic
+        /// Current Wind Direction at aircraft in degrees True
         /// </summary>
         public double WindDirection { get; internal set; }
         public double SurfaceTurbulence { get; internal set; }
@@ -22,6 +22,7 @@ namespace EW.FlightSimulator.Common.Data
         public Temperature DewPoint { get; internal set; }
         public Pressure CurrentPressure { get; internal set; }
         public Distance Visibility { get; internal set; }
+        public Velocity Headwind { get; internal set; }
 
         internal WeatherData() { }
 

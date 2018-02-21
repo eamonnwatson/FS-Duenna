@@ -39,13 +39,14 @@ namespace EW.FlightSimulator.Common.Configuration
             }
 
             Parse(true);
-            ReadConfig();
         }
 
         public void Parse(bool force = false)
         {
             if ((DateTime.UtcNow - LastUpdated).TotalSeconds < INTERVAL && !force)
                 return;
+
+            ReadConfig();
 
             if (!FileExists)
             {
@@ -94,7 +95,7 @@ namespace EW.FlightSimulator.Common.Configuration
             }
         }
 
-        public void ReadConfig()
+        private void ReadConfig()
         {
             try
             {

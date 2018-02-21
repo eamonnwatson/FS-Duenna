@@ -34,12 +34,14 @@ namespace EW.FlightSimulator.Common.Data
         public double MagneticVariation { get; internal set; }
         public double Bank { get; internal set; }
         public double Pitch { get; internal set; }
+        public double GForce { get; internal set; }
 
         public short EngineCount { get; internal set; }
         public EngineType EngineType { get; internal set; }
 
         public bool HasAutopilot { get; internal set; }
         public bool AutopilotMaster { get; internal set; }
+        public bool AutoThrottleMaster { get; internal set; }
         public Mass FuelWeight { get; internal set; }
         public Mass Weight { get; internal set; }
 

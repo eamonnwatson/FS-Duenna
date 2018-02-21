@@ -25,14 +25,21 @@ namespace EW.DuennaConsole
             var fs = new FSUIPCConnector();
             var duennaMonitor = new Monitor(fs, new Version(3,0,0,0));
 
+
             lastPoint = DateTime.UtcNow;
 
             duennaMonitor.DataReceived += DuennaMonitor_DataReceived;
+            duennaMonitor.ValidationReceived += DuennaMonitor_ValidationReceived;
             duennaMonitor.Start();
             duennaMonitor.SetAutoBaton(true);
 
         }
 
+        private static void DuennaMonitor_ValidationReceived(object sender, ValidationEventArgs e)
+        {
+            File.WriteAllText($@"e:\Eamonn\Desktop\TEXT{DateTime.UtcNow.ToString("yyyyMMddHHmmss")}.txt", e.ValidationText);
+            e.ValidationImage.Save($@"e:\Eamonn\Desktop\Graphics{DateTime.UtcNow.ToString("yyyyMMddHHmmss")}.jpg", ImageFormat.Jpeg);
+        }
 
         private static void DuennaMonitor_DataReceived(object sender, MonitorEventArgs e)
         {
@@ -63,13 +70,6 @@ namespace EW.DuennaConsole
                 }
             }
 
-            //if (!string.IsNullOrEmpty(data.ValidationString))
-            //{
-            //    File.WriteAllText($@"C:\Users\Eamonn\Desktop\TEXT{DateTime.UtcNow.ToString("yyyyMMddHHmmss")}.txt", data.ValidationString);
-            //}
-
-            //if (data.ValidationImage != null)
-            //    data.ValidationImage.Save($@"C:\Users\Eamonn\Desktop\Graphics{DateTime.UtcNow.ToString("yyyyMMddHHmmss")}.jpg", ImageFormat.Jpeg);
 
         }
     }
