@@ -52,7 +52,7 @@ namespace EW.Duenna.Builders
             sb.AppendLine();
             foreach (var item in baton.FlightSimulator.CFGMessages)
             {
-                sb.AppendLine($"  {(item.Item + " :"),-27}{item.Value} [{(item.IsValid ? "OK" : "NOT OK - SHOUULD BE " + item.ExpectedValue)}]");
+                sb.AppendLine($"  {(item.Item + " :"),-27}{item.Value} [{(item.IsValid ? "OK" : "NOT OK - SHOULD BE " + item.ExpectedValue)}]");
             }
             sb.AppendLine();
 
@@ -138,7 +138,7 @@ namespace EW.Duenna.Builders
             sb.AppendLine("");
 
             sb.AppendLine("Flight-Points:");
-            sb.AppendLine("Date / Time(UTC);    Latitude;         Longitude;         Altitude;        VS;      GS;     TAS;     IAS;  Mach; Fuel(lbs); Wind Dir; Wind Speed; Headwind; Pitch;   Bank; OnGround; Stall;");
+            sb.AppendLine("Date / Time(UTC);    Latitude;         Longitude;         Altitude; Hdg(T);       VS;      GS;     TAS;     IAS;  Mach; Fuel(lbs); Wind Dir; Wind Speed; Headwind; Pitch;   Bank; OnGround; Stall;");
 
             foreach (var item in baton.FlightPoints)
             {
@@ -149,7 +149,7 @@ namespace EW.Duenna.Builders
             {
                 sb.AppendLine("");
                 sb.AppendLine("CRASHED-POINTS:");
-                sb.AppendLine("Date / Time(UTC);    Latitude;         Longitude;         Altitude;        VS;      GS;     TAS;     IAS;  Mach; Fuel(lbs); Wind Dir; Wind Speed; Headwind; Pitch;   Bank; OnGround; Stall;");
+                sb.AppendLine("Date / Time(UTC);    Latitude;         Longitude;         Altitude; Hdg(T);        VS;      GS;     TAS;     IAS;  Mach; Fuel(lbs); Wind Dir; Wind Speed; Headwind; Pitch;   Bank; OnGround; Stall;");
 
                 foreach (var item in baton.LastPoints)
                 {
@@ -157,9 +157,11 @@ namespace EW.Duenna.Builders
                 }
             }
 
-            if (!baton.StartingSimConfig.Equals(baton.EndingSimConfig) && baton.SimConfigDiff.Count() > 0)
+            if (baton.SimConfigDiff.Length > 0)
                 sb.Append(OutputSimConfigDifferences());
 
+            if (baton.AircraftConfigDiff.Length > 0)
+                sb.Append(OutputAirConfigDifferences());
 
             sb.Append("[/CERTIFY][CERTIFY-ID]");
 
@@ -228,7 +230,8 @@ namespace EW.Duenna.Builders
 
         private string OutputFlightPoint(FlightPoint item)
         {
-            return $"{item.PointDateTime.ToLongString(),-19}; {item.Position.Lat,-16}; {item.Position.Long,-17}; {item.Altitude.TotalFeet,8:N1}; {item.VS.TotalFPM,9:N1}; " +
+            return $"{item.PointDateTime.ToLongString(),-19}; {item.Position.Lat,-16}; {item.Position.Long,-17}; {item.Altitude.TotalFeet,8:N1}; " +
+                    $"{item.Heading,6:N0}; {item.VS.TotalFPM,9:N1}; " +
                     $"{item.GS.TotalKnots,7:N1}; {item.TAS.TotalKnots,7:N1}; {item.IAS.TotalKnots,7:N1}; {item.Mach.TotalMACH,5:N3}; {item.Fuel.TotalPounds,9:N1}; " +
                     $"{item.WindDirection,8:N0}; {item.WindSpeed.TotalKnots,10:N1}; {item.HeadWind.TotalKnots,8:N1}; {item.Pitch,5:N1}; {item.Bank,6:N1}; {item.OnGround,8}; {item.Stall,5};";
         }
@@ -241,10 +244,59 @@ namespace EW.Duenna.Builders
 
         private string OutputSimConfigDifferences()
         {
+            var sb = new StringBuilder();
+            sb.AppendLine("");
+            sb.AppendLine("Simulator File Changes");
 
+            var diff = baton.SimConfigDiff;
+            var old = baton.StartingSimConfig.Split('\n');
+            var @new = baton.EndingSimConfig.Split('\n');
 
+            for (int i = 0; i < diff.Length; i++)
+            {
+                var item = diff[i];
+                for (int x = 0; x < item.deletedA; x++)
+                {
+                    sb.AppendLine("REMOVED  : " + old[item.StartA + x].Replace('\r', '\0'));
+                }
 
-            return string.Empty;
+                for (int x = item.StartB; x < item.StartB + item.insertedB; x++)
+                {
+                    sb.AppendLine("INSERTED : " + @new[x].Replace('\r', '\0'));
+                }
+                sb.AppendLine("----------------------------------------------------");
+            }
+
+            return sb.ToString();
+
+        }
+
+        private string OutputAirConfigDifferences()
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine("");
+            sb.AppendLine("Aircraft.CFG File Changes");
+
+            var diff = baton.SimConfigDiff;
+            var old = baton.StartingAircraftConfig.Split('\n');
+            var @new = baton.EndingAircraftConfig.Split('\n');
+
+            for (int i = 0; i < diff.Length; i++)
+            {
+                var item = diff[i];
+                for (int x = 0; x < item.deletedA; x++)
+                {
+                    sb.AppendLine("REMOVED  : " + old[item.StartA + x].Replace('\r', '\0'));
+                }
+
+                for (int x = item.StartB; x < item.StartB + item.insertedB; x++)
+                {
+                    sb.AppendLine("INSERTED : " + @new[x].Replace('\r', '\0'));
+                }
+                sb.AppendLine("----------------------------------------------------");
+            }
+
+            return sb.ToString();
 
         }
 

@@ -43,12 +43,12 @@ namespace EW.Duenna.States
         {
             new AircraftChangedRule(),
             new AirportNameDisplayRule(),
-            new FSINIChangedRule(),
             new JumpedRule(),
             new OverspeedRule(),
             new RefuelledRule(),
             new SlewRule(),
             new SimRateRule(),
+            new TimeChangeRule(),
         };
 
         public BatonRunningState(StateConstructorData data) : base(data)
@@ -161,14 +161,14 @@ namespace EW.Duenna.States
             if (data.Simulator.IsCrashed)
             {
                 EndBaton(data);
-                return new CrashedState(new StateConstructorData() { Baton = baton, DuennaConfiguration = configuration, ValidationMethod = triggerValidation });
+                return stateFactory.Crashed;
             }
 
             // autobaton is armed, airplane is on the ground, it did take flight and it no longer moving, baton can be safely dropped
             if (configuration.AutoBaton && data.Aircraft.OnGround && tookFlight && data.Aircraft.GroundSpeed.TotalKnots == 0)
             {
                 EndBaton(data);
-                return new EndState(new StateConstructorData() { Baton = baton, DuennaConfiguration = configuration, ValidationMethod = triggerValidation });
+                return stateFactory.End;
             }
 
             //Drop baton based on Drop baton button press
@@ -182,7 +182,7 @@ namespace EW.Duenna.States
                 else
                     EndBaton(data, true);
 
-                return new EndState(new StateConstructorData() { Baton = baton, DuennaConfiguration = configuration, ValidationMethod = triggerValidation });
+                return stateFactory.End;
             }
 
             return this;
@@ -190,12 +190,6 @@ namespace EW.Duenna.States
 
         private void EndBaton(FSData data, bool aborted = false)
         {
-            // force a current closest airport
-            var airport = Finder.FindClosestAirport(data.Aircraft.Position, data.Simulator.SimulatorVersion, true);
-
-            if (data.Simulator.IsCrashed)
-                baton.LogError(data, $"Aircraft Crashed {data.Aircraft.Position.DistanceTo(airport.Position).TotalNauticalMiles:N1}nm {data.Aircraft.Position.DirectionFrom(airport.Position)} of {airport.ICAO}");
-
             // updates the baton's enroute data
             var eData = new EnrouteData()
             {
@@ -215,7 +209,7 @@ namespace EW.Duenna.States
             };
 
             // end the baton
-            baton.EndBaton(data, airport, status, data.Simulator.IsCrashed, aborted, eData);
+            baton.EndBaton(data, status, data.Simulator.IsCrashed, aborted, eData);
             data.SimConnector.DisplayMessage("Baton Dropped", 5);
 
             CreateValidationImages();

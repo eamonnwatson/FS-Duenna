@@ -7,6 +7,8 @@ using System.IO;
 using System.Linq;
 using System.Runtime.Serialization.Formatters.Binary;
 using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace EW.DuennaConsole
 {
@@ -15,15 +17,15 @@ namespace EW.DuennaConsole
         static DateTime lastPoint;
         static void Main(string[] args)
         {
-            StartFS();
+            //StartFS();
             Console.ReadLine();
         }
-
+        
         static void StartFS()
         {
 
             var fs = new FSUIPCConnector();
-            var duennaMonitor = new Monitor(fs, new Version(3,0,0,0));
+            var duennaMonitor = new Duenna.Monitor(fs, new Version(3,0,0,0));
 
 
             lastPoint = DateTime.UtcNow;
@@ -37,8 +39,8 @@ namespace EW.DuennaConsole
 
         private static void DuennaMonitor_ValidationReceived(object sender, ValidationEventArgs e)
         {
-            File.WriteAllText($@"e:\Eamonn\Desktop\TEXT{DateTime.UtcNow.ToString("yyyyMMddHHmmss")}.txt", e.ValidationText);
-            e.ValidationImage.Save($@"e:\Eamonn\Desktop\Graphics{DateTime.UtcNow.ToString("yyyyMMddHHmmss")}.jpg", ImageFormat.Jpeg);
+            File.WriteAllText($@"c:\users\Eamonn\Desktop\TEXT{DateTime.UtcNow.ToString("yyyyMMddHHmmss")}.txt", e.ValidationText);
+            e.ValidationImage.Save($@"c:\users\Eamonn\Desktop\Graphics{DateTime.UtcNow.ToString("yyyyMMddHHmmss")}.jpg", ImageFormat.Jpeg);
         }
 
         private static void DuennaMonitor_DataReceived(object sender, MonitorEventArgs e)

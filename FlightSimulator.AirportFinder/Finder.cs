@@ -14,69 +14,73 @@ namespace EW.FlightSimulator.AirportFinder
     /// Utility to find local airport based on a given set of co-ordinates
     /// Used for the Duenna Application mainly
     /// </summary>
-    public static class Finder
+    public class AirportFinder
     {
-        private static object lockFinder = new object();
+        private object lockFinder = new object();
 
-        private static readonly DataFactory factory = new DataFactory();
-        private static List<Airport> airportList;
-        private static DateTime lastUpdated = DateTime.MinValue;
-        private static Airport lastAirport;
-        private static IFlightSim versionLoaded;
-        private static long msLastRun;
-        private static Dictionary<Airport, Distance> distances;
+        private PredicateFactory predicateFactory = new PredicateFactory();
+        private List<Airport> airportList;
+        private DateTime lastUpdated = DateTime.MinValue;
+        private Airport lastAirport;
+        private IFlightSim versionLoaded;
+        private long msLastRun;
+        private Dictionary<Airport, Distance> distances;
 
         private const int INTERVAL = 30;
 
         /// <summary>
         /// Returns the current DLL Version.
         /// </summary>
-        public static Version DLLVersion { get { return Assembly.GetExecutingAssembly().GetName(false).Version; } }
+        public Version DLLVersion { get { return Assembly.GetExecutingAssembly().GetName(false).Version; } }
 
         /// <summary>
         /// Returns the version of the database included in the DLL
         /// Will be null if the airport database has not been loaded yet.
         /// </summary>
-        public static Version AirportDBVersion { get; private set; }
+        public Version AirportDBVersion { get; private set; }
 
         /// <summary>
-        /// The DateTime the airport database was compiled
+        /// The DateTime the airport database was compiled (UTC)
         /// Will be blank if the airport database has not been loaded yet.
         /// </summary>
-        public static DateTime AirportDBDateTime { get; private set; }
+        public DateTime AirportDBDateTime { get; private set; }
 
         /// <summary>
         /// The length of time in milliseconds it took to get the airport on the last run
         /// </summary>
-        public static long LastRunTime { get { return msLastRun; } }
+        public long LastRunTime { get { return msLastRun; } }
 
         /// <summary>
         /// Loads the airports into a local variable
         /// </summary>
-        private static void LoadAirports(IFlightSim FlightSimVersion)
+        private void LoadAirports(IFlightSim flightsimversion)
         {
 
             /****************************************************************************************
             Steam Input Format
-            Item 1 - Decimal - Airport Database Version
-            Item 2 - DateTime - DateTime of File Generation
-            Item 3 - Int32 - Number of Airports
+            Item 1  - Decimal - Airport Database Version
+            Item 2  - DateTime - DateTime of File Generation
+            Item 3  - Int32 - Number of Airports
 
             What follows is for each and every airport
-            Item 1 - String - ICAO code
-            Item 2 - String - Airport Name
-            Item 3 - String - Airport Country
-            Item 4 - String - Airport State
-            Item 5 - String - Airport City
-            Item 6 - Double - Airport Latitude
-            Item 7 - Double - Airport Longtitude
+            Item 1  - String - ICAO code
+            Item 2  - String - Airport Name
+            Item 3  - String - Airport Country
+            Item 4  - String - Airport State
+            Item 5  - String - Airport City
+            Item 6  - Double - Airport Latitude
+            Item 7  - Double - Airport Longtitude
+            Item 8  - Int32  - Airport Altitude
+            Item 9  - Bool   - Airport in FS9
+            Item 10 - Bool   - Airport in FSX
+            Item 11 - Bool   - Airport in P3D V1
+            Item 12 - Bool   - Airport in P3D V2
+            Item 13 - Bool   - Airport in P3D V3
+            Item 14 - Bool   - Airport in P3D V4
             ****************************************************************************************/
+            var entitiyList = new List<AirportEntity>();
 
-            airportList = new List<Airport>();
-
-            var ms = factory.GetMemoryStream(FlightSimVersion.GetType());
-            
-            using (ms)
+            using (var ms = new MemoryStream(Properties.Resources.airports))
             {
                 using (BinaryReader br = new BinaryReader(ms))
                 {
@@ -87,27 +91,34 @@ namespace EW.FlightSimulator.AirportFinder
 
                     for (int i = 0; i < count; i++)
                     {
-                        Airport airport = new Airport
+                        var airport = new AirportEntity
                         {
                             ICAO = br.ReadString(),
-                            AirportName = br.ReadString(),
+                            Name = br.ReadString(),
                             Country = br.ReadString(),
                             State = br.ReadString(),
-                            City = br.ReadString()
+                            City = br.ReadString(),
+                            Longitude = br.ReadDouble(),
+                            Latitude = br.ReadDouble(),
+                            Altitude = br.ReadInt32(),
+                            InFS9 = br.ReadBoolean(),
+                            InFSX = br.ReadBoolean(),
+                            InP3DV1 = br.ReadBoolean(),
+                            InP3DV2 = br.ReadBoolean(),
+                            InP3DV3 = br.ReadBoolean(),
+                            InP3DV4 = br.ReadBoolean(),
                         };
-                        double longitude = br.ReadDouble();
-                        double latitude = br.ReadDouble();
-                        airport.Position = new GeoPosition(latitude, longitude);
 
-                        airportList.Add(airport);
+                        entitiyList.Add(airport);
                     }
-
                 }
             }
 
+            airportList = entitiyList.Where(predicateFactory.GetPredicate(flightsimversion)).Select(a => MapEntity(a)).ToList();
+
             distances = airportList.ToDictionary(key => key, element => new Distance(0));
 
-            versionLoaded = FlightSimVersion;
+            versionLoaded = flightsimversion;
         }
 
         /// <summary>
@@ -118,7 +129,7 @@ namespace EW.FlightSimulator.AirportFinder
         /// <param name="version">The current Flightsim version you are using</param>
         /// <param name="force">Force a full check</param>
         /// <returns>The closest Airport</returns>
-        public static Airport FindClosestAirport(GeoPosition position, IFlightSim version, bool force = false)
+        public Airport FindClosestAirport(GeoPosition position, IFlightSim version, bool force = false)
         {
             lock (lockFinder)
             {
@@ -180,6 +191,20 @@ namespace EW.FlightSimulator.AirportFinder
 
                 return closestAirport;
             }
+        }
+
+        private Airport MapEntity(AirportEntity entity)
+        {
+            return new Airport()
+            {
+                AirportName = entity.Name,
+                City = entity.City,
+                State = entity.State,
+                Country = entity.Country,
+                ICAO = entity.ICAO,
+                Position = new GeoPosition(entity.Latitude, entity.Longitude),
+                Altitude = entity.Altitude
+            };
         }
     }
 }

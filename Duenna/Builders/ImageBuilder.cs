@@ -171,11 +171,7 @@ namespace EW.Duenna.Builders
         {
             Thread.CurrentThread.CurrentCulture = new CultureInfo("en-US");
 
-            try
-            {
-                await GetGoogleImages();
-            }
-            catch (Exception) { }
+            await GetGoogleImages();
 
             graphics.DrawImage(largeMap, 2, 2);
 

@@ -1,5 +1,6 @@
 ﻿using EW.Duenna.Builders;
 using EW.Duenna.Enums;
+using EW.Duenna.Interfaces;
 using EW.Duenna.Map;
 using EW.Duenna.States;
 using EW.FlightSimulator.AirportFinder;
@@ -18,12 +19,14 @@ namespace EW.Duenna
 {
     public class Monitor
     {
-        private readonly IFlightSimConnector connector;
+        private AirportFinder airportFinder;
         private Baton baton;
+        private readonly IFlightSimConnector connector;
         private DuennaConfiguration duennaConfiguration;
-        private State state;
         private MonitorData lastMonitorData;
         private FSData lastSimData;
+        private State state;
+        private StateConstructorData stateConstructor;
         private Version version;
 
         public event EventHandler<MonitorEventArgs> DataReceived;
@@ -43,12 +46,21 @@ namespace EW.Duenna
                 .CreateBuilder();
 
             var iBuilder = ImageBuilder
-                .CreateBuilder(gmapBuilder);
+                .CreateBuilder(gmapBuilder, Properties.Resources.DuennaIcon);
 
-            baton = new Baton { DuennaVersion = version };
+            airportFinder = new AirportFinder();
+
+            baton = new Baton(version, airportFinder);
             duennaConfiguration = new DuennaConfiguration() { AutoBaton = false, TextBuilder = tBuilder, ImageBuilder = iBuilder };
-            state = new PreBatonState(new StateConstructorData() { Baton = baton, DuennaConfiguration = duennaConfiguration, ValidationMethod = TriggerValidationEvent });
+            stateConstructor = new StateConstructorData() { Baton = baton, DuennaConfiguration = duennaConfiguration, ValidationMethod = TriggerValidationEvent, Finder = airportFinder };
+            state = new PreBatonState(stateConstructor);
         }
+
+        public void AddTracker(ITracker tracker)
+            => baton.AddTracker(tracker);
+
+        public void DropBaton()
+            => state.Stop();
 
         public void SetAutoBaton(bool autobaton)
         {
@@ -62,6 +74,15 @@ namespace EW.Duenna
             state.UpdateConfiguration(duennaConfiguration);
         }
 
+        public void ResetBaton()
+        {
+            if (state is EndState || state is CrashedState)
+            {
+                baton = new Baton(version, airportFinder);
+                state = new PreBatonState(stateConstructor);
+            }
+        }
+
         public void Start()
             => connector.Open();
 
@@ -70,18 +91,6 @@ namespace EW.Duenna
 
         public void TakeBaton()
             => state.Start();
-
-        public void DropBaton()
-            => state.Stop();
-
-        public void ResetBaton()
-        {
-            if (state is EndState || state is CrashedState)
-            {
-                baton = new Baton { DuennaVersion = version };
-                state = new PreBatonState(new StateConstructorData() { Baton = baton, DuennaConfiguration = duennaConfiguration, ValidationMethod = TriggerValidationEvent });
-            }
-        }
 
         private void Sim_SimulatorDataReceived(object sender, SimEventArgs e)
         {

@@ -139,6 +139,15 @@ namespace EW.FlightSimulator.Common.Configuration
 
             try
             {
+                configfileinfo.Refresh();
+                ConfigFileName = configfileinfo.FullName;
+                ConfigFileLastWriteTimeUtc = configfileinfo.LastWriteTimeUtc;
+                ConfigFileLength = configfileinfo.Length;
+            }
+            catch (Exception) { }
+
+            try
+            {
                 ConfigFileContents = File.ReadAllText(configfileinfo.FullName);
             }
             catch (Exception ex)

@@ -41,6 +41,11 @@ namespace EW.FlightSimulator.Common.Data
         public string City { get; set; }
 
         /// <summary>
+        /// Altitude of airport
+        /// </summary>
+        public Altitude Altitude { get; set; }
+
+        /// <summary>
         /// Distance airport is from a given position in the Finder
         /// </summary>
         //public Distance Distance { get; set; }

@@ -118,13 +118,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
-  <data name="airportsFS9" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\airportsFS9.bin;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="airportsFSX" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\airportsFSX.bin;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="airportsP3D" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\airportsP3D.bin;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  <data name="airports" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\airports.bin;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
 </root>

@@ -52,7 +52,7 @@ namespace EW.Duenna.States
             if (outputMonitorData.GroundSpeed.TotalKnots > 5)
             {
                 if (configuration.AutoBaton)
-                    return new BatonArmedState(new StateConstructorData() { Baton = baton, DuennaConfiguration = configuration, ValidationMethod = triggerValidation });
+                    return stateFactory.Armed;
                 else
                 {
                     outputMonitorData.FlightStatus = FlightStatus.INVALID;
@@ -65,7 +65,7 @@ namespace EW.Duenna.States
             {
                 start = false;
                 StartBaton(data);
-                return new BatonRunningState(new StateConstructorData() { Baton = baton, DuennaConfiguration = configuration, ValidationMethod = triggerValidation });
+                return stateFactory.Running;
             }
 
             return this;

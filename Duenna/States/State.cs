@@ -17,6 +17,8 @@ namespace EW.Duenna.States
         protected DuennaConfiguration configuration;
         protected MonitorData outputMonitorData;
         protected FSData lastFSData;
+        protected AirportFinder finder;
+        protected StateFactory stateFactory;
 
         protected bool start;
         protected bool stop;
@@ -28,6 +30,9 @@ namespace EW.Duenna.States
             baton = data.Baton;
             configuration = data.DuennaConfiguration;
             triggerValidation = data.ValidationMethod;
+            finder = data.Finder;
+
+            stateFactory = new StateFactory(data);
         }
 
         public void UpdateConfiguration(DuennaConfiguration config)
@@ -38,7 +43,7 @@ namespace EW.Duenna.States
             lastFSData = data;
 
             // Get closest airport to current location
-            var airport = Finder.FindClosestAirport(data.Aircraft.Position, data.Simulator.SimulatorVersion);
+            var airport = finder.FindClosestAirport(data.Aircraft.Position, data.Simulator.SimulatorVersion);
 
             // set initial monitor data
             outputMonitorData = new MonitorData()
@@ -75,8 +80,9 @@ namespace EW.Duenna.States
 
         protected void StartBaton(FSData data)
         {
-            var airport = Finder.FindClosestAirport(data.Aircraft.Position, data.Simulator.SimulatorVersion, true);
-            baton.StartBaton(data, airport);
+            baton.StartBaton(data);
+            baton.AutoBaton = configuration.AutoBaton;
+            baton.DisableAP = configuration.DisableAutopilot;
             data.SimConnector.DisplayMessage("Starting Baton, Go", 5);
         }
 

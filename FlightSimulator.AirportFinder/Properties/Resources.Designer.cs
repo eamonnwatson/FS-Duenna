@@ -63,29 +63,9 @@ namespace EW.FlightSimulator.AirportFinder.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Byte[].
         /// </summary>
-        internal static byte[] airportsFS9 {
+        internal static byte[] airports {
             get {
-                object obj = ResourceManager.GetObject("airportsFS9", resourceCulture);
-                return ((byte[])(obj));
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized resource of type System.Byte[].
-        /// </summary>
-        internal static byte[] airportsFSX {
-            get {
-                object obj = ResourceManager.GetObject("airportsFSX", resourceCulture);
-                return ((byte[])(obj));
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized resource of type System.Byte[].
-        /// </summary>
-        internal static byte[] airportsP3D {
-            get {
-                object obj = ResourceManager.GetObject("airportsP3D", resourceCulture);
+                object obj = ResourceManager.GetObject("airports", resourceCulture);
                 return ((byte[])(obj));
             }
         }

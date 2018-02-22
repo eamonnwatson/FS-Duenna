@@ -52,10 +52,11 @@
   <ItemGroup>
     <Compile Include="Interfaces\IImageBuilder.cs" />
     <Compile Include="Interfaces\ITextBuilder.cs" />
+    <Compile Include="Interfaces\ITracker.cs" />
     <Compile Include="Rules\AircraftConfigValidRule.cs" />
     <Compile Include="Rules\AirportNameDisplayRule.cs" />
-    <Compile Include="Rules\FSINIChangedRule.cs" />
     <Compile Include="Rules\OverspeedRule.cs" />
+    <Compile Include="Rules\TimeChangeRule.cs" />
     <Compile Include="States\BatonRunningState.cs" />
     <Compile Include="Baton.cs" />
     <Compile Include="States\BatonArmedState.cs" />
@@ -96,6 +97,7 @@
     <Compile Include="States\State.cs" />
     <Compile Include="Builders\TextBuilder.cs" />
     <Compile Include="States\StateConstructorData.cs" />
+    <Compile Include="States\StateFactory.cs" />
     <Compile Include="Util\Diff.cs" />
     <Compile Include="Util\Extensions.cs" />
     <Compile Include="Util\LimitedStack.cs" />
@@ -117,6 +119,7 @@
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
+    <None Include="Resources\DuennaIcon.png" />
     <Content Include="Resources\staticmap.png" />
   </ItemGroup>
   <ItemGroup>

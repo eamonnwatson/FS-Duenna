@@ -63,6 +63,16 @@ namespace EW.Duenna.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
+        internal static System.Drawing.Bitmap DuennaIcon {
+            get {
+                object obj = ResourceManager.GetObject("DuennaIcon", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
         internal static System.Drawing.Bitmap staticmap {
             get {
                 object obj = ResourceManager.GetObject("staticmap", resourceCulture);

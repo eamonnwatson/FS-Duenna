@@ -48,18 +48,18 @@ namespace EW.Duenna.States
             if (outputMonitorData.FlightStatus == FlightStatus.INVALID)
             {
                 configuration.AutoBaton = false;
-                return new PreBatonState(new StateConstructorData() { Baton = baton, DuennaConfiguration = configuration, ValidationMethod = triggerValidation });
+                return stateFactory.PreBaton;
             }
 
             // Aircraft slowed down, put back into prebaton state
             if (data.Aircraft.GroundSpeed.TotalKnots < 5)
-                return new PreBatonState(new StateConstructorData() { Baton = baton, DuennaConfiguration = configuration, ValidationMethod = triggerValidation });
+                return stateFactory.PreBaton;
 
             // aircraft has reached 50 knots and is still armed, start the baton.
             if (data.Aircraft.GroundSpeed.TotalKnots >= 50 && outputMonitorData.FlightStatus == FlightStatus.CAUTION)
             {
                 StartBaton(data);
-                return new BatonRunningState(new StateConstructorData() { Baton = baton, DuennaConfiguration = configuration, ValidationMethod = triggerValidation });
+                return stateFactory.Running;
             }
 
             return this;
