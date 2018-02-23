@@ -42,7 +42,7 @@ namespace EW.FlightSimulator.Common.Builders.Interface
 
     interface IExpectAircraftWeights
     {
-        IExpectAircraftAutopilot AddWeights(Mass fuel, Mass total);
+        IExpectAircraftAutopilot AddWeights(Mass fuel, Mass total, Mass fuelflow);
     }
 
     interface IExpectAircraftAutopilot

@@ -160,6 +160,7 @@ namespace EW.Duenna.States
             // airplane has crashed (end baton and change state)
             if (data.Simulator.IsCrashed)
             {
+                status = FlightStatus.CRASHED;
                 EndBaton(data);
                 return stateFactory.Crashed;
             }
@@ -177,10 +178,11 @@ namespace EW.Duenna.States
                 stop = false;
 
                 // if airplane is on the ground and not moving this hasn't been aborted otherwise its an aborted flight (Fails)
-                if (data.Aircraft.OnGround && data.Aircraft.GroundSpeed.TotalKnots == 0)
+                if (!data.Aircraft.OnGround || data.Aircraft.GroundSpeed.TotalKnots > 0)
+                {
+                    status = FlightStatus.ABORTED;
                     EndBaton(data);
-                else
-                    EndBaton(data, true);
+                }
 
                 return stateFactory.End;
             }
@@ -188,7 +190,7 @@ namespace EW.Duenna.States
             return this;
         }
 
-        private void EndBaton(FSData data, bool aborted = false)
+        private void EndBaton(FSData data)
         {
             // updates the baton's enroute data
             var eData = new EnrouteData()
@@ -209,7 +211,7 @@ namespace EW.Duenna.States
             };
 
             // end the baton
-            baton.EndBaton(data, status, data.Simulator.IsCrashed, aborted, eData);
+            baton.EndBaton(data, status, eData);
             data.SimConnector.DisplayMessage("Baton Dropped", 5);
 
             CreateValidationImages();

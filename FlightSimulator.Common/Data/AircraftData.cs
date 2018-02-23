@@ -44,6 +44,7 @@ namespace EW.FlightSimulator.Common.Data
         public bool AutoThrottleMaster { get; internal set; }
         public Mass FuelWeight { get; internal set; }
         public Mass Weight { get; internal set; }
+        public Mass FuelFlow { get; internal set; }
 
         internal AircraftData() { }
 

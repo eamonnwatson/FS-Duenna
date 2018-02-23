@@ -88,10 +88,11 @@ namespace EW.FlightSimulator.Common.Builders
             return this;
         }
 
-        public IExpectAircraftAutopilot AddWeights(Mass fuel, Mass total)
+        public IExpectAircraftAutopilot AddWeights(Mass fuel, Mass total, Mass fuelflow)
         {
             aircraft.Weight = total;
             aircraft.FuelWeight = fuel;
+            aircraft.FuelFlow = fuelflow;
             return this;
         }
 

@@ -10,7 +10,9 @@ namespace EW.Duenna.Enums
     {
         VALID,
         CAUTION,
-        INVALID
+        INVALID,
+        ABORTED,
+        CRASHED
     }
 
     public enum DuennaState

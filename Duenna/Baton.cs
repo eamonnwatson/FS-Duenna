@@ -34,8 +34,6 @@ namespace EW.Duenna
         private List<ITracker> trackers;
 
         public bool IsStarted { get; private set; } = false;
-        public bool Aborted { get; private set; } = false;
-        public bool Crashed { get; private set; } = false;
         public bool AutoBaton { get; set; } = false;
         public bool DisableAP { get; set; } = false;
         public Version DuennaVersion { get; private set; }
@@ -77,11 +75,9 @@ namespace EW.Duenna
         public void AddTracker(ITracker tracker)
             => trackers.Add(tracker);
 
-        public void EndBaton(FSData data, FlightStatus status, bool crashed, bool aborted, EnrouteData eData)
+        public void EndBaton(FSData data, FlightStatus status, EnrouteData eData)
         {
             IsStarted = false;
-            Aborted = aborted;
-            Crashed = crashed;
 
             // force a current closest airport
             var airport = airportFinder.FindClosestAirport(data.Aircraft.Position, data.Simulator.SimulatorVersion, true);
@@ -100,7 +96,7 @@ namespace EW.Duenna
 
             if (SimConfigDiff.Length > 0)
             {
-                if (status < FlightStatus.INVALID)
+                if (status < FlightStatus.CAUTION)
                     status = FlightStatus.CAUTION;
 
                 LogError(data, $"Flight Simulator Config file appears to have been altered [Last Written:{data.Simulator.SimulatorVersion.SimulatorConfig.ConfigFile.LastWriteTimeUtc.ToLongString()}]");
@@ -108,21 +104,15 @@ namespace EW.Duenna
 
             if (AircraftConfigDiff.Length > 0)
             {
-                if (status < FlightStatus.INVALID)
+                if (status < FlightStatus.CAUTION)
                     status = FlightStatus.CAUTION;
 
                 LogError(data, $"Aircraft.CFG file appears to have been altered [Last Written:{data.Aircraft.AircraftConfig.ConfigFileLastWriteTimeUtc.ToLongString()}]");
             }
 
-            if (Aborted)
-                status = FlightStatus.INVALID;
-
             FlightStatus = status;
 
-            foreach (var item in trackers)
-            {
-                item.StopTrackingAysnc(data, FlightStatus);
-            }
+            trackers.ForEach(a => a.StopTrackingAysnc(data, airport, FlightStatus));
 
             EndLocation = new Location()
             {
@@ -166,10 +156,7 @@ namespace EW.Duenna
 
         public void LogPoint(FSData data)
         {
-            foreach (var item in trackers)
-            {
-                item.SendTrackingPoint(data);
-            }
+            trackers.ForEach(a => a.SendTrackingPointAsync(data));
 
             if ((DateTime.UtcNow - listLastPointDateTime).TotalSeconds >= 1)
             {
@@ -250,8 +237,6 @@ namespace EW.Duenna
             sb.Append(EnrouteData.FlightDistance.TotalNauticalMiles.ToString("N1"));
             sb.Append(EnrouteData.FlightTime.TotalMilliseconds.ToString("N1"));
             sb.Append(FlightStatus);
-            sb.Append(Aborted);
-            sb.Append(Crashed);
 
             using (var sha1 = SHA1.Create())
             {
@@ -263,12 +248,9 @@ namespace EW.Duenna
 
         public void StartBaton(FSData data)
         {
-            foreach (var item in trackers)
-            {
-                item.StartTrackingAsync(data);
-            }
-
             var airport = airportFinder.FindClosestAirport(data.Aircraft.Position, data.Simulator.SimulatorVersion, true);
+
+            trackers.ForEach(a => a.StartTrackingAsync(data, airport));
 
             StartingAircraftConfig = data.Aircraft.AircraftConfig.ConfigFileContents;
             StartingSimConfig = data.Simulator.SimulatorVersion.SimulatorConfig.ConfigFileContents;

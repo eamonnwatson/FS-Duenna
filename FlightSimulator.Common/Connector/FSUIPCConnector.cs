@@ -77,6 +77,12 @@ namespace EW.FlightSimulator.Common.Connector
         Offset<ushort> ofpressure               = new Offset<ushort>("~monitor", 0x0EC6); // millibars              - Pressure (QNH) (#/16) (mb * 16)
         Offset<ushort> ofsurfaceTurbuluence     = new Offset<ushort>("~monitor", 0x0F76);  // 0 - 255 scale         - Surface wind turbulence (0-255?)
         Offset<ushort> ofsurfaceGusts           = new Offset<ushort>("~monitor", 0x0F78);  // knots                 - Surface wind gusts (NZ=gusts enabled)
+
+        Offset<double> ofe1ff                   = new Offset<double>("~monitor", 0x0918); //                        - Engine 1 Fuel Flow (PPH)
+        Offset<double> ofe2ff                   = new Offset<double>("~monitor", 0x09B0); //                        - Engine 2 Fuel Flow (PPH)
+        Offset<double> ofe3ff                   = new Offset<double>("~monitor", 0x0A48); //                        - Engine 3 Fuel Flow (PPH)
+        Offset<double> ofe4ff                   = new Offset<double>("~monitor", 0x0AE0); //                        - Engine 4 Fuel Flow (PPH)
+
         Offset<short> ofGForce                  = new Offset<short>("~monitor", 0x11BA); //                         - G Force (#/625)
         Offset<byte> oftod                      = new Offset<byte>("~monitor", 0x115E); // READ ONLY                - Time of Day Indicator (1=Day, 2=Dusk/Dawn, 4=Night)
         Offset<uint> ofcurrentMach              = new Offset<uint>("~monitor", 0x11C6); // READ ONLY                - Mach speed (#/20480)
@@ -426,7 +432,7 @@ namespace EW.FlightSimulator.Common.Connector
                 .AddSpeeds(Velocity.FromMetresPS(ofcurrentGS.Value / 65536D), ofcurrentTAS.Value / 128D, ofcurrentIAS.Value / 128D, ofcurrentBPA.Value / 128D, Velocity.FromMetresPS(ofcurrentVS.Value / 256D), Velocity.FromMach(ofcurrentMach.Value / 20480D))
                 .AddOrientation(ofcurrentHDG.Value * 360D / (65536D * 65536D), ofcurrentMagVar.Value * 360D / 65536D, ofcurrentPitch.Value * 360D / (65536D * 65536D), ofcurrentBank.Value * 360D / (65536D * 65536D), ofGForce.Value / 625D)
                 .AddEngines(ofengineCount.Value, (EngineType)ofengineType.Value)
-                .AddWeights(Mass.FromKilograms(payload.FuelWeightKgs), Mass.FromKilograms(payload.AircraftWeightKgs))
+                .AddWeights(Mass.FromKilograms(payload.FuelWeightKgs), Mass.FromKilograms(payload.AircraftWeightKgs), Mass.FromPounds(ofe1ff.Value + ofe2ff.Value + ofe3ff.Value + ofe4ff.Value))
                 .AddAutopilot(ofapAvail.Value.IsTrue(), ofMonitorAP.Value.IsTrue(), ofMonitorAT.Value.IsTrue() || ofMonitorATM.Value.IsTrue())
                 .Build();
 

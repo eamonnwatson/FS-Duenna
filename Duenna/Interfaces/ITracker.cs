@@ -11,10 +11,8 @@ namespace EW.Duenna.Interfaces
 {
     public interface ITracker
     {
-        Task SendTrackingPoint(FSData data);
-        Task SendValidationImageAsync(Image image);
-        Task SendValidationTextAsync(Image image);
-        Task StartTrackingAsync(FSData data);
-        Task StopTrackingAysnc(FSData data, FlightStatus status);
+        Task SendTrackingPointAsync(FSData data);
+        Task<string> StartTrackingAsync(FSData data, Airport closest);
+        Task StopTrackingAysnc(FSData data, Airport closest, FlightStatus status);
     }
 }

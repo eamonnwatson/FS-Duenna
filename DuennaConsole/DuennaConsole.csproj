@@ -59,6 +59,10 @@
       <Project>{D23B32C5-FBC0-4832-AFCF-F2B36B797332}</Project>
       <Name>FlightSimulator.Common</Name>
     </ProjectReference>
+    <ProjectReference Include="..\FSDuennaTracker\FSDuennaTracker.csproj">
+      <Project>{1312246E-9C09-4A39-AE07-3AF0893024EB}</Project>
+      <Name>FSDuennaTracker</Name>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

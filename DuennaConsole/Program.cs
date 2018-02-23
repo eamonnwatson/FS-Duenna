@@ -1,5 +1,6 @@
 ﻿using EW.Duenna;
 using EW.FlightSimulator.Common.Connector;
+using FSDuennaTracker;
 using System;
 using System.Collections.Generic;
 using System.Drawing.Imaging;
@@ -23,10 +24,9 @@ namespace EW.DuennaConsole
         
         static void StartFS()
         {
-
             var fs = new FSUIPCConnector();
             var duennaMonitor = new Duenna.Monitor(fs, new Version(3,0,0,0));
-
+            //duennaMonitor.AddTracker(tracker);
 
             lastPoint = DateTime.UtcNow;
 

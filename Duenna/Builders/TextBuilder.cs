@@ -1,4 +1,5 @@
-﻿using EW.Duenna.Interfaces;
+﻿using EW.Duenna.Enums;
+using EW.Duenna.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -93,7 +94,7 @@ namespace EW.Duenna.Builders
             sb.AppendLine($"  Roll count / Time :        {baton.EnrouteData.InvertedCount:N0} / {baton.EnrouteData.InvertedTime:hh\\:mm\\:ss}");
             sb.AppendLine($"  Overspeed Count / Time :   {baton.EnrouteData.OverspeedCount:N0} / {baton.EnrouteData.OverspeedTime:hh\\:mm\\:ss}");
             sb.AppendLine($"  Mach Time :                {baton.EnrouteData.MachTime:hh\\:mm\\:ss}");
-            sb.AppendLine($"  Flight aborted :           {(baton.Aborted ? "YES" : "NO")}");
+            sb.AppendLine($"  Flight aborted :           {(baton.FlightStatus == FlightStatus.ABORTED ? "YES" : "NO")}");
             sb.AppendLine($"  Error count :              {baton.Errors.Count:N0} Error(s)");
             sb.AppendLine("");
 
@@ -145,7 +146,7 @@ namespace EW.Duenna.Builders
                 sb.AppendLine(OutputFlightPoint(item));
             }
             
-            if (baton.Crashed)
+            if (baton.FlightStatus == FlightStatus.CRASHED)
             {
                 sb.AppendLine("");
                 sb.AppendLine("CRASHED-POINTS:");
@@ -215,17 +216,21 @@ namespace EW.Duenna.Builders
 
         private string OutputFlightStatus()
         {
-            if (baton.Crashed)
-                return "CRASHED";
-            else if (baton.Aborted)
-                return "ABORTED FLIGHT";
-            else if (baton.FlightStatus == Enums.FlightStatus.VALID)
-                return "VALID FLIGHT";
-            else if (baton.FlightStatus == Enums.FlightStatus.CAUTION)
-                return "POSSIBLE VIOLATION";
-
-            return "INVALID FLIGHT";
-
+            switch (baton.FlightStatus)
+            {
+                case FlightStatus.VALID:
+                    return "VALID FLIGHT";
+                case FlightStatus.CAUTION:
+                    return "POSSIBLE VIOLATION";
+                case FlightStatus.ABORTED:
+                    return "ABORTED FLIGHT";
+                case FlightStatus.CRASHED:
+                    return "CRASHED";
+                case FlightStatus.INVALID:
+                default:
+                    return "INVALID FLIGHT";
+            }
+            
         }
 
         private string OutputFlightPoint(FlightPoint item)
