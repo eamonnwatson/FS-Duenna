@@ -15,6 +15,12 @@ namespace FSDuennaTracker
     public class FSDuennaComTracker : ITracker
     {
         private const string SERVER_URL = "http://fs-duenna.com/flights/";
+        private const int REALTIMEPOSITION_INTERVAL = 2500;
+        private const int TRACKING_INTERVAL = 120;
+
+        private DateTime realtimeposition;
+        private DateTime trackingtime;
+        private int positionCounter;
 
         public string Username { get; set; }
         public string Password { get; set; }
@@ -36,7 +42,42 @@ namespace FSDuennaTracker
 
         public async Task SendTrackingPointAsync(FSData data)
         {
-            throw new NotImplementedException();
+            if (string.IsNullOrWhiteSpace(Flight_ID) || !RealTimeTracking)
+                return;
+            
+            await RealTimePosition(data);
+
+            var dateDiff = DateTime.UtcNow - trackingtime;
+            positionCounter++;
+
+            var urlParams = new Dictionary<string, string>()
+            {
+                { "id", Flight_ID },
+                { "loc", data.Aircraft.Position.Long.DecimalDegrees.ToString("0.000000")
+                            + "," + data.Aircraft.Position.Lat.DecimalDegrees.ToString("0.000000")
+                            + "," + data.Aircraft.TrueAltitude.TotalFeet.ToString("0.000000")
+                            + "," + data.Aircraft.Heading.ToString("0.000000")
+                            + "," + data.Aircraft.VerticalSpeed.TotalFPM.ToString("0.000000")
+                            + "," + data.Aircraft.IndicatedAirspeed.TotalKnots.ToString("0.000000")
+                            + "," + data.Aircraft.GroundSpeed.TotalKnots.ToString("0.000000")
+                            + "," + (data.Aircraft.OnGround ? "1" : "0")
+                            + "," + data.Aircraft.FuelWeight.TotalPounds.ToString("0.000000")
+                            + "," + data.Aircraft.FuelFlow.TotalPounds.ToString("0.000000") },
+                { "c", positionCounter.ToString() },
+                { "wx", data.Weather.WindSpeed.TotalKnots.ToString("0.000000")
+                            + "," + data.Weather.WindDirection.ToString("0.000000") }
+            };
+
+            var url = SERVER_URL + "DataFlightTrack.php?";
+            url += GetURL(urlParams);
+
+            using (var http = new HttpClient())
+            {
+                var retVal = await http.GetStringAsync(url);
+
+                if (string.IsNullOrWhiteSpace(retVal))
+                    throw new TrackingException("Error with flight tracking");
+            }
         }
 
         public async Task<string> StartTrackingAsync(FSData data, Airport closest)
@@ -85,14 +126,11 @@ namespace FSDuennaTracker
             };
 
             var url = SERVER_URL + "DataFlightStart.php?";
-            foreach (var item in urlParams)
-            {
-                url += item.Key + "=" + WebUtility.UrlEncode(item.Value) + "&";
-            }
+            url += GetURL(urlParams);
 
             using (var http = new HttpClient())
             {
-                var retVal = await http.GetStringAsync(url.TrimEnd('&'));
+                var retVal = await http.GetStringAsync(url);
 
                 if (!retVal.Contains("<ok>"))
                     throw new TrackingException("Unable to start flight tracking, server response : " + retVal);
@@ -145,14 +183,11 @@ namespace FSDuennaTracker
             }
 
             var url = SERVER_URL + "DataFlightStop.php?";
-            foreach (var item in urlParams)
-            {
-                url += item.Key + "=" + WebUtility.UrlEncode(item.Value) + "&";
-            }
+            url += GetURL(urlParams);
 
             using (var http = new HttpClient())
             {
-                var retVal = await http.GetStringAsync(url.TrimEnd('&'));
+                var retVal = await http.GetStringAsync(url);
 
                 if (!retVal.Contains("<ok>"))
                     throw new TrackingException("Unable to stop flight tracking, server response : " + retVal);
@@ -186,6 +221,54 @@ namespace FSDuennaTracker
             }
 
             return events;
+        }
+
+        private async Task RealTimePosition(FSData data)
+        {
+            if ((DateTime.UtcNow - realtimeposition).TotalMilliseconds < REALTIMEPOSITION_INTERVAL)
+                return;
+
+            var urlParams = new Dictionary<string, string>()
+            {
+                { "id", Flight_ID },
+                { "loc", data.Aircraft.Position.Long.DecimalDegrees.ToString("0.000000")
+                            + "," + data.Aircraft.Position.Lat.DecimalDegrees.ToString("0.000000")
+                            + "," + data.Aircraft.TrueAltitude.TotalFeet.ToString("0.000000")
+                            + "," + data.Aircraft.Heading.ToString("0.000000")
+                            + "," + data.Aircraft.VerticalSpeed.TotalFPM.ToString("0.000000")
+                            + "," + data.Aircraft.IndicatedAirspeed.TotalKnots.ToString("0.000000")
+                            + "," + data.Aircraft.GroundSpeed.TotalKnots.ToString("0.000000")
+                            + "," + (data.Aircraft.OnGround ? "1" : "0")
+                            + "," + data.Aircraft.Pitch
+                            + "," + data.Aircraft.Bank }
+            };
+
+            var url = "http://live.fs-duenna.com/track/PositionUpdate.php?";
+
+            url += GetURL(urlParams);
+
+            using (var http = new HttpClient())
+            {
+                var retVal = await http.GetStringAsync(url);
+
+                if (string.IsNullOrWhiteSpace(retVal))
+                    throw new TrackingException("Error Logging RealTime Position");
+
+            }
+
+            realtimeposition = DateTime.UtcNow;
+        }
+
+        private string GetURL(IDictionary<string, string> parameters)
+        {
+            var url = string.Empty;
+
+            foreach (var item in parameters)
+            {
+                url += item.Key + "=" + WebUtility.UrlEncode(item.Value) + "&";
+            }
+
+            return url.TrimEnd('&');
         }
     }
 }
