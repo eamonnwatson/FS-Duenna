@@ -98,6 +98,7 @@
     <Compile Include="Builders\TextBuilder.cs" />
     <Compile Include="States\StateConstructorData.cs" />
     <Compile Include="States\StateFactory.cs" />
+    <Compile Include="TrackingException.cs" />
     <Compile Include="Util\Diff.cs" />
     <Compile Include="Util\Extensions.cs" />
     <Compile Include="Util\LimitedStack.cs" />

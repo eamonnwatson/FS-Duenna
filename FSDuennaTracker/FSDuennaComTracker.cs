@@ -9,6 +9,7 @@ using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
 using System.Net;
+using EW.Duenna;
 
 namespace FSDuennaTracker
 {
@@ -48,6 +49,9 @@ namespace FSDuennaTracker
             await RealTimePosition(data);
 
             var dateDiff = DateTime.UtcNow - trackingtime;
+            if ((dateDiff).TotalSeconds < TRACKING_INTERVAL)
+                return;
+
             positionCounter++;
 
             var urlParams = new Dictionary<string, string>()
@@ -78,6 +82,8 @@ namespace FSDuennaTracker
                 if (string.IsNullOrWhiteSpace(retVal))
                     throw new TrackingException("Error with flight tracking");
             }
+
+            trackingtime = DateTime.UtcNow;
         }
 
         public async Task<string> StartTrackingAsync(FSData data, Airport closest)
@@ -144,7 +150,7 @@ namespace FSDuennaTracker
             return flightID;
         }
 
-        public async Task StopTrackingAysnc(FSData data, Airport closest, FlightStatus status)
+        public async Task StopTrackingAsync(FSData data, Airport closest, FlightStatus status)
         {
             if (string.IsNullOrWhiteSpace(Flight_ID))
                 return;
@@ -221,6 +227,109 @@ namespace FSDuennaTracker
             }
 
             return events;
+        }
+
+        public async Task<IEnumerable<string>> GetTeams()
+        {
+            var teams = new List<string>();
+
+            using (var http = new HttpClient())
+            {
+                var data = await http.GetStringAsync(SERVER_URL + "DataTeamList.php");
+
+                var lines = data.Split('\n');
+                foreach (var item in lines)
+                {
+                    item.Replace('\r', '\0');
+                    if (item.Contains("EOF"))
+                    {
+                        var team = item.Split('\t');
+                        if (team.Count() > 1)
+                        {
+                            teams.Add(team[1]);
+                        }
+                    }
+                }
+            }
+
+            return teams;
+        }
+
+        public async Task<Tuple<string, string>> CreateEvent(string eventName, bool eventPrivate)
+        {
+            if (string.IsNullOrWhiteSpace(Username))
+                throw new InvalidOperationException("Username has not been set");
+
+            if (string.IsNullOrWhiteSpace(Password))
+                throw new InvalidOperationException("Password has not been set");
+
+            var urlParams = new Dictionary<string, string>()
+            {
+                { "user", Username },
+                { "pass", Password },
+                { "name", eventName },
+                { "private", eventPrivate ? "1" : "0" },
+            };
+
+            var url = SERVER_URL + "DataEventCreate.php?";
+            url += GetURL(urlParams);
+
+            using (var http = new HttpClient())
+            {
+                var retVal = await http.GetStringAsync(url);
+
+                if (!retVal.Contains("<loginok>"))
+                    throw new TrackingException("Invalid username / password");
+
+                if (!retVal.Contains("<eventok>"))
+                    throw new TrackingException("Invalid Event Name");
+
+                var eventURL = retVal.Substring(retVal.IndexOf("<eventurl>") + 10);
+                eventURL = eventURL.Substring(0, eventURL.IndexOf("</eventurl>"));
+
+                var eventhash = retVal.Substring(retVal.IndexOf("<eventhash>") + 11);
+                eventhash = eventhash.Substring(0, eventhash.IndexOf("</eventhash>"));
+
+                return Tuple.Create(eventhash, eventURL);
+            }
+
+        }
+
+        public async Task CreateUser(string username, string password, string email)
+        {
+
+            if (string.IsNullOrWhiteSpace(username))
+                throw new InvalidOperationException("Username has not been set");
+
+            if (string.IsNullOrWhiteSpace(password))
+                throw new InvalidOperationException("Password has not been set");
+
+            if (string.IsNullOrWhiteSpace(email))
+                throw new InvalidOperationException("Email Address has not been set");
+
+            var urlParams = new Dictionary<string, string>()
+            {
+                { "user", username },
+                { "pass", password },
+                { "email", email },
+            };
+
+            var url = SERVER_URL + "DataUserAdd.php?";
+            url += GetURL(urlParams);
+
+            using (var http = new HttpClient())
+            {
+                var retVal = await http.GetStringAsync(url);
+
+                if (!retVal.Contains("<ok>"))
+                    throw new TrackingException("Error Creating User : " + retVal);
+
+                if (string.IsNullOrWhiteSpace(retVal))
+                    throw new TrackingException("Error Creating User. No Server Response");
+
+                Username = username;
+                Password = password;
+            }
         }
 
         private async Task RealTimePosition(FSData data)

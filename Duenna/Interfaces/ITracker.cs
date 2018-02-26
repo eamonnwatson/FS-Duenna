@@ -13,6 +13,6 @@ namespace EW.Duenna.Interfaces
     {
         Task SendTrackingPointAsync(FSData data);
         Task<string> StartTrackingAsync(FSData data, Airport closest);
-        Task StopTrackingAysnc(FSData data, Airport closest, FlightStatus status);
+        Task StopTrackingAsync(FSData data, Airport closest, FlightStatus status);
     }
 }

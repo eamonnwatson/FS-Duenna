@@ -112,7 +112,7 @@ namespace EW.Duenna
 
             FlightStatus = status;
 
-            trackers.ForEach(a => a.StopTrackingAysnc(data, airport, FlightStatus));
+            trackers.ForEach(a => a.StopTrackingAsync(data, airport, FlightStatus));
 
             EndLocation = new Location()
             {
