@@ -9,10 +9,16 @@
   DataContext="{Binding Source={StaticResource Locator}, Path=ViewModelName}"
 */
 
+using Duenna.WPF.Design;
+using Duenna.WPF.Interfaces;
+using Duenna.WPF.Services;
+using EW.Duenna;
+using EW.Duenna.Interfaces;
+using EW.FlightSimulator.Common.Connector;
+using EW.FlightSimulator.Common.Interfaces;
 using GalaSoft.MvvmLight;
 using GalaSoft.MvvmLight.Ioc;
 using Microsoft.Practices.ServiceLocation;
-using Duenna.WPF.Model;
 
 namespace Duenna.WPF.ViewModel
 {
@@ -31,11 +37,14 @@ namespace Duenna.WPF.ViewModel
 
             if (ViewModelBase.IsInDesignModeStatic)
             {
-                SimpleIoc.Default.Register<IDataService, Design.DesignDataService>();
+                SimpleIoc.Default.Register<IDialogService, DesignDialogService>();
+                SimpleIoc.Default.Register<IMonitor, DesignMonitor>();
             }
             else
             {
-                SimpleIoc.Default.Register<IDataService, DataService>();
+                SimpleIoc.Default.Register<IDialogService, DialogService>();
+                SimpleIoc.Default.Register<IFlightSimConnector>(() => new FSUIPCConnector());
+                SimpleIoc.Default.Register<IMonitor>(() => new Monitor(SimpleIoc.Default.GetInstance<IFlightSimConnector>(), System.Reflection.Assembly.GetExecutingAssembly().GetName(false).Version));
             }
 
             SimpleIoc.Default.Register<MainViewModel>();
@@ -60,6 +69,8 @@ namespace Duenna.WPF.ViewModel
         /// </summary>
         public static void Cleanup()
         {
+            var monitor = SimpleIoc.Default.GetInstance<IMonitor>();
+            monitor.Stop();
         }
     }
 }

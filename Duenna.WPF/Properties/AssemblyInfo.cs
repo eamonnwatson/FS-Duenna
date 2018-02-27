@@ -7,12 +7,12 @@ using System.Windows;
 // General Information about an assembly is controlled through the following 
 // set of attributes. Change these attribute values to modify the information
 // associated with an assembly.
-[assembly: AssemblyTitle("Duenna.WPF")]
-[assembly: AssemblyDescription("")]
+[assembly: AssemblyTitle("Duenna")]
+[assembly: AssemblyDescription("Flight Simulator Monitoring Application for Round The World Race")]
 [assembly: AssemblyConfiguration("")]
-[assembly: AssemblyProduct("Duenna.WPF")]
-[assembly: AssemblyCompany("")]
-[assembly: AssemblyCopyright("Copyright ©  2017")]
+[assembly: AssemblyProduct("Flight Simulator Duenna")]
+[assembly: AssemblyCompany("Eamonn Watson")]
+[assembly: AssemblyCopyright("Copyright ©Eamonn Watson 2018")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 
@@ -51,5 +51,7 @@ using System.Windows;
 // You can specify all the values or you can default the Build and Revision Numbers 
 // by using the '*' as shown below:
 // [assembly: AssemblyVersion("1.0.*")]
-[assembly: AssemblyVersion("0.0.0.1")]
-[assembly: AssemblyFileVersion("0.0.0.1")]
+[assembly: AssemblyVersion("3.0.0.0")]
+[assembly: AssemblyFileVersion("3.0.0.0")]
+[assembly: Guid("a12035c8-687f-4ca2-b3a3-0ecce3bb2428")]
+

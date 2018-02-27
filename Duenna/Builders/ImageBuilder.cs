@@ -180,12 +180,12 @@ namespace EW.Duenna.Builders
 
             graphics.DrawString($"Created by FS-Duenna v{baton.DuennaVersion} / {DateTime.UtcNow.ToLongString()} / © Eamonn Watson", copyFont, foreground, 4, IMAGE_HEIGHT - 12);
 
-            if (baton.Aborted)
+            if (baton.FlightStatus == Enums.FlightStatus.ABORTED)
             {
                 graphics.DrawRectangle(new Pen(borderFailed, 2), 1, 1, IMAGE_WIDTH - 2, IMAGE_HEIGHT - 2);
                 graphics.DrawString("ABORTED FLIGHT", resultFont, textFailed, RIGHT_TEXT_VALUES, TOP_HEADER_SECTION_2 + (12 * 4));
             }
-            else if (baton.Crashed)
+            else if (baton.FlightStatus == Enums.FlightStatus.CRASHED)
             {
                 graphics.DrawRectangle(new Pen(borderFailed, 2), 1, 1, IMAGE_WIDTH - 2, IMAGE_HEIGHT - 2);
                 graphics.DrawString("CRASHED", resultFont, textFailed, RIGHT_TEXT_VALUES, TOP_HEADER_SECTION_2 + (12 * 4));

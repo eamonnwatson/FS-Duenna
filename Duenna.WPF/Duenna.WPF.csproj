@@ -35,6 +35,9 @@
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
+  <PropertyGroup>
+    <ApplicationIcon>Duenna.ico</ApplicationIcon>
+  </PropertyGroup>
   <ItemGroup>
     <Reference Include="GalaSoft.MvvmLight, Version=5.3.0.19026, Culture=neutral, PublicKeyToken=e7570ab207bcb616, processorArchitecture=MSIL">
       <HintPath>..\packages\MvvmLightLibs.5.3.0.0\lib\net45\GalaSoft.MvvmLight.dll</HintPath>
@@ -71,10 +74,11 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
-    <Compile Include="Design\DesignDataService.cs" />
-    <Compile Include="Model\DataItem.cs" />
-    <Compile Include="Model\DataService.cs" />
-    <Compile Include="Model\IDataService.cs" />
+    <Compile Include="Design\DesignMonitor.cs" />
+    <Compile Include="Design\DesignDialogService.cs" />
+    <Compile Include="Interfaces\ICloseable.cs" />
+    <Compile Include="Interfaces\IDialogService.cs" />
+    <Compile Include="Services\DialogService.cs" />
     <Compile Include="ViewModel\MainViewModel.cs" />
     <Compile Include="ViewModel\ViewModelLocator.cs" />
     <Page Include="MainWindow.xaml">
@@ -126,6 +130,20 @@
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Resources\DuennaIcon25x25.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Duenna.ico" />
+  </ItemGroup>
+  <ItemGroup />
+  <ItemGroup>
+    <ProjectReference Include="..\Duenna\Duenna.csproj">
+      <Project>{96BDEC40-C928-429A-99C9-696EEDDD8890}</Project>
+      <Name>Duenna</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\FlightSimulator.Common\FlightSimulator.Common.csproj">
+      <Project>{D23B32C5-FBC0-4832-AFCF-F2B36B797332}</Project>
+      <Name>FlightSimulator.Common</Name>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

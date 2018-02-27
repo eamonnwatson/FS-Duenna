@@ -17,7 +17,7 @@ using System.Threading.Tasks;
 
 namespace EW.Duenna
 {
-    public class Monitor
+    public class Monitor : IMonitor
     {
         private AirportFinder airportFinder;
         private Baton baton;

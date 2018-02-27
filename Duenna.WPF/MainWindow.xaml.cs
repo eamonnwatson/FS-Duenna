@@ -1,4 +1,6 @@
 ﻿using System.Windows;
+using System.Windows.Input;
+using Duenna.WPF.Interfaces;
 using Duenna.WPF.ViewModel;
 
 namespace Duenna.WPF
@@ -6,7 +8,7 @@ namespace Duenna.WPF
     /// <summary>
     /// Interaction logic for MainWindow.xaml
     /// </summary>
-    public partial class MainWindow : Window
+    public partial class MainWindow : Window, ICloseable
     {
         /// <summary>
         /// Initializes a new instance of the MainWindow class.
@@ -16,5 +18,15 @@ namespace Duenna.WPF
             InitializeComponent();
             Closing += (s, e) => ViewModelLocator.Cleanup();
         }
+
+        private void Window_MouseDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.ChangedButton == MouseButton.Left)
+                DragMove();
+        }
+
+        private void MinimizeButton_Click(object sender, RoutedEventArgs e)
+            => WindowState = WindowState.Minimized;
+        
     }
 }
