@@ -90,10 +90,8 @@
                       29.2804,25.7911L 27.5314,21.8628 Z M 34.3394,29.7781C 29.7985,31.7998 27.7564,37.1198 29.7781,41.6606C 31.7998,46.2015 37.1198,48.2436 
                       41.6606,46.2219C 46.2015,44.2002 48.2436,38.8802 46.2219,34.3394C 44.2002,29.7985 38.8802,27.7564 34.3394,29.7781 Z " Stretch="Fill" />
             </Button>
-            <Button Height="25" Width="30" Content="0" FontFamily="Marlett" FontSize="18.667" VerticalContentAlignment="Center" 
-                    HorizontalContentAlignment="Center" ToolTip="Minimize" Style="{DynamicResource NavButton}" />
-            <Button Height="25" Width="30" Content="r" FontFamily="Marlett" FontSize="18.667" VerticalContentAlignment="Center" 
-                    HorizontalContentAlignment="Center" ToolTip="Close Application" Style="{DynamicResource NavButton}" />
+            <Button x:Name="MinimizeButton" Height="25" Width="30" Style="{DynamicResource MinimizeButton}" ToolTip="Minimize" HorizontalAlignment="Right" VerticalAlignment="Center" />
+            <Button x:Name="CloseButton" Height="25" Width="30" Style="{StaticResource CloseButton}" ToolTip="Close Application" HorizontalAlignment="Right" VerticalAlignment="Center" />
         </StackPanel>
 
         <Grid Margin="0" Grid.Row="1">
@@ -168,24 +166,5 @@
             <TextBlock Margin="0,2.633" Grid.Row="4" FontSize="13.333" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="0,0,5,0" />
         </Grid>
 
-        <Grid Grid.Row="1" Grid.RowSpan="3" Width="473" Height="360" Background="{DynamicResource Background}" Visibility="Hidden">
-            <CheckBox Content="Always on Top" HorizontalAlignment="Left" Height="25" Margin="10,43.62,0,0" VerticalAlignment="Top" Width="121" Style="{DynamicResource checkBox}"/>
-            <CheckBox Content="Connect to FS Automatically" HorizontalAlignment="Left" Height="25" Margin="10,73.62,0,0" VerticalAlignment="Top" Width="184" Style="{DynamicResource checkBox}"/>
-            <Label Content="General" HorizontalAlignment="Left" Margin="10,10,0,0" VerticalAlignment="Top" FontWeight="Bold" FontSize="14"/>
-            <CheckBox Content="Monitor Pressure Altitude" HorizontalAlignment="Left" Height="25" Margin="232,43.62,0,0" VerticalAlignment="Top" Width="175" Style="{DynamicResource checkBox}"/>
-            <Label Content="Rules" HorizontalAlignment="Left" Margin="232,10,0,0" VerticalAlignment="Top" FontWeight="Bold" FontSize="14"/>
-            <Label Content="Flight Tracking" HorizontalAlignment="Left" Margin="10,103.62,0,0" VerticalAlignment="Top" FontWeight="Bold" FontSize="14"/>
-            <CheckBox Content="Enable Online Tracking" HorizontalAlignment="Left" Height="25" Margin="10,137.24,0,0" VerticalAlignment="Top" Width="184" Style="{DynamicResource checkBox}"/>
-            <CheckBox Content="Keep Flight Tracking Private" HorizontalAlignment="Left" Height="25" Margin="232,137.24,0,0" VerticalAlignment="Top" Width="184" Style="{DynamicResource checkBox}"/>
-            <TextBox HorizontalAlignment="Left" Height="23" Margin="99,171.24,0,0" TextWrapping="Wrap" Text="TextBox" VerticalAlignment="Top" Width="308"/>
-            <Label Content="Username:" HorizontalAlignment="Left" Height="23" Margin="10,167.24,0,0" VerticalAlignment="Top" Width="84"/>
-            <Label Content="Password:" HorizontalAlignment="Left" Height="23" Margin="10,195.24,0,0" VerticalAlignment="Top" Width="84"/>
-            <TextBox HorizontalAlignment="Left" Height="23" Margin="99,199.24,0,0" TextWrapping="Wrap" Text="TextBox" VerticalAlignment="Top" Width="308"/>
-            <ComboBox HorizontalAlignment="Left" Margin="99,227.24,0,0" VerticalAlignment="Top" Width="308"/>
-            <ComboBox HorizontalAlignment="Left" Margin="99,254.2,0,0" VerticalAlignment="Top" Width="308"/>
-            <Label Content="Team:" HorizontalAlignment="Left" Height="23" Margin="10,223.24,0,0" VerticalAlignment="Top" Width="84"/>
-            <Label Content="Event:" HorizontalAlignment="Left" Height="23" Margin="10,251.24,0,0" VerticalAlignment="Top" Width="84"/>
-
-        </Grid>
     </Grid>
 </Window>

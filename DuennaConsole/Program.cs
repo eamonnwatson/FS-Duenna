@@ -1,6 +1,5 @@
 ﻿using EW.Duenna;
 using EW.FlightSimulator.Common.Connector;
-using FSDuennaTracker;
 using System;
 using System.Collections.Generic;
 using System.Drawing.Imaging;

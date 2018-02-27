@@ -7,7 +7,7 @@
     <ProjectGuid>{1312246E-9C09-4A39-AE07-3AF0893024EB}</ProjectGuid>
     <OutputType>Library</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>FSDuennaTracker</RootNamespace>
+    <RootNamespace>EW.Duenna.FSDuennaTracker</RootNamespace>
     <AssemblyName>FSDuennaTracker</AssemblyName>
     <TargetFrameworkVersion>v4.5</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
