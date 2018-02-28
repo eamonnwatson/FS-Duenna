@@ -4,6 +4,7 @@ using EW.FlightSimulator.Common.Data;
 using EW.FlightSimulator.Common.Interfaces;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Drawing;
 using System.Linq;
 using System.Text;

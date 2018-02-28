@@ -134,6 +134,7 @@ namespace EW.FlightSimulator.AirportFinder
             lock (lockFinder)
             {
                 var sw = new Stopwatch();
+                sw.Start();
 
                 // If the airport list is empty or the version asked for is different then the one loaded, load the airports.
                 // Will load FSX airport list if the version of flightsim is unrecognized.
@@ -147,6 +148,9 @@ namespace EW.FlightSimulator.AirportFinder
                     //lastAirport.Distance = position.DistanceTo(lastAirport.Position);
                     //lastAirport.Bearing = position.BearingTo(lastAirport.Position);
                     //lastAirport.DirectionFrom = position.DirectionFrom(lastAirport.Bearing);
+                    msLastRun = sw.ElapsedMilliseconds;
+                    sw.Stop();
+
                     return lastAirport;
                 }
 
@@ -160,10 +164,7 @@ namespace EW.FlightSimulator.AirportFinder
                 // records, there was no appreciable gain.
                 //Parallel.ForEach(airportList, a => a.Distance = a.Position.DistanceTo(position));
                 //airportList.ForEach(a => a.Distance = a.Position.DistanceTo(position));
-                airportList.ForEach(a => 
-                {
-                    distances[a] = a.Position.DistanceTo(position);
-                });
+                airportList.ForEach(a => { distances[a] = a.Position.DistanceTo(position); });
 
 
                 // sort the list by distance.

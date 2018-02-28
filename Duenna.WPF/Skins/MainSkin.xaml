@@ -4,6 +4,7 @@
     
     <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
     <converter:StatusToStyleConverter x:Key="StatusToStyleConverter" />
+    <converter:BoolToStyleConverter x:Key="BoolToStyleConverter" />
 
     <Color x:Key="BackgroundColor">#FF2D2D30</Color>
     <Color x:Key="ForegroundColor">#FFF4F4F5</Color>
@@ -51,8 +52,6 @@
         <Setter Property="Foreground" Value="{StaticResource Foreground}" />
         <Setter Property="BorderBrush" Value="{StaticResource Foreground}"/>
     </Style>
-
-   
 
     <Style x:Key="InitialButton" TargetType="{x:Type Button}">
         <Setter Property="FrameworkElement.OverridesDefaultStyle" Value="True" />
@@ -641,8 +640,13 @@
                             </VisualStateGroup>
                         </VisualStateManager.VisualStateGroups>
                         <Border x:Name="Hit" Background="{DynamicResource InvalidFill}" BorderBrush="{DynamicResource InvalidBorder}" BorderThickness="1" />
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Content="{Binding Path=Content,RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type ToggleButton}}}"></ContentPresenter>
+                        <ContentPresenter x:Name="ContentPresenter" HorizontalAlignment="Center" VerticalAlignment="Center" Content="{Binding Path=Content,RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type ToggleButton}}}"></ContentPresenter>
                     </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Foreground" Value="#FF333333"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

@@ -7,6 +7,11 @@ using System.Reflection;
 using System;
 using EW.Duenna;
 using EW.Duenna.Enums;
+using EW.FlightSimulator.Common.Connector;
+using System.Collections.Generic;
+using EW.FlightSimulator.Common.Data;
+using EW.FlightSimulator.Common.Units;
+using System.Diagnostics;
 
 namespace Duenna.WPF.ViewModel
 {
@@ -17,9 +22,17 @@ namespace Duenna.WPF.ViewModel
     {
         private const string DIALOG_CAPTION = "FS Duenna";
         private const string CLOSE_DIALOG_TEXT = "Closing Application\r\n\r\nAre you sure you wish to terminate the application?";
+        private const string CONNECT_ERROR_TEXT = "There was an error connecting to Flight Simulator. Please be sure you are using one of the following:\r\n" +
+            "  Microsoft Flight Simulator 2004\r\n  Microsoft Flight Simulator X\r\n  Microosft Flight Simulator X : Steam Edition\r\n  Lockheed Martin Prepar3D v2\r\n  Lockheed Martin Prepar3D v3\r\n  Lockheed Martin Prepar3D v4\r\n\r\n" +
+            "Also please be sure you are using the correct version of FSUIPC (available at http://www.schiratti.com/dowson.html)\r\n  Version 3.999z is required for FS2004\r\n  Version 4.950 is minimum required for FSX/FSX-SE/P3D V2/V3\r\n" + 
+            "  Version 5.1 is minimum required for P3D V4\r\n\r\n" +
+            "Error Message : {0}";
 
         private readonly IMonitor monitor;
         private readonly IDialogService dialog;
+        private readonly DuennaStatus duennaStatusMessages;
+        private Airport departureAirport;
+        private DateTime lastPointUTC;
 
         private string version;
         public string DisplayVersion
@@ -33,6 +46,13 @@ namespace Duenna.WPF.ViewModel
         {
             get { return displayConnect; }
             set { Set(ref displayConnect, value); }
+        }
+
+        private bool displayTake = true;
+        public bool DisplayTake
+        {
+            get { return displayTake; }
+            set { Set(ref displayTake, value); }
         }
 
         private string trackerLocation;
@@ -98,6 +118,20 @@ namespace Duenna.WPF.ViewModel
             set { Set(ref trackerBatonError, value); }
         }
 
+        private string trackerBatonLine2;
+        public string TrackerBatonLine2
+        {
+            get { return trackerBatonLine2; }
+            set { Set(ref trackerBatonLine2, value); }
+        }
+
+        private bool trackerError;
+        public bool TrackerError
+        {
+            get { return trackerError; }
+            set { Set(ref trackerError, value); }
+        }
+
         private string autoBatonText;
         public string AutoBatonText
         {
@@ -161,7 +195,6 @@ namespace Duenna.WPF.ViewModel
             set { Set(ref flightStatus, value); }
         }
 
-
         private bool allowButtons;
         public bool AllowButtons
         {
@@ -169,7 +202,50 @@ namespace Duenna.WPF.ViewModel
             set { Set(ref allowButtons, value); }
         }
 
+        private bool showError;
+        public bool ShowError
+        {
+            get { return showError; }
+            set { Set(ref showError, value); }
+        }
+
+        private string errorMsg;
+        public string ErrorMsg
+        {
+            get { return errorMsg; }
+            set { Set(ref errorMsg, value); }
+        }
+
+        private bool enableAutoBaton;
+        public bool EnableAutoBaton
+        {
+            get { return enableAutoBaton; }
+            set { Set(ref enableAutoBaton, value); }
+        }
+
+        private bool enableBatonWingman;
+        public bool EnableBatonWingman
+        {
+            get { return enableBatonWingman; }
+            set { Set(ref enableBatonWingman, value); }
+        }
+
+        private bool enableAutopilot;
+        public bool EnableAutopilot
+        {
+            get { return enableAutopilot; }
+            set { Set(ref enableAutopilot, value); }
+        }
+
+        private string duennaStatusMessage;
+        public string DuennaStatusMessage
+        {
+            get { return duennaStatusMessage; }
+            set { Set(ref duennaStatusMessage, value); }
+        }
+
         public RelayCommand<ICloseable> CloseCommand { get; private set; }
+        public RelayCommand ConnectCommand { get; private set; }
         public RelayCommand<bool> AutoBatonCommand { get; private set; }
         public RelayCommand<bool> AutopilotCommand { get; private set; }
         
@@ -180,6 +256,7 @@ namespace Duenna.WPF.ViewModel
         {
             monitor = inMonitor;
             dialog = ds;
+            duennaStatusMessages = new DuennaStatus();
 
             VMSetup();
         }
@@ -200,6 +277,7 @@ namespace Duenna.WPF.ViewModel
             DisplayVersion = $"FS Duenna V{ver.Major}";
 
             CloseCommand = new RelayCommand<ICloseable>(CloseWindow);
+            ConnectCommand = new RelayCommand(ConnectToFS);
             AutoBatonCommand = new RelayCommand<bool>(AutoBatonSet);
             AutopilotCommand = new RelayCommand<bool>(AutopilotSet);
 
@@ -211,14 +289,37 @@ namespace Duenna.WPF.ViewModel
             TrackerMaxValues = "NO ACTIVE FLIGHT";
             TrackerOverspeed = "NO ACTIVE FLIGHT";
             TrackerTimeDateUTC = "NO ACTIVE FLIGHT";
-            TrackerBatonError = "NO ACTIVE FLIGHT";
+            TrackerBatonError = "NO ERRORS";
+            ConnectionStatus = "NOT CONNECTED";
             BatonWingmanText = "NONE";
             AutoBatonChecked = false;
-            AutopilotChecked = true;
+            AutopilotChecked = false;
             AllowButtons = false;
 
-            monitor.Start();
-            DisplayConnect = false;
+            DisplayConnect = true;
+            DisplayTake = false;
+
+            EnableAutoBaton = false;
+            EnableAutopilot = false;
+            EnableBatonWingman = false;
+        }
+
+        private void ConnectToFS()
+        {
+            try
+            {
+                monitor.Start();
+                DisplayConnect = false;
+                DisplayTake = true;
+                EnableAutoBaton = true;
+                EnableAutopilot = true;
+                AutopilotChecked = true;
+            }
+            catch (FlightSimulatorException ex)
+            {
+                ShowError = true;
+                ErrorMsg = string.Format(CONNECT_ERROR_TEXT, ex.Message);
+            }
         }
 
         private void AutopilotSet(bool autopilot)
@@ -238,17 +339,44 @@ namespace Duenna.WPF.ViewModel
 
         private void Monitor_DataReceived(object sender, MonitorEventArgs e)
         {
+
             var data = e.Data;
+            var diff = (DateTime.UtcNow - lastPointUTC).TotalMilliseconds;
+            lastPointUTC = DateTime.UtcNow;
 
             TrackerLocation = $"{data.Position.ToString(true, "s", 1)} at {data.Altitude.TotalFeet:N1} ft - {data.GroundSpeed.TotalKnots:N1} kts";
+            TrackerAirportLocation = GetAirport(data.State, data.Position, data.ClosestAirport);
             TrackerAircraft = $"{data.AircraftName} ({data.AircraftEngineCount} {data.AircraftEngineType})";
+            TrackerTimeDateUTC = data.FlightSimDateTime.ToLongString();
+
             Flightsim = data.FlightSimulator;
-            ConnectionStatus = $"CONNECTED TO FSUIPC {data.FSUIPCConnected} ({data.WatchDog} ms)";
+            ConnectionStatus = $"CONNECTED TO FSUIPC {data.FSUIPCConnected} ({diff:N0} ms)";
             DuennaStatus = GetStatus(data.FlightStatus, data.State);
             FlightStatus = data.FlightStatus;
-            TrackerAirportLocation = $"{data.Position.DistanceTo(data.ClosestAirport.Position).TotalNauticalMiles:N1} nm {data.Position.DirectionFrom(data.ClosestAirport.Position)} of {data.ClosestAirport.ICAO} ({data.ClosestAirport.AirportName})";
             AllowButtons = SetButtons();
-            TrackerTimeDateUTC = data.FlightSimDateTime.ToLongString();
+
+            if (data.State >= DuennaState.BATON_RUNNING)
+            {
+                TrackerMaxValues = $"GS: {data.MaxGroundSpeed.TotalKnots:N0} kts / IAS: {data.MaxIndicatedAirSpeed.TotalKnots:N0} kts / ALT: {data.MaxAltitude.TotalFeet:N0} ft / MACH: M{data.MaxMach.TotalMACH:0.00}";
+                TrackerOverspeed = $"{data.NumOverspeed:N0} Times: {data.OverSpeed.TotalMinutes:N0}:{data.OverSpeed.Seconds}";
+                TrackerInverted = $"{data.NumInverted:N0} Times: {data.Inverted.TotalMinutes:N0}:{data.Inverted.Seconds}";
+                TrackerBaton = $"Grabbed: {data.BatonGrabbed:HH:mm:ss} Time: {data.BatonDuration:hh//:mm//:ss} Distance: {data.BatonDistance.TotalNauticalMiles:N1} nm";
+                TrackerBatonError = data.NumBatonErrors == 0 ? "NO ERRORS" : $"({data.NumBatonErrors}) ERROR(S)";
+                if (data.NumBatonErrors > 0)
+                    TrackerError = true;
+            }
+
+        }
+
+        private string GetAirport(DuennaState state, GeoPosition position, Airport closest)
+        {
+            if (departureAirport == null && state == DuennaState.BATON_RUNNING)
+                departureAirport = closest;
+
+            if (departureAirport == null)
+                return $"{position.DistanceTo(closest.Position).TotalNauticalMiles:N1} nm {position.DirectionFrom(closest.Position)} of {closest.ICAO} ({closest.AirportName})";
+
+            return $"Departed from {departureAirport.ICAO} ({departureAirport.AirportName})";
         }
 
         private bool SetButtons()

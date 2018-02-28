@@ -62,7 +62,7 @@ namespace EW.FlightSimulator.Common.Configuration
 
             try
             {
-                AllowEngineDamage = new Config("AllowEngineDamange", parser.ReadValue("REALISM", "AllowEngineDamage"), "true");
+                //AllowEngineDamage = new Config("AllowEngineDamange", parser.ReadValue("REALISM", "AllowEngineDamage"), "true");
                 CrashDetection = new Config("CrashDetection", parser.ReadValue("REALISM", "CrashDetection"), "true");
                 CrashTolerance = new Config("CrashTolerance", parser.ReadValue("REALISM", "CrashTolerance"), "1");
                 General = new Config("General", parser.ReadValue("REALISM", "General"), "1");
@@ -70,15 +70,14 @@ namespace EW.FlightSimulator.Common.Configuration
                 UnlimitedFuel = new Config("UnlimitedFuel", parser.ReadValue("REALISM", "UnlimitedFuel"), "false");
 
 
-                IsValid = AllowEngineDamage.IsValid &&
-                          CrashDetection.IsValid &&
+                IsValid = CrashDetection.IsValid &&
                           CrashTolerance.IsValid &&
                           General.IsValid &&
                           StressDamage.IsValid &&
                           UnlimitedFuel.IsValid;
 
                 Message.Clear();
-                Message.Add(AllowEngineDamage);
+                //Message.Add(AllowEngineDamage);
                 Message.Add(CrashDetection);
                 Message.Add(CrashTolerance);
                 Message.Add(General);

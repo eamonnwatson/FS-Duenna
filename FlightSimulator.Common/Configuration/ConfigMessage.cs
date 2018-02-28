@@ -42,7 +42,7 @@ namespace EW.FlightSimulator.Common.Configuration
             {
                 if (!item.IsValid)
                 {
-                    sb.AppendLine($"{item.Item}: {item.Value} [NOT OK - SHOULD BE {item.ExpectedValue}]");
+                    sb.AppendLine($"  {item.Item}: {item.Value} [NOT OK - SHOULD BE {item.ExpectedValue}]");
                 }
             }
 

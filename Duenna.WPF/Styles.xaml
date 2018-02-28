@@ -17,4 +17,12 @@
         <Setter Property="Stroke" Value="{DynamicResource ValidBorder}" />
     </Style>
 
+    <Style x:Key="ValidText" TargetType="{x:Type TextBlock}">
+        <Setter Property="Foreground" Value="{DynamicResource ValidFill}" />
+    </Style>
+
+    <Style x:Key="InvalidText" TargetType="{x:Type TextBlock}">
+        <Setter Property="Foreground" Value="{DynamicResource InvalidFill}" />
+    </Style>
+
 </ResourceDictionary>
