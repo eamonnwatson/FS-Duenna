@@ -9,9 +9,13 @@
 			 mc:Ignorable="d ignore">
 	
 	<Application.Resources>
-		<!--Global View Model Locator-->
-		<vm:ViewModelLocator x:Key="Locator"
-							 d:IsDataSource="True" />
+			<!--Global View Model Locator-->
+		<ResourceDictionary>
+			<vm:ViewModelLocator x:Key="Locator" d:IsDataSource="True" />
+			<ResourceDictionary.MergedDictionaries>
+				<ResourceDictionary Source="/Styles.xaml"></ResourceDictionary>
+			</ResourceDictionary.MergedDictionaries>
+		</ResourceDictionary>
 	</Application.Resources>
 	
 </Application>

@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace System
 {
-    static class Extensions
+    public static class Extensions
     {
         public static string ToLongString(this DateTime dateTime)
             => dateTime.ToString("yyyy-MM-dd HH:mm:ss");

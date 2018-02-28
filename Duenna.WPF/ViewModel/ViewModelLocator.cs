@@ -38,7 +38,6 @@ namespace Duenna.WPF.ViewModel
             if (ViewModelBase.IsInDesignModeStatic)
             {
                 SimpleIoc.Default.Register<IDialogService, DesignDialogService>();
-                SimpleIoc.Default.Register<IMonitor, DesignMonitor>();
             }
             else
             {

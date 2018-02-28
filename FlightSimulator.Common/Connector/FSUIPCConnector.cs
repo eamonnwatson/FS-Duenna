@@ -411,7 +411,7 @@ namespace EW.FlightSimulator.Common.Connector
                 aircraftName = ofaircraftName.Value;
                 aircraftConfig = new AircraftConfig(fsVersion.FlightSimulatorPath, ofairFile.Value);
             }
-            
+
             var dtZulu = fsVersion.GetDateTime(ofzuluYear.Value, ofzuluMonth.Value, ofzuluDay.Value, ofZuluHour.Value, ofZuluMinute.Value, ofSecond.Value, ofdayOfYear.Value);
             var dtLocal = dtZulu.AddMinutes(-oftimeOffset.Value);
             var tod = GetTimeOfDay(fsVersion, oftod.Value, dtLocal);

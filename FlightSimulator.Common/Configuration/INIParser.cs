@@ -1,6 +1,7 @@
 ﻿using System.Runtime.InteropServices;
 using System.Text;
 using System;
+using System.Diagnostics;
 
 namespace EW.FlightSimulator.Common.Configuration
 {
@@ -28,7 +29,7 @@ namespace EW.FlightSimulator.Common.Configuration
         /// <returns>The Value found in the INI File (without comments)</returns>
         public string ReadValue(string section, string key)
         {
-            StringBuilder temp = new StringBuilder();
+            StringBuilder temp = new StringBuilder(255);
             int i = GetPrivateProfileString(section, key, "", temp, 255, _path);
             return StripComments(temp.ToString());
         }
