@@ -8,6 +8,7 @@ using EW.FlightSimulator.AirportFinder;
 using EW.Duenna.Rules;
 using EW.Duenna.Enums;
 using System.Drawing;
+using System.Diagnostics;
 
 namespace EW.Duenna.States
 {

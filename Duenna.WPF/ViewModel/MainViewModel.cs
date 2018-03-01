@@ -12,6 +12,7 @@ using System.Collections.Generic;
 using EW.FlightSimulator.Common.Data;
 using EW.FlightSimulator.Common.Units;
 using System.Diagnostics;
+using System.Threading.Tasks;
 
 namespace Duenna.WPF.ViewModel
 {
@@ -248,6 +249,8 @@ namespace Duenna.WPF.ViewModel
         public RelayCommand ConnectCommand { get; private set; }
         public RelayCommand<bool> AutoBatonCommand { get; private set; }
         public RelayCommand<bool> AutopilotCommand { get; private set; }
+        public RelayCommand TopUpFuelCommand { get; private set; }
+        public RelayCommand SyncDateTimeCommand { get; private set; }
         
         /// <summary>
         /// Initializes a new instance of the MainViewModel class.
@@ -256,9 +259,17 @@ namespace Duenna.WPF.ViewModel
         {
             monitor = inMonitor;
             dialog = ds;
-            duennaStatusMessages = new DuennaStatus();
 
-            VMSetup();
+            if (IsInDesignMode)
+            {
+                DesignSetup();
+            }
+            else
+            {
+                duennaStatusMessages = new DuennaStatus();
+
+                VMSetup();
+            }
         }
 
         public override void Cleanup()
@@ -266,6 +277,27 @@ namespace Duenna.WPF.ViewModel
             // Clean up if needed
 
             base.Cleanup();
+        }
+
+        private void DesignSetup()
+        {
+            DisplayVersion = "FS Duenna Design";
+            TrackerAircraft = "NO ACTIVE FLIGHT";
+            TrackerAirportLocation = "NO ACTIVE FLIGHT";
+            TrackerBaton = "NO ACTIVE FLIGHT";
+            TrackerInverted = "NO ACTIVE FLIGHT";
+            TrackerLocation = "NO ACTIVE FLIGHT";
+            TrackerMaxValues = "NO ACTIVE FLIGHT";
+            TrackerOverspeed = "NO ACTIVE FLIGHT";
+            TrackerTimeDateUTC = "NO ACTIVE FLIGHT";
+            TrackerBatonError = "NO ERRORS";
+            TrackerBatonLine2 = "TEST ERROR";
+            ConnectionStatus = "NOT CONNECTED";
+            BatonWingmanText = "NONE";
+            Flightsim = "NONE";
+            AutoBatonChecked = false;
+            AutopilotChecked = false;
+            AllowButtons = true;
         }
 
         private void VMSetup()
@@ -280,6 +312,9 @@ namespace Duenna.WPF.ViewModel
             ConnectCommand = new RelayCommand(ConnectToFS);
             AutoBatonCommand = new RelayCommand<bool>(AutoBatonSet);
             AutopilotCommand = new RelayCommand<bool>(AutopilotSet);
+            TopUpFuelCommand = new RelayCommand(() => monitor.TopUpFuel());
+            SyncDateTimeCommand = new RelayCommand(() => monitor.SyncDateTime());
+
 
             TrackerAircraft = "NO ACTIVE FLIGHT";
             TrackerAirportLocation = "NO ACTIVE FLIGHT";
@@ -310,7 +345,6 @@ namespace Duenna.WPF.ViewModel
             {
                 monitor.Start();
                 DisplayConnect = false;
-                DisplayTake = true;
                 EnableAutoBaton = true;
                 EnableAutopilot = true;
                 AutopilotChecked = true;
@@ -339,7 +373,6 @@ namespace Duenna.WPF.ViewModel
 
         private void Monitor_DataReceived(object sender, MonitorEventArgs e)
         {
-
             var data = e.Data;
             var diff = (DateTime.UtcNow - lastPointUTC).TotalMilliseconds;
             lastPointUTC = DateTime.UtcNow;
@@ -353,7 +386,11 @@ namespace Duenna.WPF.ViewModel
             ConnectionStatus = $"CONNECTED TO FSUIPC {data.FSUIPCConnected} ({diff:N0} ms)";
             DuennaStatus = GetStatus(data.FlightStatus, data.State);
             FlightStatus = data.FlightStatus;
-            AllowButtons = SetButtons();
+
+            if (data.State >= DuennaState.BATON_ARMED)
+                AllowButtons = false;
+            else
+                AllowButtons = true;
 
             if (data.State >= DuennaState.BATON_RUNNING)
             {
@@ -365,6 +402,7 @@ namespace Duenna.WPF.ViewModel
                 if (data.NumBatonErrors > 0)
                     TrackerError = true;
             }
+            
 
         }
 
@@ -377,11 +415,6 @@ namespace Duenna.WPF.ViewModel
                 return $"{position.DistanceTo(closest.Position).TotalNauticalMiles:N1} nm {position.DirectionFrom(closest.Position)} of {closest.ICAO} ({closest.AirportName})";
 
             return $"Departed from {departureAirport.ICAO} ({departureAirport.AirportName})";
-        }
-
-        private bool SetButtons()
-        {
-            return false;
         }
 
         private string GetStatus(FlightStatus flightStatus, DuennaState state)

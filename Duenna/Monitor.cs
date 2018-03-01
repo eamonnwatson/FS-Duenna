@@ -10,6 +10,7 @@ using EW.FlightSimulator.Common.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Drawing;
 using System.Linq;
 using System.Text;
@@ -91,6 +92,16 @@ namespace EW.Duenna
 
         public void TakeBaton()
             => state.Start();
+
+        public void TopUpFuel()
+        {
+            connector.FillFuel();
+        }
+
+        public void SyncDateTime()
+        {
+            connector.SetDateTime(DateTime.UtcNow);
+        }
 
         private void Sim_SimulatorDataReceived(object sender, SimEventArgs e)
         {

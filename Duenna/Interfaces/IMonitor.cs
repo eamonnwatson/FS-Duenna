@@ -12,6 +12,8 @@ namespace EW.Duenna.Interfaces
         void ResetBaton();
         void SetAutoBaton(bool autobaton);
         void SetDisableAutopilot(bool disable);
+        void TopUpFuel();
+        void SyncDateTime();
         void Start();
         void Stop();
         void TakeBaton();

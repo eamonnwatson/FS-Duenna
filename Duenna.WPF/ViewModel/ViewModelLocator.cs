@@ -38,6 +38,9 @@ namespace Duenna.WPF.ViewModel
             if (ViewModelBase.IsInDesignModeStatic)
             {
                 SimpleIoc.Default.Register<IDialogService, DesignDialogService>();
+
+                if (!SimpleIoc.Default.IsRegistered<IMonitor>())
+                    SimpleIoc.Default.Register<IMonitor, DesignMonitor>();
             }
             else
             {
@@ -68,8 +71,8 @@ namespace Duenna.WPF.ViewModel
         /// </summary>
         public static void Cleanup()
         {
-            var monitor = SimpleIoc.Default.GetInstance<IMonitor>();
-            monitor.Stop();
+            //var monitor = SimpleIoc.Default.GetInstance<IMonitor>();
+            //monitor.Stop();
         }
     }
 }

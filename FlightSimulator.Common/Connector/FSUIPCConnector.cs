@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Timers;
 
 namespace EW.FlightSimulator.Common.Connector
@@ -313,14 +314,19 @@ namespace EW.FlightSimulator.Common.Connector
         /// </summary>
         public void FillFuel()
         {
+            while (Interlocked.CompareExchange(ref syncObject, 2, 0) != 2)
+            {
+                Task.Delay(10);
+            }
 
             try
             {
                 payload.RefreshData();
-
+                
                 foreach (var tank in payload.FuelTanks)
                 {
-                    tank.LevelPercentage = 1;
+                    if (tank.CapacityLitres > 0)
+                        tank.LevelPercentage = 100;
                 }
 
                 payload.WriteChanges();
@@ -331,6 +337,8 @@ namespace EW.FlightSimulator.Common.Connector
                 exceptionList.Add(fsEX);
                 throw fsEX;
             }
+
+            syncObject = 0;
         }
 
         private void Timer_Elapsed(object sender, ElapsedEventArgs e)
