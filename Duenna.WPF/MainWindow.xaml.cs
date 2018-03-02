@@ -23,10 +23,13 @@ namespace Duenna.WPF
         {
             if (e.ChangedButton == MouseButton.Left)
                 DragMove();
+
         }
 
         private void MinimizeButton_Click(object sender, RoutedEventArgs e)
             => WindowState = WindowState.Minimized;
-        
+
+        private void OnTopButton_Click(object sender, RoutedEventArgs e)
+            => Topmost = OnTopButton.IsChecked.Value;
     }
 }

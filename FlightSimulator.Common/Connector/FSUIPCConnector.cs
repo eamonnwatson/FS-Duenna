@@ -135,7 +135,8 @@ namespace EW.FlightSimulator.Common.Connector
         private Version fsuipcVersion;
         private IFlightSim fsVersion;
         private IAircraftConfig aircraftConfig;
-             
+        private ILogger logger = NullLogger.Instance;
+
 
         /// <summary>
         /// When Simulator data has been retrieved, this event is called.
@@ -161,6 +162,11 @@ namespace EW.FlightSimulator.Common.Connector
         {
             timer = new System.Timers.Timer(pollingInterval) { AutoReset = true };
             timer.Elapsed += Timer_Elapsed;
+        }
+
+        public void AttachLogger(ILogger logger)
+        {
+            this.logger = logger;
         }
 
         /// <summary>

@@ -37,6 +37,7 @@ namespace Duenna.WPF.ViewModel
 
             if (ViewModelBase.IsInDesignModeStatic)
             {
+                SimpleIoc.Default.Register<IWindowManager, DesignWindowManager>();
                 SimpleIoc.Default.Register<IDialogService, DesignDialogService>();
 
                 if (!SimpleIoc.Default.IsRegistered<IMonitor>())
@@ -44,12 +45,15 @@ namespace Duenna.WPF.ViewModel
             }
             else
             {
+                SimpleIoc.Default.Register<IWindowFactory, WindowFactory>();
+                SimpleIoc.Default.Register<IWindowManager, WindowManager>();
                 SimpleIoc.Default.Register<IDialogService, DialogService>();
                 SimpleIoc.Default.Register<IFlightSimConnector>(() => new FSUIPCConnector());
                 SimpleIoc.Default.Register<IMonitor>(() => new Monitor(SimpleIoc.Default.GetInstance<IFlightSimConnector>(), System.Reflection.Assembly.GetExecutingAssembly().GetName(false).Version));
             }
 
             SimpleIoc.Default.Register<MainViewModel>();
+            SimpleIoc.Default.Register<AboutViewModel>();
         }
 
         /// <summary>
@@ -59,12 +63,10 @@ namespace Duenna.WPF.ViewModel
             "CA1822:MarkMembersAsStatic",
             Justification = "This non-static member is needed for data binding purposes.")]
         public MainViewModel Main
-        {
-            get
-            {
-                return ServiceLocator.Current.GetInstance<MainViewModel>();
-            }
-        }
+            => ServiceLocator.Current.GetInstance<MainViewModel>();
+
+        public AboutViewModel About
+            => ServiceLocator.Current.GetInstance<AboutViewModel>();
 
         /// <summary>
         /// Cleans up all the resources.

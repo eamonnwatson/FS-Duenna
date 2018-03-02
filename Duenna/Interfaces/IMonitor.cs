@@ -1,4 +1,5 @@
-﻿using System;
+﻿using EW.FlightSimulator.Common.Interfaces;
+using System;
 
 namespace EW.Duenna.Interfaces
 {
@@ -8,6 +9,7 @@ namespace EW.Duenna.Interfaces
         event EventHandler<ValidationEventArgs> ValidationReceived;
 
         void AddTracker(ITracker tracker);
+        void AttachLogger(ILogger logger);
         void DropBaton();
         void ResetBaton();
         void SetAutoBaton(bool autobaton);

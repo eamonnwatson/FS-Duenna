@@ -4,6 +4,7 @@ using EW.Duenna.Interfaces;
 using EW.Duenna.Map;
 using EW.Duenna.States;
 using EW.FlightSimulator.AirportFinder;
+using EW.FlightSimulator.Common;
 using EW.FlightSimulator.Common.Connector;
 using EW.FlightSimulator.Common.Data;
 using EW.FlightSimulator.Common.Interfaces;
@@ -29,6 +30,7 @@ namespace EW.Duenna
         private State state;
         private StateConstructorData stateConstructor;
         private Version version;
+        private ILogger logger = NullLogger.Instance;
 
         public event EventHandler<MonitorEventArgs> DataReceived;
         public event EventHandler<ValidationEventArgs> ValidationReceived;
@@ -60,17 +62,24 @@ namespace EW.Duenna
         public void AddTracker(ITracker tracker)
             => baton.AddTracker(tracker);
 
+        public void AttachLogger(ILogger logger)
+        {
+            this.logger = logger;
+        }
+
         public void DropBaton()
             => state.Stop();
 
         public void SetAutoBaton(bool autobaton)
         {
+            logger.Log("AutoBaton set to " + autobaton, true);
             duennaConfiguration.AutoBaton = autobaton;
             state.UpdateConfiguration(duennaConfiguration);
         }
 
         public void SetDisableAutopilot(bool disable)
         {
+            logger.Log("Disable Autopilot set to " + disable, true);
             duennaConfiguration.DisableAutopilot = disable;
             state.UpdateConfiguration(duennaConfiguration);
         }

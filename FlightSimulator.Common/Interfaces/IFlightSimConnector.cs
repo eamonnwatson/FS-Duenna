@@ -23,6 +23,7 @@ namespace EW.FlightSimulator.Common.Interfaces
 
         void Open();
         void Close();
+        void AttachLogger(ILogger logger);
         void SetAutopilot(bool value);
         void SetDateTime(DateTime value);
         void DisplayMessage(string message, short duration);

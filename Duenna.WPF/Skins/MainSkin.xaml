@@ -2,66 +2,6 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:converter="clr-namespace:Duenna.WPF.Converters">
     
-    <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
-    <converter:StatusToStyleConverter x:Key="StatusToStyleConverter" />
-    <converter:BoolToStyleConverter x:Key="BoolToStyleConverter" />
-
-    <Color x:Key="BackgroundColor">#FF2D2D30</Color>
-    <Color x:Key="ForegroundColor">#FFF4F4F5</Color>
-    <Color x:Key="BorderColor">#FF007ACC</Color>
-    <Color x:Key="NavButtonHighlightColor">#FF3F3F41</Color>
-    <Color x:Key="NavButtonClickedColor">#FF007ACC</Color>
-    <Color x:Key="NavButtonDisabledColor">#FF511212</Color>
-    <Color x:Key="ButtonDefaultColor">#FF3F3F41</Color>
-    <Color x:Key="ButtonHighlightColor">#FF1E1E1E</Color>
-    <Color x:Key="ButtonClickedColor">#FF007ACC</Color>
-    <Color x:Key="InvalidFillColor">#FFD9534F</Color>
-    <Color x:Key="InvalidBorderColor">#FFD43F3A</Color>
-    <Color x:Key="ValidFillColor">#FF5CB85C</Color>
-    <Color x:Key="ValidBorderColor">#FF4CAE4C</Color>
-
-
-    <SolidColorBrush x:Key="Background" Color="{StaticResource BackgroundColor}"/>
-    <SolidColorBrush x:Key="Foreground" Color="{StaticResource ForegroundColor}"/>
-    <SolidColorBrush x:Key="Border" Color="{StaticResource BorderColor}"/>
-    <SolidColorBrush x:Key="NavButton.Highlight" Color="{StaticResource NavButtonHighlightColor}"/>
-    <SolidColorBrush x:Key="NavButton.Clicked" Color="{StaticResource NavButtonClickedColor}"/>
-    <SolidColorBrush x:Key="NavButton.Disabled" Color="{StaticResource NavButtonDisabledColor}"/>
-
-    <SolidColorBrush x:Key="InvalidFill" Color="{StaticResource InvalidFillColor}"/>
-    <SolidColorBrush x:Key="InvalidBorder" Color="{StaticResource InvalidBorderColor}"/>
-    <SolidColorBrush x:Key="ValidFill" Color="{StaticResource ValidFillColor}"/>
-    <SolidColorBrush x:Key="ValidBorder" Color="{StaticResource ValidBorderColor}"/>
-    <SolidColorBrush x:Key="CautionFill" Color="#FFF0AD4E"/>
-    <SolidColorBrush x:Key="CautionBorder" Color="#FFEEA236"/>
-
-
-    <Style x:Key="MetroStyleForm" TargetType="{x:Type Window}">
-        <Setter Property="Background" Value="{StaticResource Background}" />
-        <Setter Property="Foreground" Value="{StaticResource Foreground}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Border}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="WindowStyle" Value="None" />
-        <Setter Property="ResizeMode" Value="NoResize" />
-        <Setter Property="FontFamily" Value="/Resources/#Futura Md BT" />
-    </Style>
-
-    <Style TargetType="{x:Type ToolTip}">
-        <Setter Property="HasDropShadow" Value="False" />
-        <Setter Property="Background" Value="{StaticResource Border}" />
-        <Setter Property="Foreground" Value="{StaticResource Foreground}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Foreground}"/>
-    </Style>
-
-    <Style x:Key="InitialButton" TargetType="{x:Type Button}">
-        <Setter Property="FrameworkElement.OverridesDefaultStyle" Value="True" />
-        <Setter Property="FrameworkElement.HorizontalAlignment" Value="Right" />
-        <Setter Property="FrameworkElement.VerticalAlignment" Value="Top" />
-    </Style>
-
-    <Style x:Key="InitialToggleButton" TargetType="{x:Type ToggleButton}">
-        <Setter Property="OverridesDefaultStyle" Value="True" />
-    </Style>
 
     <Style x:Key="CloseButton" TargetType="{x:Type Button}" BasedOn="{StaticResource InitialButton}">
         <Setter Property="Control.Template">
@@ -466,52 +406,6 @@
         </Setter>
     </Style>
 
-    <Style x:Key="OnTopButton" TargetType="{x:Type Button}" BasedOn="{StaticResource InitialButton}">
-        <Setter Property="Control.Template">
-            <Setter.Value>
-                <ControlTemplate>
-                    <Grid>
-                        <VisualStateManager.VisualStateGroups>
-                            <VisualStateGroup x:Name="CommonStates">
-                                <VisualState x:Name="Normal">
-                                    <Storyboard Timeline.DesiredFrameRate="40">
-                                        <ColorAnimation Storyboard.TargetName="Hit" To="{StaticResource BackgroundColor}" Storyboard.TargetProperty="Background.Color" Duration="00:00:00.2">
-                                            <ColorAnimation.EasingFunction>
-                                                <PowerEase EasingMode="EaseOut" />
-                                            </ColorAnimation.EasingFunction>
-                                        </ColorAnimation>
-                                    </Storyboard>
-                                </VisualState>
-                                <VisualState x:Name="MouseOver">
-                                    <Storyboard Timeline.DesiredFrameRate="40">
-                                        <ColorAnimation Storyboard.TargetName="Hit" To="{StaticResource NavButtonHighlightColor}" Storyboard.TargetProperty="Background.Color" Duration="00:00:00.2">
-                                            <ColorAnimation.EasingFunction>
-                                                <PowerEase EasingMode="EaseOut" />
-                                            </ColorAnimation.EasingFunction>
-                                        </ColorAnimation>
-                                    </Storyboard>
-                                </VisualState>
-                                <VisualState x:Name="Pressed">
-                                    <Storyboard Timeline.DesiredFrameRate="40">
-                                        <ColorAnimation Storyboard.TargetName="Hit" To="{StaticResource NavButtonClickedColor}" Storyboard.TargetProperty="Background.Color" Duration="00:00:00.2">
-                                            <ColorAnimation.EasingFunction>
-                                                <PowerEase EasingMode="EaseOut" />
-                                            </ColorAnimation.EasingFunction>
-                                        </ColorAnimation>
-                                    </Storyboard>
-                                </VisualState>
-                            </VisualStateGroup>
-                        </VisualStateManager.VisualStateGroups>
-                        <Border x:Name="Hit" Width="30" Height="30" Background="{StaticResource Background}" />
-                        <Path x:Name="Icon" Fill="{StaticResource Foreground}" Margin="0,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Center" 
-                              Data="F1 M 25.3333,23.75L 50.6667,23.75L 50.6667,19L 25.3333,19L 25.3333,23.75 Z M 34.8333,60.1667L 41.1667,60.1667L 41.1667,39.5833L 
-                                        49.0833,49.0833L 49.0833,39.5833L 38,26.9167L 26.9167,39.5833L 26.9167,49.0833L 34.8333,39.5833L 34.8333,60.1667 Z " Width="15" Height="15" Stretch="Uniform" />
-                    </Grid>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
-
     <Style x:Key="MainButton" TargetType="{x:Type Button}" BasedOn="{StaticResource InitialButton}">
         <Setter Property="Control.Template">
             <Setter.Value>
@@ -601,6 +495,72 @@
         </Setter>
     </Style>
 
+    <Style x:Key="OnTopButton" TargetType="{x:Type ToggleButton}" BasedOn="{StaticResource InitialToggleButton}">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Grid>
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal">
+                                    <Storyboard Timeline.DesiredFrameRate="40">
+                                        <ColorAnimation Storyboard.TargetName="Hit" To="{StaticResource BackgroundColor}" Storyboard.TargetProperty="Background.Color" Duration="00:00:00.2">
+                                            <ColorAnimation.EasingFunction>
+                                                <PowerEase EasingMode="EaseOut" />
+                                            </ColorAnimation.EasingFunction>
+                                        </ColorAnimation>
+                                    </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="MouseOver">
+                                    <Storyboard Timeline.DesiredFrameRate="40">
+                                        <ColorAnimation Storyboard.TargetName="Hit" To="{StaticResource NavButtonHighlightColor}" Storyboard.TargetProperty="Background.Color" Duration="00:00:00.2">
+                                            <ColorAnimation.EasingFunction>
+                                                <PowerEase EasingMode="EaseOut" />
+                                            </ColorAnimation.EasingFunction>
+                                        </ColorAnimation>
+                                    </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <Storyboard Timeline.DesiredFrameRate="40">
+                                        <ColorAnimation Storyboard.TargetName="Hit" To="{StaticResource NavButtonClickedColor}" Storyboard.TargetProperty="Background.Color" Duration="00:00:00.2">
+                                            <ColorAnimation.EasingFunction>
+                                                <PowerEase EasingMode="EaseOut" />
+                                            </ColorAnimation.EasingFunction>
+                                        </ColorAnimation>
+                                    </Storyboard>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="CheckStates">
+                                <VisualState x:Name="Unchecked">
+                                    <Storyboard Timeline.DesiredFrameRate="40">
+                                        <ColorAnimation Storyboard.TargetName="Hit" To="{StaticResource BackgroundColor}" Storyboard.TargetProperty="Background.Color" Duration="00:00:00.2">
+                                            <ColorAnimation.EasingFunction>
+                                                <PowerEase EasingMode="EaseOut" />
+                                            </ColorAnimation.EasingFunction>
+                                        </ColorAnimation>
+                                    </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="Checked">
+                                    <Storyboard Timeline.DesiredFrameRate="40">
+                                        <ColorAnimation Storyboard.TargetName="Hit" To="{StaticResource NavButtonClickedColor}" Storyboard.TargetProperty="Background.Color" Duration="00:00:00.2">
+                                            <ColorAnimation.EasingFunction>
+                                                <PowerEase EasingMode="EaseOut" />
+                                            </ColorAnimation.EasingFunction>
+                                        </ColorAnimation>
+                                    </Storyboard>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <Border x:Name="Hit" Width="30" Height="30" Background="{StaticResource Background}" />
+                        <Path x:Name="Icon" Fill="{StaticResource Foreground}" Margin="0,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Center" 
+                              Data="F1 M 25.3333,23.75L 50.6667,23.75L 50.6667,19L 25.3333,19L 25.3333,23.75 Z M 34.8333,60.1667L 41.1667,60.1667L 41.1667,39.5833L 
+                                        49.0833,49.0833L 49.0833,39.5833L 38,26.9167L 26.9167,39.5833L 26.9167,49.0833L 34.8333,39.5833L 34.8333,60.1667 Z " Width="15" Height="15" Stretch="Uniform" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style x:Key="MainToggleButton" TargetType="{x:Type ToggleButton}" BasedOn="{StaticResource InitialToggleButton}">
         <Setter Property="Foreground" Value="#FF000000" />
         <Setter Property="Template">
@@ -639,7 +599,7 @@
                                 </VisualState>
                             </VisualStateGroup>
                         </VisualStateManager.VisualStateGroups>
-                        <Border x:Name="Hit" Background="{DynamicResource InvalidFill}" BorderBrush="{DynamicResource InvalidBorder}" BorderThickness="1" />
+                        <Border x:Name="Hit" Background="{StaticResource InvalidFill}" BorderBrush="{StaticResource InvalidBorder}" BorderThickness="1" />
                         <ContentPresenter x:Name="ContentPresenter" HorizontalAlignment="Center" VerticalAlignment="Center" Content="{Binding Path=Content,RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type ToggleButton}}}"></ContentPresenter>
                     </Grid>
                     <ControlTemplate.Triggers>

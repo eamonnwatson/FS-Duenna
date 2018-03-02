@@ -31,9 +31,11 @@ namespace Duenna.WPF.ViewModel
 
         private readonly IMonitor monitor;
         private readonly IDialogService dialog;
-        private readonly DuennaStatus duennaStatusMessages;
+        private readonly IWindowManager windowmanager;
         private Airport departureAirport;
         private DateTime lastPointUTC;
+        private MonitorData monitorData;
+        private List<string> flightErrors = new List<string>();
 
         private string version;
         public string DisplayVersion
@@ -251,14 +253,16 @@ namespace Duenna.WPF.ViewModel
         public RelayCommand<bool> AutopilotCommand { get; private set; }
         public RelayCommand TopUpFuelCommand { get; private set; }
         public RelayCommand SyncDateTimeCommand { get; private set; }
+        public RelayCommand AboutCommand { get; private set; }
         
         /// <summary>
         /// Initializes a new instance of the MainViewModel class.
         /// </summary>
-        public MainViewModel(IMonitor inMonitor, IDialogService ds)
+        public MainViewModel(IMonitor inMonitor, IDialogService ds, IWindowManager wm)
         {
             monitor = inMonitor;
             dialog = ds;
+            windowmanager = wm;
 
             if (IsInDesignMode)
             {
@@ -266,8 +270,6 @@ namespace Duenna.WPF.ViewModel
             }
             else
             {
-                duennaStatusMessages = new DuennaStatus();
-
                 VMSetup();
             }
         }
@@ -314,6 +316,7 @@ namespace Duenna.WPF.ViewModel
             AutopilotCommand = new RelayCommand<bool>(AutopilotSet);
             TopUpFuelCommand = new RelayCommand(() => monitor.TopUpFuel());
             SyncDateTimeCommand = new RelayCommand(() => monitor.SyncDateTime());
+            AboutCommand = new RelayCommand(() => windowmanager.ShowModalDialog("About"));
 
 
             TrackerAircraft = "NO ACTIVE FLIGHT";
@@ -373,36 +376,63 @@ namespace Duenna.WPF.ViewModel
 
         private void Monitor_DataReceived(object sender, MonitorEventArgs e)
         {
-            var data = e.Data;
+            monitorData = e.Data;
+
+            UpdateFlightData();
+            UpdateDuennaFlightErrors();
+
+            AllowButtons = monitorData.State < DuennaState.BATON_ARMED;
+
+
+        }
+
+        private void UpdateDuennaFlightErrors()
+        {
+            if (monitorData.Messages.Count > 0)
+            {
+                if (monitorData.State < DuennaState.BATON_RUNNING)
+                {
+                    foreach (var item in monitorData.Messages)
+                    {
+                        if (!flightErrors.Contains(item))
+                            flightErrors.Add(item);
+                    }
+                }
+            }
+
+            if (monitorData.State < DuennaState.BATON_RUNNING)
+            {
+                flightErrors.RemoveAll(x => !monitorData.Messages.Contains(x));
+            }
+
+            DuennaStatusMessage = string.Join(Environment.NewLine, flightErrors);
+        }
+
+        private void UpdateFlightData()
+        {
             var diff = (DateTime.UtcNow - lastPointUTC).TotalMilliseconds;
             lastPointUTC = DateTime.UtcNow;
 
-            TrackerLocation = $"{data.Position.ToString(true, "s", 1)} at {data.Altitude.TotalFeet:N1} ft - {data.GroundSpeed.TotalKnots:N1} kts";
-            TrackerAirportLocation = GetAirport(data.State, data.Position, data.ClosestAirport);
-            TrackerAircraft = $"{data.AircraftName} ({data.AircraftEngineCount} {data.AircraftEngineType})";
-            TrackerTimeDateUTC = data.FlightSimDateTime.ToLongString();
+            TrackerLocation = $"{monitorData.Position.ToString(true, "s", 1)} at {monitorData.Altitude.TotalFeet:N1} ft - {monitorData.GroundSpeed.TotalKnots:N1} kts";
+            TrackerAirportLocation = GetAirport(monitorData.State, monitorData.Position, monitorData.ClosestAirport);
+            TrackerAircraft = $"{monitorData.AircraftName} ({monitorData.AircraftEngineCount} {monitorData.AircraftEngineType})";
+            TrackerTimeDateUTC = monitorData.FlightSimDateTime.ToLongString();
 
-            Flightsim = data.FlightSimulator;
-            ConnectionStatus = $"CONNECTED TO FSUIPC {data.FSUIPCConnected} ({diff:N0} ms)";
-            DuennaStatus = GetStatus(data.FlightStatus, data.State);
-            FlightStatus = data.FlightStatus;
+            Flightsim = monitorData.FlightSimulator;
+            ConnectionStatus = $"CONNECTED TO FSUIPC {monitorData.FSUIPCConnected} ({diff:N0} ms)";
+            DuennaStatus = GetStatus(monitorData.FlightStatus, monitorData.State);
+            FlightStatus = monitorData.FlightStatus;
 
-            if (data.State >= DuennaState.BATON_ARMED)
-                AllowButtons = false;
-            else
-                AllowButtons = true;
-
-            if (data.State >= DuennaState.BATON_RUNNING)
+            if (monitorData.State >= DuennaState.BATON_RUNNING)
             {
-                TrackerMaxValues = $"GS: {data.MaxGroundSpeed.TotalKnots:N0} kts / IAS: {data.MaxIndicatedAirSpeed.TotalKnots:N0} kts / ALT: {data.MaxAltitude.TotalFeet:N0} ft / MACH: M{data.MaxMach.TotalMACH:0.00}";
-                TrackerOverspeed = $"{data.NumOverspeed:N0} Times: {data.OverSpeed.TotalMinutes:N0}:{data.OverSpeed.Seconds}";
-                TrackerInverted = $"{data.NumInverted:N0} Times: {data.Inverted.TotalMinutes:N0}:{data.Inverted.Seconds}";
-                TrackerBaton = $"Grabbed: {data.BatonGrabbed:HH:mm:ss} Time: {data.BatonDuration:hh//:mm//:ss} Distance: {data.BatonDistance.TotalNauticalMiles:N1} nm";
-                TrackerBatonError = data.NumBatonErrors == 0 ? "NO ERRORS" : $"({data.NumBatonErrors}) ERROR(S)";
-                if (data.NumBatonErrors > 0)
+                TrackerMaxValues = $"GS: {monitorData.MaxGroundSpeed.TotalKnots:N0} kts / IAS: {monitorData.MaxIndicatedAirSpeed.TotalKnots:N0} kts / ALT: {monitorData.MaxAltitude.TotalFeet:N0} ft / MACH: M{monitorData.MaxMach.TotalMACH:0.00}";
+                TrackerOverspeed = $"{monitorData.NumOverspeed:N0} Times: {monitorData.OverSpeed.TotalMinutes:N0}:{monitorData.OverSpeed.Seconds}";
+                TrackerInverted = $"{monitorData.NumInverted:N0} Times: {monitorData.Inverted.TotalMinutes:N0}:{monitorData.Inverted.Seconds}";
+                TrackerBaton = $"Grabbed: {monitorData.BatonGrabbed:HH:mm:ss} Time: {monitorData.BatonDuration:hh//:mm//:ss} Distance: {monitorData.BatonDistance.TotalNauticalMiles:N1} nm";
+                TrackerBatonError = monitorData.NumBatonErrors == 0 ? "NO ERRORS" : $"({monitorData.NumBatonErrors}) ERROR(S)";
+                if (monitorData.NumBatonErrors > 0)
                     TrackerError = true;
             }
-            
 
         }
 

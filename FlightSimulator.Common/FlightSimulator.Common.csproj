@@ -66,6 +66,7 @@
     <Compile Include="Data\AircraftData.cs" />
     <Compile Include="Data\SimulatorData.cs" />
     <Compile Include="Data\WeatherData.cs" />
+    <Compile Include="Interfaces\ILogger.cs" />
     <Compile Include="Interfaces\ISimConfig.cs" />
     <Compile Include="Configuration\NullConfig.cs" />
     <Compile Include="Configuration\P3DConfig.cs" />
@@ -82,6 +83,7 @@
     <Compile Include="Data\FSData.cs" />
     <Compile Include="Enums\Enums.cs" />
     <Compile Include="Extensions.cs" />
+    <Compile Include="NullLogger.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Units\Altitude.cs" />
     <Compile Include="Units\Distance.cs" />

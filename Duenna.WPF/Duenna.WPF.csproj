@@ -75,16 +75,28 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
+    <Compile Include="AboutView.xaml.cs">
+      <DependentUpon>AboutView.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Converters\BoolToStyleConverter.cs" />
     <Compile Include="Design\DesignDialogService.cs" />
     <Compile Include="Design\DesignMonitor.cs" />
-    <Compile Include="DuennaStatus.cs" />
+    <Compile Include="Design\DesignWindowManager.cs" />
     <Compile Include="Interfaces\ICloseable.cs" />
     <Compile Include="Interfaces\IDialogService.cs" />
+    <Compile Include="Interfaces\IWindowFactory.cs" />
+    <Compile Include="Interfaces\IWindowManager.cs" />
     <Compile Include="Services\DialogService.cs" />
     <Compile Include="Converters\StatusToStyleConverter.cs" />
+    <Compile Include="Services\WindowFactory.cs" />
+    <Compile Include="Services\WindowManager.cs" />
+    <Compile Include="ViewModel\AboutViewModel.cs" />
     <Compile Include="ViewModel\MainViewModel.cs" />
     <Compile Include="ViewModel\ViewModelLocator.cs" />
+    <Page Include="AboutView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="MainWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -142,7 +154,9 @@
   <ItemGroup>
     <Resource Include="Duenna.ico" />
   </ItemGroup>
-  <ItemGroup />
+  <ItemGroup>
+    <Resource Include="Resources\DuennaIcon.png" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Duenna\Duenna.csproj">
       <Project>{96BDEC40-C928-429A-99C9-696EEDDD8890}</Project>
@@ -152,6 +166,9 @@
       <Project>{D23B32C5-FBC0-4832-AFCF-F2B36B797332}</Project>
       <Name>FlightSimulator.Common</Name>
     </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Helper\" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
