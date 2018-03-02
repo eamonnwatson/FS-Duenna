@@ -20,18 +20,22 @@ namespace EW.Duenna.States
         protected FSData lastFSData;
         protected AirportFinder finder;
         protected StateFactory stateFactory;
+        protected ILogger logger;
 
         protected bool start;
         protected bool stop;
 
         protected Action<Image, string> triggerValidation;
+        protected Action triggerAutoBatonDisarming;
 
         public State(StateConstructorData data)
         {
             baton = data.Baton;
             configuration = data.DuennaConfiguration;
             triggerValidation = data.ValidationMethod;
+            triggerAutoBatonDisarming = data.AutoBatonDisarmMethod;
             finder = data.Finder;
+            logger = data.Logger;
 
             stateFactory = new StateFactory(data);
         }
@@ -82,35 +86,33 @@ namespace EW.Duenna.States
         protected void StartBaton(FSData data)
         {
             baton.StartBaton(data);
+            outputMonitorData.BatonGrabbed = baton.StartLocation.SystemDateTime;
             baton.AutoBaton = configuration.AutoBaton;
             baton.DisableAP = configuration.DisableAutopilot;
             data.SimConnector.DisplayMessage("Starting Baton, Go", 5);
         }
 
-        protected void CreateValidationImages()
+        protected async void CreateValidationImages()
         {
-            // run the image and text builders in asynchronous mode
-            Task.Run(async () =>
+
+            // because the end baton internet time is captured asynchronously, it is possible baton may not be complete by this time.  Wait until it is before creating
+            // validation files.
+            while (!baton.IsCompleted)
             {
-                // because the end baton internet time is captured asynchronously, it is possible baton may not be complete by this time.  Wait until it is before creating
-                // validation files.
-                while (!baton.IsCompleted)
-                {
-                    await Task.Delay(50);
-                }
+                await Task.Delay(50);
+            }
 
-                var text = configuration.TextBuilder
-                                            .AddBatonData(baton)
-                                            .Build();
+            var text = configuration.TextBuilder
+                                        .AddBatonData(baton)
+                                        .Build();
 
-                var image = await configuration.ImageBuilder
-                                                    .Initialize()
-                                                    .AddBatonData(baton)
-                                                    .BuildAsync();
+            var image = await configuration.ImageBuilder
+                                                .Initialize()
+                                                .AddBatonData(baton)
+                                                .BuildAsync();
 
-                triggerValidation?.Invoke(image, text);
+            triggerValidation?.Invoke(image, text);
 
-            });
         }
 
     }

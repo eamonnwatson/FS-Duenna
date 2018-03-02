@@ -19,12 +19,11 @@ namespace EW.FlightSimulator.AirportFinder
         private object lockFinder = new object();
 
         private PredicateFactory predicateFactory = new PredicateFactory();
-        private List<Airport> airportList;
         private DateTime lastUpdated = DateTime.MinValue;
         private Airport lastAirport;
         private IFlightSim versionLoaded;
         private long msLastRun;
-        private Dictionary<Airport, Distance> distances;
+        private Dictionary<Airport, Distance> airports;
 
         private const int INTERVAL = 30;
 
@@ -114,9 +113,7 @@ namespace EW.FlightSimulator.AirportFinder
                 }
             }
 
-            airportList = entitiyList.Where(predicateFactory.GetPredicate(flightsimversion)).Select(a => MapEntity(a)).ToList();
-
-            distances = airportList.ToDictionary(key => key, element => new Distance(0));
+            airports = entitiyList.Where(predicateFactory.GetPredicate(flightsimversion)).Select(a => MapEntity(a)).ToDictionary(key => key, element => new Distance(0));
 
             versionLoaded = flightsimversion;
         }
@@ -138,7 +135,7 @@ namespace EW.FlightSimulator.AirportFinder
 
                 // If the airport list is empty or the version asked for is different then the one loaded, load the airports.
                 // Will load FSX airport list if the version of flightsim is unrecognized.
-                if (airportList == null || versionLoaded != version)
+                if (airports == null || versionLoaded != version)
                     LoadAirports(version);
 
                 // If its been less than interval and the last airport is not null and we aren't being forced into a check
@@ -156,20 +153,22 @@ namespace EW.FlightSimulator.AirportFinder
 
                 // if the airport list is null (which is never should be) but if it is return null, it will be up to other software to determine
                 // what to do about this.
-                if (airportList == null)
-                    return default(Airport);
+                if (airports == null)
+                    return Airport.NullAirport;
 
                 // updates the distance for every airport (this is where the time will go).  After which list is sorted.
                 // Investigated wether or not to introduce multi-threading into this command however since there are only about 60,000
                 // records, there was no appreciable gain.
                 //Parallel.ForEach(airportList, a => a.Distance = a.Position.DistanceTo(position));
                 //airportList.ForEach(a => a.Distance = a.Position.DistanceTo(position));
-                airportList.ForEach(a => { distances[a] = a.Position.DistanceTo(position); });
-
+                foreach (var item in airports.ToList())
+                {
+                    airports[item.Key] = item.Key.Position.DistanceTo(position);
+                }
 
                 // sort the list by distance.
                 //var result = airportList.OrderBy(airport => airport.Distance);
-                var result = distances.OrderBy(a => a.Value).Select(a => a.Key);
+                var result = airports.OrderBy(a => a.Value).Select(a => a.Key);
 
 
                 // get the airport at the top of the list which should be the closest.
@@ -177,7 +176,7 @@ namespace EW.FlightSimulator.AirportFinder
 
                 // if this is a null value (once again it never should be) return a null.
                 if (closestAirport == null)
-                    return default(Airport);
+                    return Airport.NullAirport;
 
                 // updates the bearing and direction (cardinal) from for the airport
                 //closestAirport.Bearing = position.BearingTo(closestAirport.Position);

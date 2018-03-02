@@ -13,6 +13,14 @@ using EW.FlightSimulator.Common.Data;
 using EW.FlightSimulator.Common.Units;
 using System.Diagnostics;
 using System.Threading.Tasks;
+using EW.FlightSimulator.Common.Interfaces;
+using EW.FlightSimulator.Common;
+using System.Drawing;
+using System.IO;
+using System.Drawing.Imaging;
+using GalaSoft.MvvmLight.Messaging;
+using GalaSoft.MvvmLight.Threading;
+using System.Threading;
 
 namespace Duenna.WPF.ViewModel
 {
@@ -36,6 +44,7 @@ namespace Duenna.WPF.ViewModel
         private DateTime lastPointUTC;
         private MonitorData monitorData;
         private List<string> flightErrors = new List<string>();
+        private ILogger logger = NullLogger.Instance;
 
         private string version;
         public string DisplayVersion
@@ -56,6 +65,20 @@ namespace Duenna.WPF.ViewModel
         {
             get { return displayTake; }
             set { Set(ref displayTake, value); }
+        }
+
+        private bool displayReset = true;
+        public bool DisplayReset
+        {
+            get { return displayReset; }
+            set { Set(ref displayReset, value); }
+        }
+
+        private bool displayDrop = true;
+        public bool DisplayDrop
+        {
+            get { return displayDrop; }
+            set { Set(ref displayDrop, value); }
         }
 
         private string trackerLocation;
@@ -254,7 +277,10 @@ namespace Duenna.WPF.ViewModel
         public RelayCommand TopUpFuelCommand { get; private set; }
         public RelayCommand SyncDateTimeCommand { get; private set; }
         public RelayCommand AboutCommand { get; private set; }
-        
+        public RelayCommand TakeCommand { get; private set; }
+        public RelayCommand DropCommand { get; private set; }
+        public RelayCommand ResetCommand { get; private set; }
+
         /// <summary>
         /// Initializes a new instance of the MainViewModel class.
         /// </summary>
@@ -278,6 +304,7 @@ namespace Duenna.WPF.ViewModel
         {
             // Clean up if needed
 
+            monitor.Stop();
             base.Cleanup();
         }
 
@@ -306,10 +333,13 @@ namespace Duenna.WPF.ViewModel
         {
             monitor.DataReceived += Monitor_DataReceived;
             monitor.ValidationReceived += Monitor_ValidationReceived;
+            monitor.AutoBatonDisarmed += Monitor_AutoBatonDisarmed;
 
             var ver = Assembly.GetExecutingAssembly().GetName(false).Version;
             DisplayVersion = $"FS Duenna V{ver.Major}";
-
+#if BETA
+            DisplayVersion += " BETA";
+#endif
             CloseCommand = new RelayCommand<ICloseable>(CloseWindow);
             ConnectCommand = new RelayCommand(ConnectToFS);
             AutoBatonCommand = new RelayCommand<bool>(AutoBatonSet);
@@ -317,8 +347,18 @@ namespace Duenna.WPF.ViewModel
             TopUpFuelCommand = new RelayCommand(() => monitor.TopUpFuel());
             SyncDateTimeCommand = new RelayCommand(() => monitor.SyncDateTime());
             AboutCommand = new RelayCommand(() => windowmanager.ShowModalDialog("About"));
+            TakeCommand = new RelayCommand(TakeBaton);
+            DropCommand = new RelayCommand(DropBaton);
+            ResetCommand = new RelayCommand(ResetBaton);
 
+            SetInitialValues();
 
+            DisplayConnect = true;
+
+        }
+
+        private void SetInitialValues()
+        {
             TrackerAircraft = "NO ACTIVE FLIGHT";
             TrackerAirportLocation = "NO ACTIVE FLIGHT";
             TrackerBaton = "NO ACTIVE FLIGHT";
@@ -328,18 +368,46 @@ namespace Duenna.WPF.ViewModel
             TrackerOverspeed = "NO ACTIVE FLIGHT";
             TrackerTimeDateUTC = "NO ACTIVE FLIGHT";
             TrackerBatonError = "NO ERRORS";
+            TrackerBatonLine2 = string.Empty;
+            TrackerError = false;
             ConnectionStatus = "NOT CONNECTED";
-            BatonWingmanText = "NONE";
+            BatonWingmanText = "DISABLED";
             AutoBatonChecked = false;
             AutopilotChecked = false;
             AllowButtons = false;
 
-            DisplayConnect = true;
             DisplayTake = false;
+            DisplayReset = false;
+            DisplayDrop = false;
 
             EnableAutoBaton = false;
             EnableAutopilot = false;
             EnableBatonWingman = false;
+
+            departureAirport = null;
+            flightErrors.Clear();
+        }
+
+        private void ResetBaton()
+        {
+            monitor.ResetBaton();
+            SetInitialValues();
+            AutopilotChecked = true;
+        }
+
+        private void DropBaton()
+        {
+            monitor.DropBaton();
+        }
+
+        private void TakeBaton()
+        {
+            monitor.TakeBaton();
+        }
+
+        private void Monitor_AutoBatonDisarmed(object sender, EventArgs e)
+        {
+            AutoBatonChecked = false;
         }
 
         private void ConnectToFS()
@@ -371,7 +439,24 @@ namespace Duenna.WPF.ViewModel
 
         private void Monitor_ValidationReceived(object sender, ValidationEventArgs e)
         {
+            DispatcherHelper.CheckBeginInvokeOnUI(() => {
+                SaveTextFile(e.ValidationText);
+                SaveGraphicsFile(e.ValidationImage);
+                windowmanager.ShowWindow("Review");
+                MessengerInstance.Send(new NotificationMessage<Image>(e.ValidationImage, "DuennaImage"));
 
+                DisplayReset = true;
+            });
+        }
+
+        private void SaveGraphicsFile(Image validationImage)
+        {
+            validationImage.Save(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), $@"FS-Duenna\graphics_{DateTime.UtcNow.ToString("yyyyMMddHHmmss")}.png"), ImageFormat.Png);
+        }
+
+        private void SaveTextFile(string validationText)
+        {
+            File.WriteAllText(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), $@"FS-Duenna\text_{DateTime.UtcNow.ToString("yyyyMMddHHmmss")}.txt"), validationText);
         }
 
         private void Monitor_DataReceived(object sender, MonitorEventArgs e)
@@ -380,24 +465,46 @@ namespace Duenna.WPF.ViewModel
 
             UpdateFlightData();
             UpdateDuennaFlightErrors();
+            ConfigureBatonButtons();
 
-            AllowButtons = monitorData.State < DuennaState.BATON_ARMED;
+        }
+
+        private void ConfigureBatonButtons()
+        {
+            switch (monitorData.State)
+            {
+                case DuennaState.PRE_BATON:
+                    if (monitorData.FlightStatus == FlightStatus.VALID)
+                        DisplayTake = true;
+                    else
+                        DisplayTake = false;
+                    break;
+                case DuennaState.BATON_ARMED:
+                    DisplayTake = false;
+                    break;
+                case DuennaState.BATON_RUNNING:
+                    DisplayTake = false;
+                    DisplayDrop = true;
+                    break;
+                case DuennaState.CRASHED:
+                    DisplayDrop = false;
+                    break;
+                case DuennaState.END:
+                    DisplayDrop = false;
+                    break;
+                default:
+                    break;
+            }
 
 
         }
 
         private void UpdateDuennaFlightErrors()
         {
-            if (monitorData.Messages.Count > 0)
+            foreach (var item in monitorData.Messages)
             {
-                if (monitorData.State < DuennaState.BATON_RUNNING)
-                {
-                    foreach (var item in monitorData.Messages)
-                    {
-                        if (!flightErrors.Contains(item))
-                            flightErrors.Add(item);
-                    }
-                }
+                if (!flightErrors.Contains(item))
+                    flightErrors.Add(item);
             }
 
             if (monitorData.State < DuennaState.BATON_RUNNING)
@@ -405,7 +512,7 @@ namespace Duenna.WPF.ViewModel
                 flightErrors.RemoveAll(x => !monitorData.Messages.Contains(x));
             }
 
-            DuennaStatusMessage = string.Join(Environment.NewLine, flightErrors);
+            DuennaStatusMessage = flightErrors.Count == 0 ? null : string.Join(Environment.NewLine, flightErrors);
         }
 
         private void UpdateFlightData()
@@ -423,15 +530,22 @@ namespace Duenna.WPF.ViewModel
             DuennaStatus = GetStatus(monitorData.FlightStatus, monitorData.State);
             FlightStatus = monitorData.FlightStatus;
 
+            EnableAutoBaton = monitorData.State == DuennaState.PRE_BATON && monitorData.FlightStatus == FlightStatus.VALID;
+            EnableAutopilot = monitorData.State == DuennaState.PRE_BATON && monitorData.FlightStatus == FlightStatus.VALID;
+            //EnableBatonWingman = monitorData.State == DuennaState.PRE_BATON && monitorData.FlightStatus == FlightStatus.VALID;
+            AllowButtons = monitorData.State == DuennaState.PRE_BATON;
+
             if (monitorData.State >= DuennaState.BATON_RUNNING)
             {
-                TrackerMaxValues = $"GS: {monitorData.MaxGroundSpeed.TotalKnots:N0} kts / IAS: {monitorData.MaxIndicatedAirSpeed.TotalKnots:N0} kts / ALT: {monitorData.MaxAltitude.TotalFeet:N0} ft / MACH: M{monitorData.MaxMach.TotalMACH:0.00}";
-                TrackerOverspeed = $"{monitorData.NumOverspeed:N0} Times: {monitorData.OverSpeed.TotalMinutes:N0}:{monitorData.OverSpeed.Seconds}";
-                TrackerInverted = $"{monitorData.NumInverted:N0} Times: {monitorData.Inverted.TotalMinutes:N0}:{monitorData.Inverted.Seconds}";
-                TrackerBaton = $"Grabbed: {monitorData.BatonGrabbed:HH:mm:ss} Time: {monitorData.BatonDuration:hh//:mm//:ss} Distance: {monitorData.BatonDistance.TotalNauticalMiles:N1} nm";
+                TrackerMaxValues = $"GS: {monitorData.MaxGroundSpeed.TotalKnots:N0} kts / IAS: {monitorData.MaxIndicatedAirSpeed.TotalKnots:N0} kts / ALT: {monitorData.MaxAltitude.TotalFeet:N0} ft / M{monitorData.MaxMach.TotalMACH:0.00}";
+                TrackerOverspeed = $"{monitorData.NumOverspeed:N0} Times: {monitorData.OverSpeed.TotalMinutes:00}:{monitorData.OverSpeed.Seconds:00}";
+                TrackerInverted = $"{monitorData.NumInverted:N0} Times: {monitorData.Inverted.TotalMinutes:00}:{monitorData.Inverted.Seconds:00}";
+                TrackerBaton = $"Grabbed: {monitorData.BatonGrabbed:HH:mm:ss} Time: {monitorData.BatonDuration:hh\\:mm\\:ss} Distance: {monitorData.BatonDistance.TotalNauticalMiles:N1} nm";
                 TrackerBatonError = monitorData.NumBatonErrors == 0 ? "NO ERRORS" : $"({monitorData.NumBatonErrors}) ERROR(S)";
                 if (monitorData.NumBatonErrors > 0)
                     TrackerError = true;
+                if (!string.IsNullOrWhiteSpace(monitorData.LastError))
+                    TrackerBatonLine2 = monitorData.LastError;
             }
 
         }

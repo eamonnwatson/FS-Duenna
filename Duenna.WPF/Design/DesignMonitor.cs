@@ -15,6 +15,7 @@ namespace Duenna.WPF.Design
 #pragma warning disable 67
         public event EventHandler<MonitorEventArgs> DataReceived;
         public event EventHandler<ValidationEventArgs> ValidationReceived;
+        public event EventHandler AutoBatonDisarmed;
 #pragma warning restore 67
 
         public DesignMonitor()

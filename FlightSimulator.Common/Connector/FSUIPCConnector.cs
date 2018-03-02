@@ -164,6 +164,10 @@ namespace EW.FlightSimulator.Common.Connector
             timer.Elapsed += Timer_Elapsed;
         }
 
+        /// <summary>
+        /// Attaches a logger to the connector to output logging
+        /// </summary>
+        /// <param name="logger">logger interface</param>
         public void AttachLogger(ILogger logger)
         {
             this.logger = logger;
@@ -472,6 +476,8 @@ namespace EW.FlightSimulator.Common.Connector
             };
 
             sw.Stop();
+
+            logger.LogIf(sw.ElapsedMilliseconds > 1000, $"FSUIPC Data Gathering took {sw.ElapsedMilliseconds} ms");
 
             return data;
             

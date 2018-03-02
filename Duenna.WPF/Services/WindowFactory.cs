@@ -17,6 +17,7 @@ namespace Duenna.WPF.Services
         public WindowFactory()
         {
             views.Add("About", typeof(AboutView));
+            views.Add("Review", typeof(ReviewWindow));
         }
 
         public Window CreateWindow(string view)

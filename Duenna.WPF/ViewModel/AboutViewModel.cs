@@ -24,7 +24,11 @@ namespace Duenna.WPF.ViewModel
         public AboutViewModel()
         {
             var ver = Assembly.GetExecutingAssembly().GetName(false).Version;
-            ProgramVersion = $"FS Duenna V{ver}";
+            ProgramVersion = $"V{ver}";
+#if BETA
+            ProgramVersion += " BETA";
+#endif
+
             CloseCommand = new RelayCommand<ICloseable>(window => window.Close());
 
         }

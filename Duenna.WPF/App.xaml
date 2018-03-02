@@ -6,7 +6,7 @@
 			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 			 xmlns:ignore="http://www.galasoft.ch/ignore"
 			 StartupUri="MainWindow.xaml"
-			 mc:Ignorable="d ignore">
+			 mc:Ignorable="d ignore" ShutdownMode="OnMainWindowClose">
 	
 	<Application.Resources>
 			<!--Global View Model Locator-->
@@ -14,7 +14,7 @@
 			<vm:ViewModelLocator x:Key="Locator" d:IsDataSource="True" />
 			<ResourceDictionary.MergedDictionaries>
 				<ResourceDictionary Source="/Styles.xaml"></ResourceDictionary>
-            </ResourceDictionary.MergedDictionaries>
+			</ResourceDictionary.MergedDictionaries>
 		</ResourceDictionary>
 	</Application.Resources>
 	

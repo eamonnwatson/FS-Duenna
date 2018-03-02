@@ -45,20 +45,13 @@ namespace EW.FlightSimulator.Common.Data
         /// </summary>
         public Altitude Altitude { get; set; }
 
-        /// <summary>
-        /// Distance airport is from a given position in the Finder
-        /// </summary>
-        //public Distance Distance { get; set; }
 
         /// <summary>
-        /// Bearing of the airport from a given position in the Finder
+        /// Returns a null airport called XXXX located at 0,0.
+        /// This will prevent exceptions should the airport not be loaded.
         /// </summary>
-        //public double Bearing { get; set; }
-
-        /// <summary>
-        /// Cardinal Direction from the airport from a given position in the Finder
-        /// </summary>
-        //public Cardinal DirectionFrom { get; set; }
+        public static Airport NullAirport
+            => new Airport() { ICAO = "XXXX", AirportName = "NO AIRPORTS", Altitude = 0, City = "NOWHERE", Country = "NOWHERE", State = "NOWHERE", Position = new GeoPosition(0, 0) };
 
         /// <summary>
         /// Will give the Airport name and ICAO code
@@ -69,5 +62,7 @@ namespace EW.FlightSimulator.Common.Data
 
         public override int GetHashCode()
             => string.Format("{0}-{1}-{2}-{3}-{4}-{5}", ICAO, AirportName, Position, Country, State, City).GetHashCode();
+        
     }
+
 }

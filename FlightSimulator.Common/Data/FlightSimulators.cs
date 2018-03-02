@@ -212,7 +212,7 @@ namespace EW.FlightSimulator.Common.Data
             => new DateTime(year, month, day, hour, minute, second);
 
         public bool CheckFSUIPCVersion(Version fsuipc)
-            => fsuipc >= new Version(5,1);
+            => fsuipc >= new Version(5,100);
     }
 
     public sealed class UnknownFlightSimulator : IFlightSim

@@ -122,7 +122,7 @@
             <StackPanel Grid.Column="1" Margin="0" VerticalAlignment="Top">
                 <TextBlock Text="FS Duenna Flight Monitoring Application" />
                 <TextBlock Text="{Binding ProgramVersion}" />
-                <TextBlock Text="Copyright ©2018 Eamonn Watson / Johannes Mueller" />
+                <TextBlock Text="Copyright ©2018 Eamonn Watson" />
                 <TextBlock Text="All rights reserved" />
                 <TextBlock Text="Written by Eamonn Watson" />
                 <TextBlock Text="https://fs-duenna.software" />

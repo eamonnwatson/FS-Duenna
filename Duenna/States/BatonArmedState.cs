@@ -48,6 +48,7 @@ namespace EW.Duenna.States
             if (outputMonitorData.FlightStatus == FlightStatus.INVALID)
             {
                 configuration.AutoBaton = false;
+                triggerAutoBatonDisarming?.Invoke();
                 return stateFactory.PreBaton;
             }
 

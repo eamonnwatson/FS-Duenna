@@ -54,9 +54,9 @@
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="100"/>
             </Grid.ColumnDefinitions>
-            <Button x:Name="ResetButton" Content="RESET" HorizontalAlignment="Center" Height="35" Margin="0" Grid.RowSpan="3" VerticalAlignment="Center" Width="200" FontSize="16" ToolTip="Reset Baton" Style="{StaticResource ResetButton}" Visibility="Hidden" />
-            <Button x:Name="DropButton" Content="Drop Baton" HorizontalAlignment="Center" Height="35" Margin="0" Grid.RowSpan="3" VerticalAlignment="Center" Width="200" FontSize="16" ToolTip="Drop Baton/Stop Flight" Style="{StaticResource MainButton}" Visibility="Hidden" />
-            <Button x:Name="TakeButton" Content="Take Baton" HorizontalAlignment="Center" Height="35" Margin="0" Grid.RowSpan="3" VerticalAlignment="Center" Width="200" FontSize="16" ToolTip="Take Baton/Start Flight" Style="{StaticResource MainButton}" Visibility="{Binding DisplayTake, Converter={StaticResource BooleanToVisibilityConverter}}" />
+            <Button x:Name="ResetButton" Content="RESET" HorizontalAlignment="Center" Height="35" Margin="0" Grid.RowSpan="3" VerticalAlignment="Center" Width="200" FontSize="16" ToolTip="Reset Baton" Style="{StaticResource ResetButton}" Visibility="{Binding DisplayReset, Converter={StaticResource BooleanToVisibilityConverter}}" Command="{Binding ResetCommand}" />
+            <Button x:Name="DropButton" Content="Drop Baton" HorizontalAlignment="Center" Height="35" Margin="0" Grid.RowSpan="3" VerticalAlignment="Center" Width="200" FontSize="16" ToolTip="Drop Baton/Stop Flight" Style="{StaticResource MainButton}" Visibility="{Binding DisplayDrop, Converter={StaticResource BooleanToVisibilityConverter}}" Command="{Binding DropCommand}" />
+            <Button x:Name="TakeButton" Content="Take Baton" HorizontalAlignment="Center" Height="35" Margin="0" Grid.RowSpan="3" VerticalAlignment="Center" Width="200" FontSize="16" ToolTip="Take Baton/Start Flight" Style="{StaticResource MainButton}" Visibility="{Binding DisplayTake, Converter={StaticResource BooleanToVisibilityConverter}}" Command="{Binding TakeCommand}" />
             <Button x:Name="ConnectButton" Content="CONNECT" HorizontalAlignment="Center" Height="35" Margin="0" Grid.RowSpan="3" VerticalAlignment="Center" Width="200" FontSize="16" ToolTip="Connect to FSUIPC" Style="{StaticResource MainButton}" Visibility="{Binding DisplayConnect, Converter={StaticResource BooleanToVisibilityConverter}}" Command="{Binding ConnectCommand}" />
             <TextBlock Grid.Column="1" HorizontalAlignment="Right" Margin="0,0,10,0"  Text="Auto-Baton" VerticalAlignment="Center" FontSize="13.333"/>
             <TextBlock Grid.Column="1" HorizontalAlignment="Right" Margin="0,0,10,0"  Text="Baton or Wingman?" VerticalAlignment="Center" FontSize="13.333" Grid.Row="1"/>
@@ -67,7 +67,7 @@
         </Grid>
         <Rectangle Margin="10" Grid.Row="2" StrokeThickness="2" Style="{Binding FlightStatus, Converter={StaticResource StatusToStyleConverter}}" ToolTip="{Binding DuennaStatusMessage}" />
         <TextBlock Margin="0" Grid.Row="2" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" Foreground="Black" FontSize="24" Text="{Binding DuennaStatus}" />
-        <Grid Margin="20,10,20,10" Width="435" Grid.Row="3" Height="200" HorizontalAlignment="Left">
+        <Grid Margin="15,10,15,10" Width="445" Grid.Row="3" Height="200" HorizontalAlignment="Left">
             <Grid.RowDefinitions>
                 <RowDefinition Height="20"/>
                 <RowDefinition Height="20"/>
@@ -81,7 +81,7 @@
                 <RowDefinition Height="20"/>
             </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="110"/>
+                <ColumnDefinition Width="100"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
             <TextBlock HorizontalAlignment="Left" Margin="0" VerticalAlignment="Center" ><Run Text="Location:"/></TextBlock>

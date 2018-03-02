@@ -21,7 +21,7 @@ namespace EW.Duenna
 {
     public class Monitor : IMonitor
     {
-        private AirportFinder airportFinder;
+        private readonly AirportFinder airportFinder;
         private Baton baton;
         private readonly IFlightSimConnector connector;
         private DuennaConfiguration duennaConfiguration;
@@ -34,6 +34,7 @@ namespace EW.Duenna
 
         public event EventHandler<MonitorEventArgs> DataReceived;
         public event EventHandler<ValidationEventArgs> ValidationReceived;
+        public event EventHandler AutoBatonDisarmed;
 
         public Monitor(IFlightSimConnector sim, Version programVersion)
         {
@@ -55,7 +56,7 @@ namespace EW.Duenna
 
             baton = new Baton(version, airportFinder);
             duennaConfiguration = new DuennaConfiguration() { AutoBaton = false, TextBuilder = tBuilder, ImageBuilder = iBuilder };
-            stateConstructor = new StateConstructorData() { Baton = baton, DuennaConfiguration = duennaConfiguration, ValidationMethod = TriggerValidationEvent, Finder = airportFinder };
+            stateConstructor = new StateConstructorData() { Baton = baton, DuennaConfiguration = duennaConfiguration, ValidationMethod = TriggerValidationEvent, Finder = airportFinder, Logger = logger, AutoBatonDisarmMethod = () => AutoBatonDisarmed?.Invoke(this, new EventArgs()) };
             state = new PreBatonState(stateConstructor);
         }
 

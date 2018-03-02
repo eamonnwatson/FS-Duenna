@@ -139,7 +139,7 @@ namespace EW.Duenna.Builders
             sb.AppendLine("");
 
             sb.AppendLine("Flight-Points:");
-            sb.AppendLine("Date / Time(UTC);    Latitude;         Longitude;         Altitude; Hdg(T);       VS;      GS;     TAS;     IAS;  Mach; Fuel(lbs); Wind Dir; Wind Speed; Headwind; Pitch;   Bank; OnGround; Stall;");
+            sb.AppendLine("Date / Time(UTC);    Latitude;         Longitude;         Altitude; Hdg(T);        VS;      GS;     TAS;     IAS;  Mach; Fuel(lbs); Wind Dir; Wind Speed; Headwind; Pitch;   Bank; OnGround; Stall;");
 
             foreach (var item in baton.FlightPoints)
             {

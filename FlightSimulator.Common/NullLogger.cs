@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -15,16 +16,16 @@ namespace EW.FlightSimulator.Common
 
         static NullLogger() { }
 
-        public void Log(string message, bool info = false)
+        public void Log(string message, bool info = false, [CallerMemberName] string memberName = null)
         { }
 
-        public void LogIf(bool condition, string message, bool info = false)
+        public void LogIf(bool condition, string message, bool info = false, [CallerMemberName] string memberName = null)
         { }
 
-        public void LogIf(Func<bool> conditionFunction, string message, bool info = false)
+        public void LogIf(Func<bool> conditionFunction, string message, bool info = false, [CallerMemberName] string memberName = null)
         { }
 
-        public void LogError(Exception exception)
+        public void LogError(Exception exception, [CallerMemberName] string memberName = null)
         { }
     }
 }

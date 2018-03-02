@@ -23,7 +23,6 @@ namespace Duenna.WPF
         {
             if (e.ChangedButton == MouseButton.Left)
                 DragMove();
-
         }
 
         private void MinimizeButton_Click(object sender, RoutedEventArgs e)

@@ -37,6 +37,7 @@ namespace EW.Duenna.States
 
         private int osCount;
         private int invertedCount;
+        private int errorCount;
 
 
         private IRule[] rules = new IRule[]
@@ -117,7 +118,12 @@ namespace EW.Duenna.States
             {
                 var result = item.ProcessRule(data);
                 if (!string.IsNullOrWhiteSpace(result.Message))
+                {
                     outputMonitorData.Messages.Add(result.Message);
+                    outputMonitorData.LastError = result.Message;
+                    errorCount++;
+                }
+                    
 
                 // will only change status if the new status is worse than previous
                 if (result.Status > status)
@@ -141,6 +147,9 @@ namespace EW.Duenna.States
             }
 
             // update monitor data
+            outputMonitorData.BatonGrabbed = baton.StartLocation.SystemDateTime;
+            outputMonitorData.BatonDuration = (DateTime.UtcNow - outputMonitorData.BatonGrabbed);
+            outputMonitorData.BatonDistance = flightDistance;
             outputMonitorData.MaxAltitude = maxAlt;
             outputMonitorData.MaxGroundSpeed = maxGS;
             outputMonitorData.MaxIndicatedAirSpeed = maxIAS;
@@ -153,6 +162,7 @@ namespace EW.Duenna.States
             
             outputMonitorData.FlightStatus = status;
             outputMonitorData.State = DuennaState.BATON_RUNNING;
+            outputMonitorData.NumBatonErrors = errorCount;
 
             // Log Point
             baton.LogPoint(data);
@@ -160,6 +170,7 @@ namespace EW.Duenna.States
             // airplane has crashed (end baton and change state)
             if (data.Simulator.IsCrashed)
             {
+                outputMonitorData.Messages.Add("Crashed");
                 status = FlightStatus.CRASHED;
                 EndBaton(data);
                 return stateFactory.Crashed;
@@ -212,10 +223,11 @@ namespace EW.Duenna.States
 
             // end the baton
             baton.EndBaton(data, status, eData);
+            configuration.AutoBaton = false;
+            triggerAutoBatonDisarming?.Invoke();
             data.SimConnector.DisplayMessage("Baton Dropped", 5);
 
-            CreateValidationImages();
-           
+            CreateValidationImages();         
         }
 
         public void SimCrashed()

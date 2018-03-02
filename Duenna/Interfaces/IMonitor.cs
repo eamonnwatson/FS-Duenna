@@ -7,6 +7,7 @@ namespace EW.Duenna.Interfaces
     {
         event EventHandler<MonitorEventArgs> DataReceived;
         event EventHandler<ValidationEventArgs> ValidationReceived;
+        event EventHandler AutoBatonDisarmed;
 
         void AddTracker(ITracker tracker);
         void AttachLogger(ILogger logger);

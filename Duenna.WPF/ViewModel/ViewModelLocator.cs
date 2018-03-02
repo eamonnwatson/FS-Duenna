@@ -45,15 +45,19 @@ namespace Duenna.WPF.ViewModel
             }
             else
             {
+                var sim = new FSUIPCConnector();
+                var monitor = new Monitor(sim, System.Reflection.Assembly.GetExecutingAssembly().GetName(false).Version);
+
                 SimpleIoc.Default.Register<IWindowFactory, WindowFactory>();
                 SimpleIoc.Default.Register<IWindowManager, WindowManager>();
                 SimpleIoc.Default.Register<IDialogService, DialogService>();
-                SimpleIoc.Default.Register<IFlightSimConnector>(() => new FSUIPCConnector());
-                SimpleIoc.Default.Register<IMonitor>(() => new Monitor(SimpleIoc.Default.GetInstance<IFlightSimConnector>(), System.Reflection.Assembly.GetExecutingAssembly().GetName(false).Version));
+                SimpleIoc.Default.Register<IFlightSimConnector>(() => sim);
+                SimpleIoc.Default.Register<IMonitor>(() => monitor);
             }
 
             SimpleIoc.Default.Register<MainViewModel>();
             SimpleIoc.Default.Register<AboutViewModel>();
+            SimpleIoc.Default.Register<ReviewViewModel>();
         }
 
         /// <summary>
@@ -68,13 +72,14 @@ namespace Duenna.WPF.ViewModel
         public AboutViewModel About
             => ServiceLocator.Current.GetInstance<AboutViewModel>();
 
+        public ReviewViewModel Review
+            => ServiceLocator.Current.GetInstance<ReviewViewModel>();
+
         /// <summary>
         /// Cleans up all the resources.
         /// </summary>
         public static void Cleanup()
         {
-            //var monitor = SimpleIoc.Default.GetInstance<IMonitor>();
-            //monitor.Stop();
         }
     }
 }
