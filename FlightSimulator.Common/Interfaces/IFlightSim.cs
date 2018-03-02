@@ -8,12 +8,15 @@ namespace EW.FlightSimulator.Common.Interfaces
 {
     public interface IFlightSim
     {
-        string Name { get; }
-        string ShortName { get; }
         string FlightSimulatorPath { get; }
         string FSEXEVersion { get; }
+        string FSUIPCVersionNeeded { get; }
+        string Name { get; }
         int OverspeedTimeLimit { get; }
+        string ShortName { get; }
         ISimConfig SimulatorConfig { get; }
+
+        bool CheckFSUIPCVersion(Version fsuipc);
         DateTime GetDateTime(ushort year, byte month, byte day, byte hour, byte minute, byte second, ushort doy);
     }
 }

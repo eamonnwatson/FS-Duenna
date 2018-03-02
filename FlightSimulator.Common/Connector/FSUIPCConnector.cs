@@ -193,10 +193,13 @@ namespace EW.FlightSimulator.Common.Connector
                 fsuipcVersion = new Version(FSUIPCConnection.FSUIPCVersion.Major, FSUIPCConnection.FSUIPCVersion.Minor, FSUIPCConnection.FSUIPCVersion.Build);
                 fsuipcVersionString = FSUIPCConnection.FSUIPCVersion.ToString();
 
+                if (!fsVersion.CheckFSUIPCVersion(fsuipcVersion))
+                    throw new FlightSimulatorException($"Incompatible FSUIPC Version. Version Found = {fsuipcVersionString}, Version Needed = {fsVersion.FSUIPCVersionNeeded}");
+
+
                 if (fsVersion == UnknownFlightSimulator.Instance)
-                {
                     throw new FlightSimulatorException($"Unknown Flight Simulator. Offset 3308 = {ofSimVersion.Value}, Offset 3124 = {ofSimSpecificVersion.Value}");
-                }
+                
 
                 timer.Start();
             }
