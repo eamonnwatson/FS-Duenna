@@ -5,14 +5,14 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace EW.Duenna.Util
+namespace EW.FlightSimulator.Common
 {
     /// <summary>
     /// Represents a variable size last-in-first-out (LIFO) collection of instance of the same type specified limited to a specific capacity.
     /// Old values are removed once capacity is reached
     /// </summary>
     /// <typeparam name="T">Specifies the type of elements in the stack.</typeparam>
-    class LimitedStack<T> : IEnumerable<T>, IEnumerable, IReadOnlyCollection<T>
+    public sealed class LimitedStack<T> : IEnumerable<T>, IEnumerable, IReadOnlyCollection<T>
     {
         private int limit;
         private LinkedList<T> linkedList;

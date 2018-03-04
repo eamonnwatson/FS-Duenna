@@ -59,6 +59,9 @@ namespace EW.Duenna.States
             invertedTimer = new Stopwatch();
             osTimer = new Stopwatch();
             machTimer = new Stopwatch();
+
+            logger.Log("Starting Baton Running State", true);
+
         }
 
         protected override State GetState(FSData data)
@@ -189,11 +192,10 @@ namespace EW.Duenna.States
                 stop = false;
 
                 // if airplane is on the ground and not moving this hasn't been aborted otherwise its an aborted flight (Fails)
-                if (!data.Aircraft.OnGround || data.Aircraft.GroundSpeed.TotalKnots > 0)
-                {
+                if (!data.Aircraft.OnGround || data.Aircraft.GroundSpeed.TotalKnots > 0 || !tookFlight)
                     status = FlightStatus.ABORTED;
-                    EndBaton(data);
-                }
+
+                EndBaton(data);
 
                 return stateFactory.End;
             }
@@ -225,7 +227,14 @@ namespace EW.Duenna.States
             baton.EndBaton(data, status, eData);
             configuration.AutoBaton = false;
             triggerAutoBatonDisarming?.Invoke();
-            data.SimConnector.DisplayMessage("Baton Dropped", 5);
+            try
+            {
+                data.SimConnector.DisplayMessage("Baton Dropped", 5);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex);
+            }
 
             CreateValidationImages();         
         }

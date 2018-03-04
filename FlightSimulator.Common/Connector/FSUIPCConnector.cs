@@ -9,6 +9,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Timers;
@@ -125,6 +126,8 @@ namespace EW.FlightSimulator.Common.Connector
         private int syncObject;
         private string fsuipcVersionString;
         private string aircraftName;
+        private DateTime lastrunthrough;
+        private bool lostConnectionThrown;
 
         private FlightSimFactory factory = new FlightSimFactory();
         private DateTime errorStarted;
@@ -136,7 +139,7 @@ namespace EW.FlightSimulator.Common.Connector
         private IFlightSim fsVersion;
         private IAircraftConfig aircraftConfig;
         private ILogger logger = NullLogger.Instance;
-
+        private LimitedStack<long> timerIntervals;
 
         /// <summary>
         /// When Simulator data has been retrieved, this event is called.
@@ -162,6 +165,7 @@ namespace EW.FlightSimulator.Common.Connector
         {
             timer = new System.Timers.Timer(pollingInterval) { AutoReset = true };
             timer.Elapsed += Timer_Elapsed;
+            timerIntervals = new LimitedStack<long>(1000);
         }
 
         /// <summary>
@@ -183,6 +187,7 @@ namespace EW.FlightSimulator.Common.Connector
             exceptionList = new List<FlightSimulatorException>();
             errorOccured = false;
             errorStarted = default(DateTime);
+            lostConnectionThrown = false;
 
             try
             {
@@ -222,11 +227,12 @@ namespace EW.FlightSimulator.Common.Connector
 
             while(Interlocked.CompareExchange(ref syncObject, -1, 0) != 0)
             {
-                Thread.Sleep(1);
+                Task.Delay(1);
             }
 
             if (FSUIPCConnection.IsConnectionOpen())
                 FSUIPCConnection.Close();
+
         }
 
         /// <summary>
@@ -356,11 +362,14 @@ namespace EW.FlightSimulator.Common.Connector
 
         private void Timer_Elapsed(object sender, ElapsedEventArgs e)
         {
+            var sw = new Stopwatch();
+
             // Make sure this routine is only ever entered by one thread.  If this routine hasn't completed when it runs again it will be skipped
             // by subsequent threads until this one has completed.
             int sync = Interlocked.CompareExchange(ref syncObject, 1, 0);
             if (sync == 0)
             {
+                sw.Start();
                 try
                 {
                     // Gets simulator data and will fire the event that the data has been received.
@@ -396,18 +405,37 @@ namespace EW.FlightSimulator.Common.Connector
                         catch (Exception) // Discard any exception that occurs during attempted opening of connection.
                         { }
 
-                        if (errorStarted <= DateTime.UtcNow.AddSeconds(-30))
+                        if (errorStarted <= DateTime.UtcNow.AddSeconds(-30) && !lostConnectionThrown)
                         {
                             // 30 seconds has expired since the error started and still occuring, time to give up the ghost
                             // close connection, invoke final error event and stop timer.  This will STOP all data collection until another 
                             // open command is called.
+                            syncObject = 0;
                             Close();
                             var newEX = new FlightSimulatorException("Connection Lost", FlightSimulatorError.CONNECTION_LOST);
                             SimulatorError?.Invoke(this, new SimErrorArgs(newEX));
+                            lostConnectionThrown = true;
                         }
                     }
                 }
+                sw.Stop();
+                timerIntervals.Push(sw.ElapsedMilliseconds);
+
+                UpdateTimerInterval();
+
                 syncObject = 0;
+            }
+        }
+
+        private void UpdateTimerInterval()
+        {
+            if (timerIntervals.Count > 500)
+            {
+                var avg = Math.Round(timerIntervals.Average(), 0);
+                if (avg >= 30 && avg <= 150 && avg != timer.Interval)
+                {
+                    timer.Interval = avg;
+                }
             }
         }
 

@@ -36,7 +36,7 @@ namespace EW.FlightSimulator.Common.Data
             => new DateTime(year, 1, 1, hour, minute, second).AddDays(doy - 1);
 
         public bool CheckFSUIPCVersion(Version fsuipc)
-            => fsuipc >= new Version(3, 999, 1);
+            => fsuipc >= new Version(3, 999, 26);
     }
 
     public sealed class FlightSimulatorX : IFlightSim

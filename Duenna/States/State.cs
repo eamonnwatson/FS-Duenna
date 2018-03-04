@@ -89,7 +89,14 @@ namespace EW.Duenna.States
             outputMonitorData.BatonGrabbed = baton.StartLocation.SystemDateTime;
             baton.AutoBaton = configuration.AutoBaton;
             baton.DisableAP = configuration.DisableAutopilot;
-            data.SimConnector.DisplayMessage("Starting Baton, Go", 5);
+            try
+            {
+                data.SimConnector.DisplayMessage("Starting Baton, Go", 5);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex);
+            }
         }
 
         protected async void CreateValidationImages()
@@ -102,14 +109,24 @@ namespace EW.Duenna.States
                 await Task.Delay(50);
             }
 
-            var text = configuration.TextBuilder
-                                        .AddBatonData(baton)
-                                        .Build();
+            Image image = null;
+            string text = string.Empty;
 
-            var image = await configuration.ImageBuilder
-                                                .Initialize()
-                                                .AddBatonData(baton)
-                                                .BuildAsync();
+            try
+            {
+                text = configuration.TextBuilder
+                                            .AddBatonData(baton)
+                                            .Build();
+
+                image = await configuration.ImageBuilder
+                                                    .Initialize()
+                                                    .AddBatonData(baton)
+                                                    .BuildAsync();
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex);
+            }
 
             triggerValidation?.Invoke(image, text);
 

@@ -6,7 +6,8 @@
         xmlns:ignore="http://www.galasoft.ch/ignore"
         mc:Ignorable="d"
         DataContext="{Binding Review, Source={StaticResource Locator}}"
-        Title="ReviewWindow" Height="520" Width="505" ShowInTaskbar="False" MouseDown="Window_MouseDown" TextOptions.TextRenderingMode="ClearType" Style="{StaticResource MetroStyleForm}"
+        Title="ReviewWindow" Height="520" Width="505" 
+        ShowInTaskbar="False" MouseDown="Window_MouseDown" TextOptions.TextRenderingMode="ClearType" Style="{StaticResource MetroStyleForm}"
         Name="ReviewView">
     <Window.Resources>
 

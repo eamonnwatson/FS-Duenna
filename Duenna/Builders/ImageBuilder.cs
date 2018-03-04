@@ -11,6 +11,8 @@ using System.Threading.Tasks;
 using EW.Duenna.Interfaces;
 using EW.Duenna.Map;
 using EW.Duenna.Properties;
+using EW.FlightSimulator.Common;
+using EW.FlightSimulator.Common.Interfaces;
 
 namespace EW.Duenna.Builders
 {
@@ -45,6 +47,8 @@ namespace EW.Duenna.Builders
 
         private readonly IMapBuilder mapBuilder;
         private readonly Image watermark;
+
+        private ILogger logger = NullLogger.Instance;
 
         private Baton baton;
         private Bitmap bitmap;
@@ -171,7 +175,14 @@ namespace EW.Duenna.Builders
         {
             Thread.CurrentThread.CurrentCulture = new CultureInfo("en-US");
 
-            await GetGoogleImages();
+            try
+            {
+                await GetGoogleImages();
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex);
+            }
 
             graphics.DrawImage(largeMap, 2, 2);
 
@@ -264,5 +275,9 @@ namespace EW.Duenna.Builders
 
         }
 
+        public void AttachLogger(ILogger logger)
+        {
+            this.logger = logger;
+        }
     }
 }

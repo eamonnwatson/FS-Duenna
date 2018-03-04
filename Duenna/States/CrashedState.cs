@@ -10,7 +10,10 @@ namespace EW.Duenna.States
 {
     internal class CrashedState : State
     {
-        public CrashedState(StateConstructorData data) : base(data) { }
+        public CrashedState(StateConstructorData data) : base(data)
+        {
+            logger.Log("Starting Crashed State", true);
+        }
 
         protected override State GetState(FSData data)
         {

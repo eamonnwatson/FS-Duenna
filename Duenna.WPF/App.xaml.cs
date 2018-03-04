@@ -1,8 +1,12 @@
 ﻿using System;
 using System.Diagnostics;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using Duenna.WPF.Services;
+using EW.FlightSimulator.Common.Interfaces;
+using GalaSoft.MvvmLight.Ioc;
 using GalaSoft.MvvmLight.Threading;
 
 namespace Duenna.WPF
@@ -15,6 +19,19 @@ namespace Duenna.WPF
         static App()
         {
             DispatcherHelper.Initialize();
+            var logLocation = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "FS-Duenna");
+
+            try
+            {
+                var logger = new DuennaLogger(logLocation) { Verbose = true };
+                SimpleIoc.Default.Register<ILogger>(() => logger);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(string.Format("There was an error accessing the program log location.\r\n\r\nError : {0}", ex.Message), "FS Duenna Logger Exception", MessageBoxButton.OK, MessageBoxImage.Error);
+                Current.Shutdown();
+            }
+
             AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
             DispatcherHelper.UIDispatcher.UnhandledException += UIDispatcher_UnhandledException;
         }
@@ -23,7 +40,7 @@ namespace Duenna.WPF
         {
             var ex = e.Exception;
 
-            ShowException(ex);
+            GlobalExceptionShowException(ex);
 
             Current.Shutdown();
         }
@@ -32,19 +49,25 @@ namespace Duenna.WPF
         {
             var ex = e.ExceptionObject as Exception;
 
-            ShowException(ex);
+            GlobalExceptionShowException(ex);
 
             Current.Shutdown();
         }
 
-        private static void ShowException(Exception ex)
+        private static void GlobalExceptionShowException(Exception ex)
         {
-            var message = "An unhandled exception has occured:\r\n\r\nError Message : {0}";
-            if (ex.InnerException != null)
-                message += "\r\nInner Exception : {1}";       
+            try
+            {
+                var message = "An unhandled exception has occured:\r\n\r\nError Message : {0}";
+                if (ex.InnerException != null)
+                    message += "\r\nInner Exception : {1}";
 
-            MessageBox.Show(string.Format(message, ex.Message, ex.InnerException?.Message), "FS Duenna Unhandled Exception", MessageBoxButton.OK, MessageBoxImage.Error);
+                var logger = SimpleIoc.Default.GetInstance<ILogger>();
+                logger.LogError(ex);
 
+                MessageBox.Show(string.Format(message, ex.Message, ex.InnerException?.Message), "FS Duenna Unhandled Exception", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            catch (Exception) { }
         }
     }
 }

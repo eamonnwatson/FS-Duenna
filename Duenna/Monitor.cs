@@ -31,6 +31,7 @@ namespace EW.Duenna
         private StateConstructorData stateConstructor;
         private Version version;
         private ILogger logger = NullLogger.Instance;
+        private IList<ITracker> trackers = new List<ITracker>();
 
         public event EventHandler<MonitorEventArgs> DataReceived;
         public event EventHandler<ValidationEventArgs> ValidationReceived;
@@ -56,16 +57,30 @@ namespace EW.Duenna
 
             baton = new Baton(version, airportFinder);
             duennaConfiguration = new DuennaConfiguration() { AutoBaton = false, TextBuilder = tBuilder, ImageBuilder = iBuilder };
-            stateConstructor = new StateConstructorData() { Baton = baton, DuennaConfiguration = duennaConfiguration, ValidationMethod = TriggerValidationEvent, Finder = airportFinder, Logger = logger, AutoBatonDisarmMethod = () => AutoBatonDisarmed?.Invoke(this, new EventArgs()) };
+            stateConstructor = new StateConstructorData()
+            {
+                Baton = baton,
+                DuennaConfiguration = duennaConfiguration,
+                ValidationMethod = TriggerValidationEvent,
+                Finder = airportFinder,
+                Logger = logger,
+                AutoBatonDisarmMethod = () => AutoBatonDisarmed?.Invoke(this, new EventArgs())
+            };
             state = new PreBatonState(stateConstructor);
         }
 
         public void AddTracker(ITracker tracker)
-            => baton.AddTracker(tracker);
+        {
+            baton.AddTracker(tracker);
+            trackers.Add(tracker);
+        }
 
         public void AttachLogger(ILogger logger)
         {
             this.logger = logger;
+            connector.AttachLogger(logger);
+            baton.AttachLogger(logger);
+            duennaConfiguration.ImageBuilder.AttachLogger(logger);
         }
 
         public void DropBaton()
@@ -73,14 +88,12 @@ namespace EW.Duenna
 
         public void SetAutoBaton(bool autobaton)
         {
-            logger.Log("AutoBaton set to " + autobaton, true);
             duennaConfiguration.AutoBaton = autobaton;
             state.UpdateConfiguration(duennaConfiguration);
         }
 
         public void SetDisableAutopilot(bool disable)
         {
-            logger.Log("Disable Autopilot set to " + disable, true);
             duennaConfiguration.DisableAutopilot = disable;
             state.UpdateConfiguration(duennaConfiguration);
         }
@@ -90,6 +103,13 @@ namespace EW.Duenna
             if (state is EndState || state is CrashedState)
             {
                 baton = new Baton(version, airportFinder);
+                if (logger != NullLogger.Instance)
+                    baton.AttachLogger(logger);
+
+                foreach (var item in trackers)
+                {
+                    baton.AddTracker(item);
+                }
                 state = new PreBatonState(stateConstructor);
             }
         }
@@ -132,13 +152,14 @@ namespace EW.Duenna
         private void Sim_SimulatorError(object sender, SimErrorArgs e)
         {
             baton.LogError(lastSimData, e.Exception.Message);
+            logger.LogError(e.Exception);
 
             if (e.Exception.Error == FlightSimulatorError.CONNECTION_LOST)
             {
                 if (state is BatonRunningState newState)
                 {
                     newState.SimCrashed();
-                    state = new EndState(new StateConstructorData() { Baton = baton, DuennaConfiguration = duennaConfiguration, ValidationMethod = TriggerValidationEvent });
+                    state = new EndState(new StateConstructorData() { Baton = baton, DuennaConfiguration = duennaConfiguration, ValidationMethod = TriggerValidationEvent, AutoBatonDisarmMethod = () => AutoBatonDisarmed?.Invoke(this, new EventArgs()) });
                 }
             }
 

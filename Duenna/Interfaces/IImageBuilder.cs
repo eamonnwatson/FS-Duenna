@@ -1,11 +1,13 @@
 ﻿using System.Drawing;
 using System.Threading.Tasks;
+using EW.FlightSimulator.Common.Interfaces;
 
 namespace EW.Duenna.Interfaces
 {
     interface IImageBuilder
     {
         IExpectBatonData Initialize();
+        void AttachLogger(ILogger logger);
     }
 
     interface IExpectBatonData

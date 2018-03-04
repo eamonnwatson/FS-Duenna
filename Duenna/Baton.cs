@@ -32,6 +32,7 @@ namespace EW.Duenna
         private LimitedStack<FlightPoint> lastpoints;
         private AirportFinder airportFinder;
         private List<ITracker> trackers;
+        private ILogger logger = NullLogger.Instance;
 
         public bool IsStarted { get; private set; } = false;
         public bool AutoBaton { get; set; } = false;
@@ -74,6 +75,9 @@ namespace EW.Duenna
 
         public void AddTracker(ITracker tracker)
             => trackers.Add(tracker);
+
+        public void AttachLogger(ILogger logger)
+            => this.logger = logger;
 
         public void EndBaton(FSData data, FlightStatus status, EnrouteData eData)
         {

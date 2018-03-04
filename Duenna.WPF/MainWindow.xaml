@@ -38,7 +38,7 @@
             <Button x:Name="AboutButton" Height="25" Width="30" Style="{StaticResource AboutButton}" ToolTip="About FS Duenna" HorizontalAlignment="Right" VerticalAlignment="Center" Command="{Binding AboutCommand}" />
             <Button x:Name="LockButton" Height="25" Width="30" Style="{StaticResource LockButton}" ToolTip="Lock Application" HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="Collapsed" />
             <Button x:Name="SettingsButton" Height="25" Width="30" Style="{StaticResource SettingsButton}" ToolTip="Settings" HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="Collapsed" />
-            <ToggleButton x:Name="OnTopButton" Height="25" Width="30" Style="{StaticResource OnTopButton}" ToolTip="Always On Top" HorizontalAlignment="Right" VerticalAlignment="Center" Click="OnTopButton_Click" />
+            <Button x:Name="OnTopButton" Height="25" Width="30" Style="{StaticResource OnTopButton}" Background="{StaticResource Background}" ToolTip="Always On Top" HorizontalAlignment="Right" VerticalAlignment="Center" Click="OnTopButton_Click" />
             <Button x:Name="MinimizeButton" Height="25" Width="30" Style="{StaticResource MinimizeButton}" ToolTip="Minimize" HorizontalAlignment="Right" VerticalAlignment="Center" Click="MinimizeButton_Click" />
             <Button x:Name="CloseButton" Height="25" Width="30" Style="{StaticResource CloseButton}" ToolTip="Close Application" HorizontalAlignment="Right" VerticalAlignment="Center" Command="{Binding CloseCommand}" CommandParameter="{Binding ElementName=DuennaWindow}" />
         </StackPanel>

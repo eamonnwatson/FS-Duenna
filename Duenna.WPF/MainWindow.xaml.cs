@@ -1,5 +1,6 @@
 ﻿using System.Windows;
 using System.Windows.Input;
+using System.Windows.Media;
 using Duenna.WPF.Interfaces;
 using Duenna.WPF.ViewModel;
 
@@ -10,6 +11,8 @@ namespace Duenna.WPF
     /// </summary>
     public partial class MainWindow : Window, ICloseable
     {
+        private bool alwaysOnTop;
+
         /// <summary>
         /// Initializes a new instance of the MainWindow class.
         /// </summary>
@@ -29,6 +32,10 @@ namespace Duenna.WPF
             => WindowState = WindowState.Minimized;
 
         private void OnTopButton_Click(object sender, RoutedEventArgs e)
-            => Topmost = OnTopButton.IsChecked.Value;
+        {
+            Topmost = alwaysOnTop = !alwaysOnTop;
+            var newBackground = alwaysOnTop ? Application.Current.FindResource("NavButton.Clicked") as Brush : Application.Current.FindResource("Background") as Brush;
+            OnTopButton.Background = newBackground;
+        }
     }
 }

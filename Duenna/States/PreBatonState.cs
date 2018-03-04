@@ -27,7 +27,9 @@ namespace EW.Duenna.States
         };
 
         public PreBatonState(StateConstructorData data) : base(data)
-        { }
+        {
+            logger.Log("Starting Pre-Baton State", true);
+        }
 
         protected override State GetState(FSData data)
         {

@@ -24,7 +24,9 @@ namespace EW.Duenna.States
         };
 
         public BatonArmedState(StateConstructorData data) : base(data)
-        { }
+        {
+            logger.Log("Starting Baton Armed State", true);
+        }
 
         protected override State GetState(FSData data)
         {

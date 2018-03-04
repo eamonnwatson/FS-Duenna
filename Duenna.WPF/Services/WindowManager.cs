@@ -34,11 +34,13 @@ namespace Duenna.WPF.Services
         {
             var window = GetWindow(view);
             window.Show();
+            window.Activate();
         }
 
         private Window GetWindow(string view)
         {
             var window = windowFactory.CreateWindow(view);
+            window.Owner = Application.Current.MainWindow;
             window.ShowActivated = true;
             return window;
         }

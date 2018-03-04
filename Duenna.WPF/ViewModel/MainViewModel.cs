@@ -21,6 +21,7 @@ using System.Drawing.Imaging;
 using GalaSoft.MvvmLight.Messaging;
 using GalaSoft.MvvmLight.Threading;
 using System.Threading;
+using Microsoft.Practices.ServiceLocation;
 
 namespace Duenna.WPF.ViewModel
 {
@@ -45,6 +46,8 @@ namespace Duenna.WPF.ViewModel
         private MonitorData monitorData;
         private List<string> flightErrors = new List<string>();
         private ILogger logger = NullLogger.Instance;
+
+        private string fileLocation = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "FS-Duenna");
 
         private string version;
         public string DisplayVersion
@@ -303,7 +306,7 @@ namespace Duenna.WPF.ViewModel
         public override void Cleanup()
         {
             // Clean up if needed
-
+            logger.Log("Shutting Down", true);
             monitor.Stop();
             base.Cleanup();
         }
@@ -327,10 +330,14 @@ namespace Duenna.WPF.ViewModel
             AutoBatonChecked = false;
             AutopilotChecked = false;
             AllowButtons = true;
+            FlightStatus = FlightStatus.INVALID;
         }
 
         private void VMSetup()
         {
+            logger = ServiceLocator.Current.GetInstance<ILogger>();
+
+            monitor.AttachLogger(logger);
             monitor.DataReceived += Monitor_DataReceived;
             monitor.ValidationReceived += Monitor_ValidationReceived;
             monitor.AutoBatonDisarmed += Monitor_AutoBatonDisarmed;
@@ -344,8 +351,35 @@ namespace Duenna.WPF.ViewModel
             ConnectCommand = new RelayCommand(ConnectToFS);
             AutoBatonCommand = new RelayCommand<bool>(AutoBatonSet);
             AutopilotCommand = new RelayCommand<bool>(AutopilotSet);
-            TopUpFuelCommand = new RelayCommand(() => monitor.TopUpFuel());
-            SyncDateTimeCommand = new RelayCommand(() => monitor.SyncDateTime());
+
+            TopUpFuelCommand = new RelayCommand(
+                () => 
+                {
+                    try
+                    {
+                        monitor.TopUpFuel();
+                    }
+                    catch (Exception ex)
+                    {
+                        logger.LogError(ex);
+                        dialog.ShowError("There was an error topping up the fuel.\r\n\r\nError : " + ex.Message, "FS-Duenna");
+                    }
+                });
+
+            SyncDateTimeCommand = new RelayCommand(
+                () =>
+                {
+                    try
+                    {
+                        monitor.SyncDateTime();
+                    }
+                    catch (Exception ex)
+                    {
+                        logger.LogError(ex);
+                        dialog.ShowError("There was an error synching the date/time.\r\n\r\nError : " + ex.Message, "FS-Duenna");
+                    }
+                });
+
             AboutCommand = new RelayCommand(() => windowmanager.ShowModalDialog("About"));
             TakeCommand = new RelayCommand(TakeBaton);
             DropCommand = new RelayCommand(DropBaton);
@@ -370,6 +404,7 @@ namespace Duenna.WPF.ViewModel
             TrackerBatonError = "NO ERRORS";
             TrackerBatonLine2 = string.Empty;
             TrackerError = false;
+            FlightStatus = FlightStatus.INVALID;
             ConnectionStatus = "NOT CONNECTED";
             BatonWingmanText = "DISABLED";
             AutoBatonChecked = false;
@@ -390,6 +425,7 @@ namespace Duenna.WPF.ViewModel
 
         private void ResetBaton()
         {
+            logger.Log("Reset Baton Pressed", true);
             monitor.ResetBaton();
             SetInitialValues();
             AutopilotChecked = true;
@@ -397,21 +433,26 @@ namespace Duenna.WPF.ViewModel
 
         private void DropBaton()
         {
+            logger.Log("Drop Baton Pressed", true);
             monitor.DropBaton();
         }
 
         private void TakeBaton()
         {
+            logger.Log("Take Baton Pressed", true);
             monitor.TakeBaton();
         }
 
         private void Monitor_AutoBatonDisarmed(object sender, EventArgs e)
         {
+            logger.Log("AutoBaton Disarmed", true);
             AutoBatonChecked = false;
         }
 
         private void ConnectToFS()
         {
+            logger.Log("Connecting to Flight Simulator", true);
+
             try
             {
                 monitor.Start();
@@ -424,26 +465,38 @@ namespace Duenna.WPF.ViewModel
             {
                 ShowError = true;
                 ErrorMsg = string.Format(CONNECT_ERROR_TEXT, ex.Message);
+                logger.LogError(ex);
             }
         }
 
         private void AutopilotSet(bool autopilot)
         {
+            logger.Log("Autopilot set to " + autopilot, true);
             monitor.SetDisableAutopilot(!autopilot);
         }
 
         private void AutoBatonSet(bool autobaton)
         {
+            logger.Log("AutoBaton set to " + autobaton, true);
             monitor.SetAutoBaton(autobaton);
         }
 
         private void Monitor_ValidationReceived(object sender, ValidationEventArgs e)
         {
             DispatcherHelper.CheckBeginInvokeOnUI(() => {
-                SaveTextFile(e.ValidationText);
-                SaveGraphicsFile(e.ValidationImage);
-                windowmanager.ShowWindow("Review");
-                MessengerInstance.Send(new NotificationMessage<Image>(e.ValidationImage, "DuennaImage"));
+                if (string.IsNullOrWhiteSpace(e.ValidationText))
+                    dialog.ShowError("The validation text file was not generated.\r\nPlease check log file.", "FS Duenna");
+                else
+                    SaveTextFile(e.ValidationText);
+
+                if (e.ValidationImage == null)
+                    dialog.ShowError("The validation image file was not generated.\r\nPlease check log file.", "FS Duenna");
+                else
+                {
+                    SaveGraphicsFile(e.ValidationImage);
+                    windowmanager.ShowWindow("Review");
+                    MessengerInstance.Send(new NotificationMessage<Image>(e.ValidationImage, "DuennaImage"));
+                }
 
                 DisplayReset = true;
             });
@@ -451,12 +504,33 @@ namespace Duenna.WPF.ViewModel
 
         private void SaveGraphicsFile(Image validationImage)
         {
-            validationImage.Save(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), $@"FS-Duenna\graphics_{DateTime.UtcNow.ToString("yyyyMMddHHmmss")}.png"), ImageFormat.Png);
+            try
+            {
+                validationImage.Save(Path.Combine(fileLocation, $@"flightlog_{DateTime.UtcNow.ToString("yyyyMMddHHmmss")}.png"), ImageFormat.Png);
+            }
+            catch (Exception ex)
+            {
+                dialog.ShowError("There was an error saving the validation image.\r\n\r\nError : " + ex.Message, "FS Duenna");
+                logger.LogError(ex);
+            }
         }
 
         private void SaveTextFile(string validationText)
         {
-            File.WriteAllText(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), $@"FS-Duenna\text_{DateTime.UtcNow.ToString("yyyyMMddHHmmss")}.txt"), validationText);
+            try
+            {
+                var filename = Path.Combine(fileLocation, $@"flightlog_{DateTime.UtcNow.ToString("yyyyMMddHHmmss")}.txt");
+
+                File.WriteAllText(filename, validationText);
+
+                Process.Start(filename);
+
+            }
+            catch (Exception ex)
+            {
+                dialog.ShowError("There was an error saving the validation text.\r\n\r\nError : " + ex.Message, "FS Duenna");
+                logger.LogError(ex);
+            }
         }
 
         private void Monitor_DataReceived(object sender, MonitorEventArgs e)
