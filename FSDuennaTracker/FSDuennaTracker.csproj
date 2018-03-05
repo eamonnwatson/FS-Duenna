@@ -46,9 +46,9 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Duenna\Duenna.csproj">
+    <ProjectReference Include="..\Duenna\DuennaMonitor.csproj">
       <Project>{96BDEC40-C928-429A-99C9-696EEDDD8890}</Project>
-      <Name>Duenna</Name>
+      <Name>DuennaMonitor</Name>
     </ProjectReference>
     <ProjectReference Include="..\FlightSimulator.Common\FlightSimulator.Common.csproj">
       <Project>{D23B32C5-FBC0-4832-AFCF-F2B36B797332}</Project>

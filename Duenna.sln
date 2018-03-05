@@ -5,7 +5,7 @@ VisualStudioVersion = 15.0.27130.2026
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DuennaConsole", "DuennaConsole\DuennaConsole.csproj", "{5C67A379-EBCF-4AB5-A9B9-54FF63A06A78}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Duenna", "Duenna\Duenna.csproj", "{96BDEC40-C928-429A-99C9-696EEDDD8890}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DuennaMonitor", "Duenna\DuennaMonitor.csproj", "{96BDEC40-C928-429A-99C9-696EEDDD8890}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FlightSimulator.Common", "FlightSimulator.Common\FlightSimulator.Common.csproj", "{D23B32C5-FBC0-4832-AFCF-F2B36B797332}"
 EndProject
