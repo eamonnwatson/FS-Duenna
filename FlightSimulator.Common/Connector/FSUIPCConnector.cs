@@ -434,6 +434,7 @@ namespace EW.FlightSimulator.Common.Connector
                 var avg = Math.Round(timerIntervals.Average(), 0);
                 if (avg >= 30 && avg <= 150 && avg != timer.Interval)
                 {
+                    logger.Log($"Polling interval changed to {avg} ms", true);
                     timer.Interval = avg;
                 }
             }
