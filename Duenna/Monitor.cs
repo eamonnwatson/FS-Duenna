@@ -81,6 +81,7 @@ namespace EW.Duenna
             connector.AttachLogger(logger);
             baton.AttachLogger(logger);
             duennaConfiguration.ImageBuilder.AttachLogger(logger);
+            stateConstructor.Logger = logger;
         }
 
         public void DropBaton()
@@ -110,6 +111,7 @@ namespace EW.Duenna
                 {
                     baton.AddTracker(item);
                 }
+                stateConstructor.Baton = baton;
                 state = new PreBatonState(stateConstructor);
             }
         }

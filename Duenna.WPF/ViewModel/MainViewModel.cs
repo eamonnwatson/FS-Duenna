@@ -433,8 +433,11 @@ namespace Duenna.WPF.ViewModel
 
         private void DropBaton()
         {
-            logger.Log("Drop Baton Pressed", true);
-            monitor.DropBaton();
+            if (monitorData.GroundSpeed == 0 || dialog.ShowMessage("Are you sure you wish to drop the baton?", "FS Duenna", DialogButton.YesNo, DialogIcon.Question) == DialogResult.Yes)
+            {
+                logger.Log("Drop Baton Pressed", true);
+                monitor.DropBaton();
+            }
         }
 
         private void TakeBaton()
@@ -578,7 +581,10 @@ namespace Duenna.WPF.ViewModel
             foreach (var item in monitorData.Messages)
             {
                 if (!flightErrors.Contains(item))
+                {
+                    logger.Log(item, true);
                     flightErrors.Add(item);
+                }
             }
 
             if (monitorData.State < DuennaState.BATON_RUNNING)
@@ -586,7 +592,7 @@ namespace Duenna.WPF.ViewModel
                 flightErrors.RemoveAll(x => !monitorData.Messages.Contains(x));
             }
 
-            DuennaStatusMessage = flightErrors.Count == 0 ? null : string.Join(Environment.NewLine, flightErrors);
+            DuennaStatusMessage = flightErrors.Count == 0 ? null : string.Join(Environment.NewLine, flightErrors).TrimEnd('\n');
         }
 
         private void UpdateFlightData()

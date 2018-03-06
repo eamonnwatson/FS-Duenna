@@ -124,7 +124,6 @@ namespace EW.Duenna.States
                 {
                     outputMonitorData.Messages.Add(result.Message);
                     outputMonitorData.LastError = result.Message;
-                    errorCount++;
                 }
                     
 
@@ -133,7 +132,10 @@ namespace EW.Duenna.States
                     status = result.Status;
 
                 if (!string.IsNullOrEmpty(result.BatonMessage))
+                {
+                    errorCount++;
                     baton.LogError(data, result.BatonMessage);
+                }
             }
 
             if (configuration.DisableAutopilot && data.Aircraft.AutopilotMaster)

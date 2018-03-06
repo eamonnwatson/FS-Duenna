@@ -158,11 +158,11 @@ namespace EW.Duenna.Builders
                 }
             }
 
-            if (baton.SimConfigDiff.Length > 0)
-                sb.Append(OutputSimConfigDifferences());
+            //if (baton.SimConfigDiff.Length > 0)
+            //    sb.Append(OutputSimConfigDifferences());
 
-            if (baton.AircraftConfigDiff.Length > 0)
-                sb.Append(OutputAirConfigDifferences());
+            //if (baton.AircraftConfigDiff.Length > 0)
+            //    sb.Append(OutputAirConfigDifferences());
 
             sb.Append("[/CERTIFY][CERTIFY-ID]");
 
@@ -247,63 +247,63 @@ namespace EW.Duenna.Builders
                         $"{item.FlightPoint.GS.TotalKnots,7:N1}; {item.ErrorMessage}";
         }
 
-        private string OutputSimConfigDifferences()
-        {
-            var sb = new StringBuilder();
-            sb.AppendLine("");
-            sb.AppendLine("Simulator File Changes");
+        //private string OutputSimConfigDifferences()
+        //{
+        //    var sb = new StringBuilder();
+        //    sb.AppendLine("");
+        //    sb.AppendLine("Simulator File Changes");
 
-            var diff = baton.SimConfigDiff;
-            var old = baton.StartingSimConfig.Split('\n');
-            var @new = baton.EndingSimConfig.Split('\n');
+        //    var diff = baton.SimConfigDiff;
+        //    var old = baton.StartingSimConfig.Split('\n');
+        //    var @new = baton.EndingSimConfig.Split('\n');
 
-            for (int i = 0; i < diff.Length; i++)
-            {
-                var item = diff[i];
-                for (int x = 0; x < item.deletedA; x++)
-                {
-                    sb.AppendLine("REMOVED  : " + old[item.StartA + x].Replace('\r', '\0'));
-                }
+        //    for (int i = 0; i < diff.Length; i++)
+        //    {
+        //        var item = diff[i];
+        //        for (int x = 0; x < item.deletedA; x++)
+        //        {
+        //            sb.AppendLine("REMOVED  : " + old[item.StartA + x].Replace('\r', '\0'));
+        //        }
 
-                for (int x = item.StartB; x < item.StartB + item.insertedB; x++)
-                {
-                    sb.AppendLine("INSERTED : " + @new[x].Replace('\r', '\0'));
-                }
-                sb.AppendLine("----------------------------------------------------");
-            }
+        //        for (int x = item.StartB; x < item.StartB + item.insertedB; x++)
+        //        {
+        //            sb.AppendLine("INSERTED : " + @new[x].Replace('\r', '\0'));
+        //        }
+        //        sb.AppendLine("----------------------------------------------------");
+        //    }
 
-            return sb.ToString();
+        //    return sb.ToString();
 
-        }
+        //}
 
-        private string OutputAirConfigDifferences()
-        {
-            var sb = new StringBuilder();
-            sb.AppendLine("");
-            sb.AppendLine("Aircraft.CFG File Changes");
+        //private string OutputAirConfigDifferences()
+        //{
+        //    var sb = new StringBuilder();
+        //    sb.AppendLine("");
+        //    sb.AppendLine("Aircraft.CFG File Changes");
 
-            var diff = baton.SimConfigDiff;
-            var old = baton.StartingAircraftConfig.Split('\n');
-            var @new = baton.EndingAircraftConfig.Split('\n');
+        //    var diff = baton.SimConfigDiff;
+        //    var old = baton.StartingAircraftConfig.Split('\n');
+        //    var @new = baton.EndingAircraftConfig.Split('\n');
 
-            for (int i = 0; i < diff.Length; i++)
-            {
-                var item = diff[i];
-                for (int x = 0; x < item.deletedA; x++)
-                {
-                    sb.AppendLine("REMOVED  : " + old[item.StartA + x].Replace('\r', '\0'));
-                }
+        //    for (int i = 0; i < diff.Length; i++)
+        //    {
+        //        var item = diff[i];
+        //        for (int x = 0; x < item.deletedA; x++)
+        //        {
+        //            sb.AppendLine("REMOVED  : " + old[item.StartA + x].Replace('\r', '\0'));
+        //        }
 
-                for (int x = item.StartB; x < item.StartB + item.insertedB; x++)
-                {
-                    sb.AppendLine("INSERTED : " + @new[x].Replace('\r', '\0'));
-                }
-                sb.AppendLine("----------------------------------------------------");
-            }
+        //        for (int x = item.StartB; x < item.StartB + item.insertedB; x++)
+        //        {
+        //            sb.AppendLine("INSERTED : " + @new[x].Replace('\r', '\0'));
+        //        }
+        //        sb.AppendLine("----------------------------------------------------");
+        //    }
 
-            return sb.ToString();
+        //    return sb.ToString();
 
-        }
+        //}
 
     }
 }

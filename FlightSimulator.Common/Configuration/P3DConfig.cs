@@ -46,12 +46,16 @@ namespace EW.FlightSimulator.Common.Configuration
             if ((DateTime.UtcNow - LastUpdated).TotalSeconds < INTERVAL && !force)
                 return;
 
+            LastUpdated = DateTime.UtcNow;
+
             ReadConfig();
 
             if (!FileExists)
             {
+                IsValid = false;
                 IsError = true;
                 ErrorMessage = "Config file cannot be found";
+                return;
             }
 
             try
@@ -84,7 +88,6 @@ namespace EW.FlightSimulator.Common.Configuration
                 Message.Add(StressDamage);
                 Message.Add(UnlimitedFuel);
 
-                LastUpdated = DateTime.UtcNow;
             }
             catch (Exception ex)
             {

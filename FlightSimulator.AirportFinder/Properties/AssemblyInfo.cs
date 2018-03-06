@@ -8,7 +8,7 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyTitle("FlightSimulator.AirportFinder")]
 [assembly: AssemblyDescription("Airport Finder Utility for Flight Simulator")]
 [assembly: AssemblyConfiguration("")]
-[assembly: AssemblyCompany("")]
+[assembly: AssemblyCompany("Eamonn Watson")]
 [assembly: AssemblyProduct("FlightSimulator.AirportFinder")]
 [assembly: AssemblyCopyright("Copyright ©Eamonn Watson  2018")]
 [assembly: AssemblyTrademark("")]
@@ -32,5 +32,5 @@ using System.Runtime.InteropServices;
 // You can specify all the values or you can default the Build and Revision Numbers
 // by using the '*' as shown below:
 // [assembly: AssemblyVersion("1.0.*")]
-[assembly: AssemblyVersion("2.1.2018.0221")]
-[assembly: AssemblyFileVersion("2.1.2018.0221")]
+[assembly: AssemblyVersion("2.1.2018.0305")]
+[assembly: AssemblyFileVersion("2.1.2018.0305")]

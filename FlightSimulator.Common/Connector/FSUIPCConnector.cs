@@ -202,13 +202,23 @@ namespace EW.FlightSimulator.Common.Connector
                 fsuipcVersion = new Version(FSUIPCConnection.FSUIPCVersion.Major, FSUIPCConnection.FSUIPCVersion.Minor, FSUIPCConnection.FSUIPCVersion.Build);
                 fsuipcVersionString = FSUIPCConnection.FSUIPCVersion.ToString();
 
-                if (!fsVersion.CheckFSUIPCVersion(fsuipcVersion))
-                    throw new FlightSimulatorException($"Incompatible FSUIPC Version. Version Found = {fsuipcVersionString}, Version Needed = {fsVersion.FSUIPCVersionNeeded}");
+                if (fsVersion.SimulatorConfig.IsError)
+                {
+                    FSUIPCConnection.Close();
+                    throw new FlightSimulatorException($"Unable to read FS INI File. Error : " + fsVersion.SimulatorConfig.ErrorMessage);
+                }
 
+                if (!fsVersion.CheckFSUIPCVersion(fsuipcVersion))
+                {
+                    FSUIPCConnection.Close();
+                    throw new FlightSimulatorException($"Incompatible FSUIPC Version. Version Found = {fsuipcVersionString}, Version Needed = {fsVersion.FSUIPCVersionNeeded}");
+                }
 
                 if (fsVersion == UnknownFlightSimulator.Instance)
+                {
+                    FSUIPCConnection.Close();
                     throw new FlightSimulatorException($"Unknown Flight Simulator. Offset 3308 = {ofSimVersion.Value}, Offset 3124 = {ofSimSpecificVersion.Value}");
-                
+                }
 
                 timer.Start();
             }

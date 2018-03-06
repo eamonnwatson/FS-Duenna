@@ -49,12 +49,12 @@ namespace EW.Duenna
         public Location EndLocation { get; private set; }
         public EnrouteData EnrouteData { get; private set; }
 
-        public string StartingAircraftConfig { get; private set; }
-        public string StartingSimConfig { get; private set; }
-        public string EndingAircraftConfig { get; private set; }
-        public string EndingSimConfig { get; private set; }
-        public Diff.Item[] SimConfigDiff { get; private set; }
-        public Diff.Item[] AircraftConfigDiff { get; private set; }
+        //public string StartingAircraftConfig { get; private set; }
+        //public string StartingSimConfig { get; private set; }
+        //public string EndingAircraftConfig { get; private set; }
+        //public string EndingSimConfig { get; private set; }
+        //public Diff.Item[] SimConfigDiff { get; private set; }
+        //public Diff.Item[] AircraftConfigDiff { get; private set; }
 
         public Baton(Version version, AirportFinder finder)
         {
@@ -83,6 +83,8 @@ namespace EW.Duenna
         {
             IsStarted = false;
 
+            LogPoint(data);
+
             // force a current closest airport
             var airport = airportFinder.FindClosestAirport(data.Aircraft.Position, data.Simulator.SimulatorVersion, true);
 
@@ -92,27 +94,27 @@ namespace EW.Duenna
             data.Aircraft.AircraftConfig.UpdateConfig(true);
             data.Simulator.SimulatorVersion.SimulatorConfig.Parse(true);
 
-            EndingAircraftConfig = data.Aircraft.AircraftConfig.ConfigFileContents;
-            EndingSimConfig = data.Simulator.SimulatorVersion.SimulatorConfig.ConfigFileContents;
+            //EndingAircraftConfig = data.Aircraft.AircraftConfig.ConfigFileContents;
+            //EndingSimConfig = data.Simulator.SimulatorVersion.SimulatorConfig.ConfigFileContents;
 
-            SimConfigDiff = Diff.DiffText(StartingSimConfig, EndingSimConfig, true, true, true);
-            AircraftConfigDiff = Diff.DiffText(StartingAircraftConfig, EndingAircraftConfig, true, true, true);
+            //SimConfigDiff = Diff.DiffText(StartingSimConfig, EndingSimConfig, true, true, true);
+            //AircraftConfigDiff = Diff.DiffText(StartingAircraftConfig, EndingAircraftConfig, true, true, true);
 
-            if (SimConfigDiff.Length > 0)
-            {
-                if (status < FlightStatus.CAUTION)
-                    status = FlightStatus.CAUTION;
+            //if (SimConfigDiff.Length > 0)
+            //{
+            //    if (status < FlightStatus.CAUTION)
+            //        status = FlightStatus.CAUTION;
 
-                LogError(data, $"Flight Simulator Config file appears to have been altered [Last Written:{data.Simulator.SimulatorVersion.SimulatorConfig.ConfigFile.LastWriteTimeUtc.ToLongString()}]");
-            }
+            //    LogError(data, $"Flight Simulator Config file appears to have been altered [Last Written:{data.Simulator.SimulatorVersion.SimulatorConfig.ConfigFile.LastWriteTimeUtc.ToLongString()}]");
+            //}
 
-            if (AircraftConfigDiff.Length > 0)
-            {
-                if (status < FlightStatus.CAUTION)
-                    status = FlightStatus.CAUTION;
+            //if (AircraftConfigDiff.Length > 0)
+            //{
+            //    if (status < FlightStatus.CAUTION)
+            //        status = FlightStatus.CAUTION;
 
-                LogError(data, $"Aircraft.CFG file appears to have been altered [Last Written:{data.Aircraft.AircraftConfig.ConfigFileLastWriteTimeUtc.ToLongString()}]");
-            }
+            //    LogError(data, $"Aircraft.CFG file appears to have been altered [Last Written:{data.Aircraft.AircraftConfig.ConfigFileLastWriteTimeUtc.ToLongString()}]");
+            //}
 
             FlightStatus = status;
 
@@ -140,6 +142,8 @@ namespace EW.Duenna
             EnrouteData.AvgIAS = iasPoints.Average(a => a.TotalKnots);
             EnrouteData.AvgHW = hwPoints.Average(a => a.TotalKnots);
 
+            logger.Log("Baton ended at " + airport.ICAO, true);
+
             Task.Run(async () => { EndLocation.InternetDateTime = await InternetDateTime.GetNTPTimeAsync(); IsCompleted = true; });
 
         }
@@ -154,6 +158,8 @@ namespace EW.Duenna
                 ErrorMessage = errorMsg,
                 FlightPoint = point,
             };
+
+            logger.Log("Flight Error Logged : " + errorMsg);
 
             errors.Add(error);
         }
@@ -208,7 +214,10 @@ namespace EW.Duenna
             }
 
             if (logPoint)
+            {
+                logger.Log("Logging Point :" + point, true);
                 flightpoints.Add(point);
+            }
 
         }      
 
@@ -256,8 +265,8 @@ namespace EW.Duenna
 
             trackers.ForEach(a => a.StartTrackingAsync(data, airport));
 
-            StartingAircraftConfig = data.Aircraft.AircraftConfig.ConfigFileContents;
-            StartingSimConfig = data.Simulator.SimulatorVersion.SimulatorConfig.ConfigFileContents;
+            //StartingAircraftConfig = data.Aircraft.AircraftConfig.ConfigFileContents;
+            //StartingSimConfig = data.Simulator.SimulatorVersion.SimulatorConfig.ConfigFileContents;
 
             FlightSimulator = new Sim()
             {
@@ -291,6 +300,8 @@ namespace EW.Duenna
             };
 
             Task.Run(async () => { StartLocation.InternetDateTime = await InternetDateTime.GetNTPTimeAsync(); });
+
+            logger.Log("Baton started at " + airport.ICAO, true);
 
             LogPoint(data);
 
@@ -374,6 +385,11 @@ namespace EW.Duenna
         public bool OnGround { get; set; }
         public double Heading { get; set; }
         public bool Stall { get; set; }
+
+        public override string ToString()
+        {
+            return $"{Position.ToString(true, "s", 2)} : {Altitude.TotalFeet:N0} ft : {GS.TotalKnots:N0} kts : {Fuel.TotalKilograms:N0} kgs";
+        }
     }
 
     class FlightError
