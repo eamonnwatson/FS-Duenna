@@ -22,6 +22,7 @@ using GalaSoft.MvvmLight.Messaging;
 using GalaSoft.MvvmLight.Threading;
 using System.Threading;
 using Microsoft.Practices.ServiceLocation;
+using System.Linq;
 
 namespace Duenna.WPF.ViewModel
 {
@@ -215,6 +216,20 @@ namespace Duenna.WPF.ViewModel
         {
             get { return duennaStatus; }
             set { Set(ref duennaStatus, value); }
+        }
+
+        private string duennaSubStatus = "";
+        public string DuennaSubStatus
+        {
+            get { return duennaSubStatus; }
+            set { Set(ref duennaSubStatus, value); SubStatusVisible = !string.IsNullOrWhiteSpace(value); }
+        }
+
+        private bool subStatusVisible = false;
+        public bool SubStatusVisible
+        {
+            get { return subStatusVisible; }
+            set { Set(ref subStatusVisible, value); }
         }
 
         private FlightStatus flightStatus;
@@ -590,6 +605,13 @@ namespace Duenna.WPF.ViewModel
             if (monitorData.State < DuennaState.BATON_RUNNING)
             {
                 flightErrors.RemoveAll(x => !monitorData.Messages.Contains(x));
+            }
+
+            if (monitorData.State == DuennaState.PRE_BATON)
+            {
+                DuennaSubStatus = string.Join(",", monitorData.Messages.Take(2).ToArray());
+                if (monitorData.Messages.Count == 0)
+                    DuennaSubStatus = string.Empty;
             }
 
             DuennaStatusMessage = flightErrors.Count == 0 ? null : string.Join(Environment.NewLine, flightErrors).TrimEnd('\n');
