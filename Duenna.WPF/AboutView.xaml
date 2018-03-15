@@ -125,7 +125,7 @@
                 <TextBlock Text="Copyright ©2018 Eamonn Watson" />
                 <TextBlock Text="All rights reserved" />
                 <TextBlock Text="Written by Eamonn Watson" />
-                <TextBlock Text="https://fs-duenna.software" />
+                <TextBlock Text="https://fsduenna.software" />
                 <Separator />
                 <TextBlock />
                 <TextBlock Text="Original Duenna Written by Johannes Mueller" />

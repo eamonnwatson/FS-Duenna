@@ -36,6 +36,9 @@ namespace EW.Duenna.Builders
             var sb = new StringBuilder();
 
             sb.AppendLine($"Flight Log -- from FS-Duenna v" + baton.DuennaVersion.ToString());
+#if BETA
+            sb.AppendLine("BETA VERSION");
+#endif
             sb.AppendLine("-----------------------------------------------------------");
             sb.AppendLine("Please do not change anything below this line.");
             sb.AppendLine("[CERTIFY]");
@@ -177,9 +180,6 @@ namespace EW.Duenna.Builders
             sb.AppendLine("[/CERTIFY-ID]");
 
             sb.AppendLine("");
-            //sb.AppendLine("Validation-Files:");
-            //sb.AppendLine("(just copy the above path+files into your forum-attachment field.)");
-            //sb.AppendLine("");
             sb.AppendLine($"This file was created on {DateTime.UtcNow.ToLongString()} UTC");
             sb.AppendLine($"Created by FS-Duenna - V{baton.DuennaVersion} Copyright (c) 2015-{DateTime.UtcNow.Year} Eamonn Watson. All Rights Reserved. http://fsduenna.software");
             sb.AppendLine("Original Duenna Written by Johannes Mueller - http://johannesmueller.com/fs/web/duenna/");

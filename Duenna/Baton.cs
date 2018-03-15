@@ -248,7 +248,7 @@ namespace EW.Duenna
             sb.Append(EndLocation.Weather);
             sb.Append(Aircraft.Name);
             sb.Append(EnrouteData.FlightDistance.TotalNauticalMiles.ToString("N1"));
-            sb.Append(EnrouteData.FlightTime.TotalMilliseconds.ToString("N1"));
+            sb.Append(EnrouteData.FlightTime.ToString("hh\\:mm\\:ss"));
             sb.Append(FlightStatus);
 
             using (var sha1 = SHA1.Create())

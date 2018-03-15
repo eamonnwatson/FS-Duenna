@@ -20,7 +20,7 @@ namespace EW.Duenna.Rules
 
             var result = new RuleResult();
 
-            if (data.Aircraft.FuelWeight.TotalKilograms < lastfuelWeight.TotalKilograms)
+            if (data.Aircraft.FuelWeight.TotalKilograms > lastfuelWeight.TotalKilograms)
             {
                 if (lastfuelWeight.TotalKilograms > 0 && 
                     lastfuelWeight.TotalKilograms < data.Aircraft.FuelWeight.TotalKilograms * 0.999 && 
@@ -28,7 +28,7 @@ namespace EW.Duenna.Rules
                 {
                     result.Message = "Aircraft Refuelled";
                     result.Status = FlightStatus.INVALID;
-                    result.BatonMessage = $"Aircraft has refuelled : [{lastfuelWeight:N2} kgs] -> [{data.Aircraft.FuelWeight:N2} kgs]";
+                    result.BatonMessage = $"Aircraft has refuelled : [{lastfuelWeight.TotalKilograms:N2} kgs] -> [{data.Aircraft.FuelWeight.TotalKilograms:N2} kgs]";
                 }
 
             }

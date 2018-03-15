@@ -240,7 +240,7 @@ namespace EW.FlightSimulator.Common.Connector
                 Task.Delay(1);
             }
 
-            if (FSUIPCConnection.IsConnectionOpen())
+            if (FSUIPCConnection.IsOpen)
                 FSUIPCConnection.Close();
 
         }
@@ -354,7 +354,7 @@ namespace EW.FlightSimulator.Common.Connector
                 
                 foreach (var tank in payload.FuelTanks)
                 {
-                    if (tank.CapacityLitres > 0)
+                    if (tank.IsPresent)
                         tank.LevelPercentage = 100;
                 }
 
@@ -409,7 +409,7 @@ namespace EW.FlightSimulator.Common.Connector
                         try
                         {
                             // Assume the error was possibly a lost connection and try to see if connection has been lost and if so, try to reconnect.
-                            if (!FSUIPCConnection.IsConnectionOpen())
+                            if (!FSUIPCConnection.IsOpen)
                                 FSUIPCConnection.Open();
                         }
                         catch (Exception) // Discard any exception that occurs during attempted opening of connection.
@@ -492,7 +492,7 @@ namespace EW.FlightSimulator.Common.Connector
                 .AddSpeeds(Velocity.FromMetresPS(ofcurrentGS.Value / 65536D), ofcurrentTAS.Value / 128D, ofcurrentIAS.Value / 128D, ofcurrentBPA.Value / 128D, Velocity.FromMetresPS(ofcurrentVS.Value / 256D), Velocity.FromMach(ofcurrentMach.Value / 20480D))
                 .AddOrientation(ofcurrentHDG.Value * 360D / (65536D * 65536D), ofcurrentMagVar.Value * 360D / 65536D, ofcurrentPitch.Value * 360D / (65536D * 65536D), ofcurrentBank.Value * 360D / (65536D * 65536D), ofGForce.Value / 625D)
                 .AddEngines(ofengineCount.Value, (EngineType)ofengineType.Value)
-                .AddWeights(Mass.FromKilograms(payload.FuelWeightKgs), Mass.FromKilograms(payload.AircraftWeightKgs), Mass.FromPounds(ofe1ff.Value + ofe2ff.Value + ofe3ff.Value + ofe4ff.Value))
+                .AddWeights(Mass.FromKilograms(payload.FuelWeightKgs), Mass.FromKilograms(payload.GrossWeightKgs), Mass.FromPounds(ofe1ff.Value + ofe2ff.Value + ofe3ff.Value + ofe4ff.Value))
                 .AddAutopilot(ofapAvail.Value.IsTrue(), ofMonitorAP.Value.IsTrue(), ofMonitorAT.Value.IsTrue() || ofMonitorATM.Value.IsTrue())
                 .Build();
 

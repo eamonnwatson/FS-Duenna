@@ -217,6 +217,10 @@ namespace EW.Duenna.Builders
                 graphics.DrawString("VALID FLIGHT", resultFont, textValid, RIGHT_TEXT_VALUES, TOP_HEADER_SECTION_2 + (12 * 4));
             }
 
+#if BETA
+            graphics.DrawString("BETA", watermarkFont, textFailed, 375, IMAGE_HEIGHT - 35);
+#endif 
+
             graphics.TranslateTransform(0, 450);
             graphics.RotateTransform(-90);
             graphics.DrawString(baton.FlightSimulator.FlightSimulator.ShortName, fsVersionFont, foreground, 10, 482);
