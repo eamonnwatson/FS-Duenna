@@ -32,8 +32,8 @@ namespace EW.FlightSimulator.Common.Data
 
         }
 
-        public DateTime GetDateTime(ushort year, byte month, byte day, byte hour, byte minute, byte second, ushort doy) 
-            => new DateTime(year, 1, 1, hour, minute, second).AddDays(doy - 1);
+        //public DateTime GetDateTime(ushort year, byte month, byte day, byte hour, byte minute, byte second, ushort doy) 
+        //    => new DateTime(year, 1, 1, hour, minute, second).AddDays(doy - 1);
 
         public bool CheckFSUIPCVersion(Version fsuipc)
             => fsuipc >= new Version(3, 999, 26);
@@ -60,8 +60,8 @@ namespace EW.FlightSimulator.Common.Data
                 FSEXEVersion = FileVersionInfo.GetVersionInfo(Path.Combine(fsLocation, "fsx.exe")).ProductVersion;
         }
 
-        public DateTime GetDateTime(ushort year, byte month, byte day, byte hour, byte minute, byte second, ushort doy) 
-            => new DateTime(year, month, day, hour, minute, second);
+        //public DateTime GetDateTime(ushort year, byte month, byte day, byte hour, byte minute, byte second, ushort doy) 
+        //    => new DateTime(year, month, day, hour, minute, second);
 
         public bool CheckFSUIPCVersion(Version fsuipc)
             => fsuipc >= new Version(4, 950);
@@ -95,8 +95,8 @@ namespace EW.FlightSimulator.Common.Data
 
         }
 
-        public DateTime GetDateTime(ushort year, byte month, byte day, byte hour, byte minute, byte second, ushort doy) 
-            => new DateTime(year, month, day, hour, minute, second);
+        //public DateTime GetDateTime(ushort year, byte month, byte day, byte hour, byte minute, byte second, ushort doy) 
+        //    => new DateTime(year, month, day, hour, minute, second);
 
         public bool CheckFSUIPCVersion(Version fsuipc)
             => fsuipc >= new Version(4, 950);
@@ -124,8 +124,8 @@ namespace EW.FlightSimulator.Common.Data
 
         }
 
-        public DateTime GetDateTime(ushort year, byte month, byte day, byte hour, byte minute, byte second, ushort doy) 
-            => new DateTime(year, month, day, hour, minute, second);
+        //public DateTime GetDateTime(ushort year, byte month, byte day, byte hour, byte minute, byte second, ushort doy) 
+        //    => new DateTime(year, month, day, hour, minute, second);
 
         public bool CheckFSUIPCVersion(Version fsuipc)
             => fsuipc >= new Version(4, 950);
@@ -152,8 +152,8 @@ namespace EW.FlightSimulator.Common.Data
                 FSEXEVersion = FileVersionInfo.GetVersionInfo(Path.Combine(fsLocation, "prepar3d.exe")).ProductVersion;
         }
 
-        public DateTime GetDateTime(ushort year, byte month, byte day, byte hour, byte minute, byte second, ushort doy) 
-            => new DateTime(year, month, day, hour, minute, second);
+        //public DateTime GetDateTime(ushort year, byte month, byte day, byte hour, byte minute, byte second, ushort doy) 
+        //    => new DateTime(year, month, day, hour, minute, second);
 
         public bool CheckFSUIPCVersion(Version fsuipc)
             => fsuipc >= new Version(4, 950);
@@ -180,8 +180,8 @@ namespace EW.FlightSimulator.Common.Data
                 FSEXEVersion = FileVersionInfo.GetVersionInfo(Path.Combine(fsLocation, "prepar3d.exe")).ProductVersion;
         }
 
-        public DateTime GetDateTime(ushort year, byte month, byte day, byte hour, byte minute, byte second, ushort doy) 
-            => new DateTime(year, month, day, hour, minute, second);
+        //public DateTime GetDateTime(ushort year, byte month, byte day, byte hour, byte minute, byte second, ushort doy) 
+        //    => new DateTime(year, month, day, hour, minute, second);
 
         public bool CheckFSUIPCVersion(Version fsuipc)
             => fsuipc >= new Version(4, 950);
@@ -208,8 +208,8 @@ namespace EW.FlightSimulator.Common.Data
                 FSEXEVersion = FileVersionInfo.GetVersionInfo(Path.Combine(fsLocation, "prepar3d.exe")).ProductVersion;
         }
 
-        public DateTime GetDateTime(ushort year, byte month, byte day, byte hour, byte minute, byte second, ushort doy) 
-            => new DateTime(year, month, day, hour, minute, second);
+        //public DateTime GetDateTime(ushort year, byte month, byte day, byte hour, byte minute, byte second, ushort doy) 
+        //    => new DateTime(year, month, day, hour, minute, second);
 
         public bool CheckFSUIPCVersion(Version fsuipc)
             => fsuipc >= new Version(5,100);
@@ -229,8 +229,8 @@ namespace EW.FlightSimulator.Common.Data
         private UnknownFlightSimulator() { }
         internal static UnknownFlightSimulator Instance => instance.Value;
 
-        public DateTime GetDateTime(ushort year, byte month, byte day, byte hour, byte minute, byte second, ushort doy) 
-            => DateTime.MinValue;
+        //public DateTime GetDateTime(ushort year, byte month, byte day, byte hour, byte minute, byte second, ushort doy) 
+        //    => DateTime.MinValue;
 
         public bool CheckFSUIPCVersion(Version fsuipc)
             => fsuipc >= new Version(1,0);

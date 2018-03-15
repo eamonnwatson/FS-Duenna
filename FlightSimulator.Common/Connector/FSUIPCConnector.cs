@@ -23,14 +23,14 @@ namespace EW.FlightSimulator.Common.Connector
     {
         #region OFFSETS
         Offset<int> ofcurrentGA                 = new Offset<int>("~monitor", 0x0020); // READ ONLY                 - Ground elevation (in metres * 256)
-        Offset<byte> ofSecond                   = new Offset<byte>("~monitor", 0x023A); //RW                        - Clock Sec 0-59
-        Offset<byte> ofZuluHour                 = new Offset<byte>("~monitor", 0x023B); //RW                        - Zulu Hour 0-23
-        Offset<byte> ofZuluMinute               = new Offset<byte>("~monitor", 0x023C); //RW                        - Zulu Minute 0-59
-        Offset<byte> ofzuluDay                  = new Offset<byte>("~monitor", 0x023D); // READ ONLY / FSX ONLY     - Zulu day of month (FSX only) Counts from 1 not 0
-        Offset<ushort> ofdayOfYear              = new Offset<ushort>("~monitor", 0x023E); // RW                     - Day of year Counts from 1 not 0
-        Offset<ushort> ofzuluYear               = new Offset<ushort>("~monitor", 0x0240); // RW                     - Zulu Year
-        Offset<byte> ofzuluMonth                = new Offset<byte>("~monitor", 0x0242);  // READ ONLY / FSX ONLY    - Zulu month of year (FSX only)
-        Offset<byte> ofzuluDayofWeek            = new Offset<byte>("~monitor", 0x0243); // READ ONLY // FSX ONLY    - Zulu day of week (FSX only)
+        //Offset<byte> ofSecond                   = new Offset<byte>("~monitor", 0x023A); //RW                        - Clock Sec 0-59
+        //Offset<byte> ofZuluHour                 = new Offset<byte>("~monitor", 0x023B); //RW                        - Zulu Hour 0-23
+        //Offset<byte> ofZuluMinute               = new Offset<byte>("~monitor", 0x023C); //RW                        - Zulu Minute 0-59
+        //Offset<byte> ofzuluDay                  = new Offset<byte>("~monitor", 0x023D); // READ ONLY / FSX ONLY     - Zulu day of month (FSX only) Counts from 1 not 0
+        //Offset<ushort> ofdayOfYear              = new Offset<ushort>("~monitor", 0x023E); // RW                     - Day of year Counts from 1 not 0
+        //Offset<ushort> ofzuluYear               = new Offset<ushort>("~monitor", 0x0240); // RW                     - Zulu Year
+        //Offset<byte> ofzuluMonth                = new Offset<byte>("~monitor", 0x0242);  // READ ONLY / FSX ONLY    - Zulu month of year (FSX only)
+        //Offset<byte> ofzuluDayofWeek            = new Offset<byte>("~monitor", 0x0243); // READ ONLY // FSX ONLY    - Zulu day of week (FSX only)
         //Offset<byte> oflocalMonth               = new Offset<byte>("~monitor", 0x0244); // READ ONLY / FSX ONLY     - Local month of year (FSX only)
         //Offset<byte> oflocalDayofMonth          = new Offset<byte>("~monitor", 0x0245); //READ ONLY / FSX ONLY      - Local day of month (FSX only)
         Offset<short> oftimeOffset              = new Offset<short>("~monitor", 0x0246); // RW                      - Time Zone offset to Zulu (minutes) (#/60) (Determines local time from Zulu and aircraft position (+ve=behind Zulu, -ve=ahead))
@@ -111,11 +111,11 @@ namespace EW.FlightSimulator.Common.Connector
         Offset<ushort> ofSimVersion             = new Offset<ushort>("~initial", 0x3308); //                        - FS version (1=FS98, 2=FS2K, 3=CFS2, 4=CFS1, 5=reserved, 6=FS2002, 7=FS2004, 8=FSX, 9=ESP, 10=P3D)
         Offset<string> ofFSLocation             = new Offset<string>("~initial", 0x3E00, 256); //                   - Folder path to Flight Sim (Provides full path details to the main FS folder, in UNC ("Iniversal Naming convention") format when the PC is on a Windows Network, so remote applications can still find it.  (UNC form is \\pcname\ ....). The path ends in a '\' character and zero terminator. (Max total length is 256))
 
-        Offset<byte> ofSetSecond                = new Offset<byte>("~settime", 0x023A, true);
-        Offset<byte> ofSetZuluHour              = new Offset<byte>("~settime", 0x023B, true); 
-        Offset<byte> ofSetZuluMinute            = new Offset<byte>("~settime", 0x023C, true); 
-        Offset<ushort> ofSetdayOfYear           = new Offset<ushort>("~settime", 0x023E, true);
-        Offset<ushort> ofSetzuluYear            = new Offset<ushort>("~settime", 0x0240, true);
+        //Offset<byte> ofSetSecond                = new Offset<byte>("~settime", 0x023A, true);
+        //Offset<byte> ofSetZuluHour              = new Offset<byte>("~settime", 0x023B, true); 
+        //Offset<byte> ofSetZuluMinute            = new Offset<byte>("~settime", 0x023C, true); 
+        //Offset<ushort> ofSetdayOfYear           = new Offset<ushort>("~settime", 0x023E, true);
+        //Offset<ushort> ofSetzuluYear            = new Offset<ushort>("~settime", 0x0240, true);
 
         Offset<string> ofDisplayMessage         = new Offset<string>("~displaytext", 0x3380, 128, true); //         - Text display in FS (128 byte area, containing messages intercepted by AdvDisplay (if running). Also, can write messages for display here, then set delay/scroll option in 32FA.)
         Offset<short> ofDisplayDuration         = new Offset<short>("~displaytext", 0x32FA, true); //               - Writes to here makes FSUIPC display the last string written to 3380. The value written here is the Delay time, in seconds, till the message is cleared(0=leave till replaced), or -1 for scrolling(if that option is set in FS).
@@ -297,21 +297,30 @@ namespace EW.FlightSimulator.Common.Connector
         /// <exception cref="FlightSimulatorException">An error occured setting value</exception>
         public void SetDateTime(DateTime value)
         {
-            ofSetZuluHour.Value = (byte)value.Hour;
-            ofSetZuluMinute.Value = (byte)value.Minute;
-            ofSetSecond.Value = (byte)value.Second;
-            ofSetzuluYear.Value = (ushort)value.Year;
-            ofSetdayOfYear.Value = (ushort)value.DayOfYear;
+            //ofSetZuluHour.Value = (byte)value.Hour;
+            //ofSetZuluMinute.Value = (byte)value.Minute;
+            //ofSetSecond.Value = (byte)value.Second;
+            //ofSetzuluYear.Value = (ushort)value.Year;
+            //ofSetdayOfYear.Value = (ushort)value.DayOfYear;
+            while (Interlocked.CompareExchange(ref syncObject, 2, 0) != 2)
+            {
+                Task.Delay(10);
+            }
 
             try
             {
-                FSUIPCConnection.Process("~settime");
+                //FSUIPCConnection.Process("~settime");
+                FSUIPCConnection.UTCDateTime = value;
             }
             catch (FSUIPCException ex)
             {
                 var fsEX = new FlightSimulatorException("Error occured setting DateTime Value", ex, FlightSimulatorError.SET_TIMEDATE_ERROR);
                 exceptionList.Add(fsEX);
                 throw fsEX;
+            }
+            finally
+            {
+                syncObject = 0;
             }
 
         }
@@ -366,8 +375,10 @@ namespace EW.FlightSimulator.Common.Connector
                 exceptionList.Add(fsEX);
                 throw fsEX;
             }
-
-            syncObject = 0;
+            finally
+            {
+                syncObject = 0;
+            }
         }
 
         private void Timer_Elapsed(object sender, ElapsedEventArgs e)
@@ -472,8 +483,8 @@ namespace EW.FlightSimulator.Common.Connector
                 aircraftConfig = new AircraftConfig(fsVersion.FlightSimulatorPath, ofairFile.Value);
             }
 
-            var dtZulu = fsVersion.GetDateTime(ofzuluYear.Value, ofzuluMonth.Value, ofzuluDay.Value, ofZuluHour.Value, ofZuluMinute.Value, ofSecond.Value, ofdayOfYear.Value);
-            var dtLocal = dtZulu.AddMinutes(-oftimeOffset.Value);
+            var dtZulu = FSUIPCConnection.UTCDateTime; //fsVersion.GetDateTime(ofzuluYear.Value, ofzuluMonth.Value, ofzuluDay.Value, ofZuluHour.Value, ofZuluMinute.Value, ofSecond.Value, ofdayOfYear.Value);
+            var dtLocal = FSUIPCConnection.LocalDateTime; //dtZulu.AddMinutes(-oftimeOffset.Value);
             var tod = GetTimeOfDay(fsVersion, oftod.Value, dtLocal);
 
             var simData = SimulatorDataBuilder

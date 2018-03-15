@@ -17,6 +17,6 @@ namespace EW.FlightSimulator.Common.Interfaces
         ISimConfig SimulatorConfig { get; }
 
         bool CheckFSUIPCVersion(Version fsuipc);
-        DateTime GetDateTime(ushort year, byte month, byte day, byte hour, byte minute, byte second, ushort doy);
+        //DateTime GetDateTime(ushort year, byte month, byte day, byte hour, byte minute, byte second, ushort doy);
     }
 }
