@@ -2,6 +2,7 @@
 using EW.Duenna.Enums;
 using EW.Duenna.Interfaces;
 using EW.Duenna.Map;
+using EW.Duenna.Properties;
 using EW.Duenna.States;
 using EW.FlightSimulator.AirportFinder;
 using EW.FlightSimulator.Common;
@@ -32,6 +33,7 @@ namespace EW.Duenna
         private Version version;
         private ILogger logger = NullLogger.Instance;
         private IList<ITracker> trackers = new List<ITracker>();
+        private IReadOnlyList<byte> gk = new List<byte>() { 65, 73, 122, 97, 83, 121, 66, 68, 70, 72, 102, 51, 45, 90, 86, 85, 79, 45, 49, 69, 119, 95, 118, 51, 69, 54, 51, 77, 90, 102, 71, 87, 103, 81, 81, 77, 49, 80, 119 };
 
         public event EventHandler<MonitorEventArgs> DataReceived;
         public event EventHandler<ValidationEventArgs> ValidationReceived;
@@ -45,13 +47,13 @@ namespace EW.Duenna
             connector.SimulatorError += Sim_SimulatorError;
 
             var gmapBuilder = GoogleMapBuilder
-                .CreateBuilder("YOUR_GOOGLE_API_KEY");
+                .CreateBuilder(Encoding.ASCII.GetString(gk.ToArray()));
 
             var tBuilder = TextBuilder
                 .CreateBuilder();
 
             var iBuilder = ImageBuilder
-                .CreateBuilder(gmapBuilder, Properties.Resources.DuennaIcon);
+                .CreateBuilder(gmapBuilder, Resources.DuennaIcon);
 
             airportFinder = new AirportFinder();
 
@@ -161,7 +163,11 @@ namespace EW.Duenna
                 if (state is BatonRunningState newState)
                 {
                     newState.SimCrashed();
-                    state = new EndState(new StateConstructorData() { Baton = baton, DuennaConfiguration = duennaConfiguration, ValidationMethod = TriggerValidationEvent, AutoBatonDisarmMethod = () => AutoBatonDisarmed?.Invoke(this, new EventArgs()) });
+                    state = new EndState(stateConstructor);
+                    lastMonitorData.State = DuennaState.CRASHED;
+                    lastMonitorData.FlightStatus = FlightStatus.CRASHED;
+                    lastMonitorData.LastError = "Connection Lost";
+                    lastMonitorData.NumBatonErrors++;
                 }
             }
 
@@ -172,5 +178,6 @@ namespace EW.Duenna
         {
             ValidationReceived?.Invoke(this, new ValidationEventArgs(image, text));
         }
+
     }
 }
