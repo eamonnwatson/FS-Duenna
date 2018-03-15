@@ -39,20 +39,12 @@ namespace Duenna.WPF.ViewModel
             {
                 SimpleIoc.Default.Register<IWindowManager, DesignWindowManager>();
                 SimpleIoc.Default.Register<IDialogService, DesignDialogService>();
-
-                if (!SimpleIoc.Default.IsRegistered<IMonitor>())
-                    SimpleIoc.Default.Register<IMonitor, DesignMonitor>();
             }
             else
             {
-                var sim = new FSUIPCConnector();
-                var monitor = new Monitor(sim, System.Reflection.Assembly.GetExecutingAssembly().GetName(false).Version);
-
                 SimpleIoc.Default.Register<IWindowFactory, WindowFactory>();
                 SimpleIoc.Default.Register<IWindowManager, WindowManager>();
                 SimpleIoc.Default.Register<IDialogService, DialogService>();
-                SimpleIoc.Default.Register<IFlightSimConnector>(() => sim);
-                SimpleIoc.Default.Register<IMonitor>(() => monitor);
             }
 
             SimpleIoc.Default.Register<MainViewModel>();

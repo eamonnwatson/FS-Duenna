@@ -4,10 +4,15 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using Duenna.WPF.Design;
 using Duenna.WPF.Services;
+using EW.Duenna.Interfaces;
+using EW.FlightSimulator.Common.Connector;
 using EW.FlightSimulator.Common.Interfaces;
+using GalaSoft.MvvmLight;
 using GalaSoft.MvvmLight.Ioc;
 using GalaSoft.MvvmLight.Threading;
+using System.Reflection;
 
 namespace Duenna.WPF
 {
@@ -19,6 +24,10 @@ namespace Duenna.WPF
         static App()
         {
             DispatcherHelper.Initialize();
+
+            AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
+            DispatcherHelper.UIDispatcher.UnhandledException += UIDispatcher_UnhandledException;
+
             var logLocation = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "FS-Duenna");
 
             try
@@ -32,8 +41,17 @@ namespace Duenna.WPF
                 Current.Shutdown();
             }
 
-            AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
-            DispatcherHelper.UIDispatcher.UnhandledException += UIDispatcher_UnhandledException;
+            if (ViewModelBase.IsInDesignModeStatic)
+            {
+                if (!SimpleIoc.Default.IsRegistered<IMonitor>())
+                    SimpleIoc.Default.Register<IMonitor, DesignMonitor>();
+            }
+            else
+            {
+                SimpleIoc.Default.Register(() => Assembly.GetExecutingAssembly().GetName(false).Version);
+                SimpleIoc.Default.Register<IFlightSimConnector>(() => new FSUIPCConnector());
+                SimpleIoc.Default.Register<IMonitor, EW.Duenna.Monitor>();
+            }
         }
 
         private static void UIDispatcher_UnhandledException(object sender, System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e)
