@@ -21,6 +21,7 @@ namespace EW.Duenna.States
             new SimRateRule(),
             new JumpedRule(),
             new RefuelledRule(),
+            new OnGroundRule(),
         };
 
         public BatonArmedState(StateConstructorData data) : base(data)

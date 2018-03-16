@@ -84,7 +84,10 @@ namespace EW.Duenna.States
             // flag to determine if plane ever left the ground
             // used for automatic baton drop
             if (!data.Aircraft.OnGround && !tookFlight)
+            {
+                logger.Log("Took Flight", true);
                 tookFlight = true;
+            }
 
             // Flight timer triggers only while plane is in the air
             if (!data.Aircraft.OnGround && !flightTimer.IsRunning)
@@ -182,7 +185,7 @@ namespace EW.Duenna.States
             }
 
             // autobaton is armed, airplane is on the ground, it did take flight and it no longer moving, baton can be safely dropped
-            if (configuration.AutoBaton && data.Aircraft.OnGround && tookFlight && data.Aircraft.GroundSpeed.TotalKnots == 0)
+            if (configuration.AutoBaton && data.Aircraft.OnGround && tookFlight && data.Aircraft.GroundSpeed.TotalKnots < 1)
             {
                 EndBaton(data);
                 return stateFactory.End;
@@ -194,7 +197,7 @@ namespace EW.Duenna.States
                 stop = false;
 
                 // if airplane is on the ground and not moving this hasn't been aborted otherwise its an aborted flight (Fails)
-                if (!data.Aircraft.OnGround || data.Aircraft.GroundSpeed.TotalKnots > 0 || !tookFlight)
+                if (!data.Aircraft.OnGround || data.Aircraft.GroundSpeed.TotalKnots > 1 || !tookFlight)
                     status = FlightStatus.ABORTED;
 
                 EndBaton(data);
