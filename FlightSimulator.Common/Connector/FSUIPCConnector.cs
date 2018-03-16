@@ -501,7 +501,7 @@ namespace EW.FlightSimulator.Common.Connector
                 .AddAircraft(ofaircraftName.Value, ofairFile.Value, ofairFileChange.Value, ofonGround.Value.IsTrue(), ofstallWarning.Value.IsTrue(), ofoverspeed.Value.IsTrue())
                 .AddPosition(new Latitude(ofcurrentLatitude.Value), new Longitude(ofcurrentLongitude.Value), Altitude.FromMetres(ofcurrentGA.Value / 256D), Altitude.FromMetres(ofcurrentAltitude.Value / (65536D * 65536D)), Altitude.FromMetres(ofcurrentPressureAlt.Value))
                 .AddSpeeds(Velocity.FromMetresPS(ofcurrentGS.Value / 65536D), ofcurrentTAS.Value / 128D, ofcurrentIAS.Value / 128D, ofcurrentBPA.Value / 128D, Velocity.FromMetresPS(ofcurrentVS.Value / 256D), Velocity.FromMach(ofcurrentMach.Value / 20480D))
-                .AddOrientation(ofcurrentHDG.Value * 360D / (65536D * 65536D), ofcurrentMagVar.Value * 360D / 65536D, ofcurrentPitch.Value * 360D / (65536D * 65536D), ofcurrentBank.Value * 360D / (65536D * 65536D), ofGForce.Value / 625D)
+                .AddOrientation(ofcurrentHDG.Value * 360D / (65536D * 65536D), ofcurrentMagVar.Value * 360D / 65536D, -(ofcurrentPitch.Value * 360D / (65536D * 65536D)), ofcurrentBank.Value * 360D / (65536D * 65536D), ofGForce.Value / 625D)
                 .AddEngines(ofengineCount.Value, (EngineType)ofengineType.Value)
                 .AddWeights(Mass.FromKilograms(payload.FuelWeightKgs), Mass.FromKilograms(payload.GrossWeightKgs), Mass.FromPounds(ofe1ff.Value + ofe2ff.Value + ofe3ff.Value + ofe4ff.Value))
                 .AddAutopilot(ofapAvail.Value.IsTrue(), ofMonitorAP.Value.IsTrue(), ofMonitorAT.Value.IsTrue() || ofMonitorATM.Value.IsTrue())

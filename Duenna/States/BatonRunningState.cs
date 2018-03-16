@@ -46,6 +46,7 @@ namespace EW.Duenna.States
             new AirportNameDisplayRule(),
             new JumpedRule(),
             new OverspeedRule(),
+            new MachRule(),
             new RefuelledRule(),
             new SlewRule(),
             new SimRateRule(),
