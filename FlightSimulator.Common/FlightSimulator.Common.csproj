@@ -59,8 +59,6 @@
     <Compile Include="Configuration\Config.cs" />
     <Compile Include="Configuration\ConfigComparer.cs" />
     <Compile Include="Configuration\ConfigMessage.cs" />
-    <Compile Include="Configuration\FS9Config.cs" />
-    <Compile Include="Configuration\FSXConfig.cs" />
     <Compile Include="Configuration\INIParser.cs" />
     <Compile Include="Configuration\SimConfig.cs" />
     <Compile Include="Connector\FlightSimulatorError.cs" />
@@ -69,8 +67,6 @@
     <Compile Include="Data\WeatherData.cs" />
     <Compile Include="Interfaces\ILogger.cs" />
     <Compile Include="Interfaces\ISimConfig.cs" />
-    <Compile Include="Configuration\NullConfig.cs" />
-    <Compile Include="Configuration\P3DConfig.cs" />
     <Compile Include="Configuration\AircraftConfig.cs" />
     <Compile Include="Connector\FlightSimFactory.cs" />
     <Compile Include="Connector\FSUIPCConnector.cs" />
