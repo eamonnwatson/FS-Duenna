@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using EW.Duenna.Enums;
 using EW.FlightSimulator.Common.Data;
+using EW.FlightSimulator.Common.Interfaces;
 
 namespace EW.Duenna.Rules
 {
@@ -13,7 +14,7 @@ namespace EW.Duenna.Rules
         private int aircraftCount;
         private string aircraftName;
 
-        public RuleResult ProcessRule(FSData data)
+        public RuleResult ProcessRule(FSData data, ILogger logger)
         {
             if (aircraftCount == 0)
                 aircraftCount = data.Aircraft.AirFileChangedCount;

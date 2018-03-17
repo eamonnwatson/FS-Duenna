@@ -123,7 +123,7 @@ namespace EW.Duenna.States
             // process rules
             foreach (var item in rules)
             {
-                var result = item.ProcessRule(data);
+                var result = item.ProcessRule(data, logger);
                 if (!string.IsNullOrWhiteSpace(result.Message))
                 {
                     outputMonitorData.Messages.Add(result.Message);

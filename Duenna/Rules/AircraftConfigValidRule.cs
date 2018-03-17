@@ -5,12 +5,13 @@ using System.Text;
 using System.Threading.Tasks;
 using EW.Duenna.Enums;
 using EW.FlightSimulator.Common.Data;
+using EW.FlightSimulator.Common.Interfaces;
 
 namespace EW.Duenna.Rules
 {
     class AircraftConfigValidRule : IRule
     {
-        public RuleResult ProcessRule(FSData data)
+        public RuleResult ProcessRule(FSData data, ILogger logger)
         {
 
             var result = new RuleResult();

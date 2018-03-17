@@ -35,7 +35,7 @@ namespace EW.Duenna.States
         {
             foreach (var item in rules)
             {
-                var result = item.ProcessRule(data);
+                var result = item.ProcessRule(data, logger);
                 if (!string.IsNullOrWhiteSpace(result.Message))
                     outputMonitorData.Messages.Add(result.Message);
 
