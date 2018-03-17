@@ -1,5 +1,6 @@
 ﻿using EW.FlightSimulator.Common.Enums;
 using EW.FlightSimulator.Common.Units;
+using System;
 using System.Text;
 
 namespace EW.FlightSimulator.Common.Data
@@ -37,16 +38,18 @@ namespace EW.FlightSimulator.Common.Data
             sb.Append($" VIS: {GetVisibility(Visibility)}");
 
             var cloudbase = CloudBase - GroundAlt;
+            if (cloudbase.TotalFeet < 0)
+                cloudbase = 0;
 
             sb.Append($" CLOUD: {CloudCoverOkta}{cloudbase.TotalFeet / 100:000}");
             sb.Append($" TEMP: ");
             if (OAT.Centigrade < 0)
                 sb.Append("M");
-            sb.Append(OAT.Centigrade.ToString("00"));
+            sb.Append(Math.Abs(OAT.Centigrade).ToString("00"));
             sb.Append("/");
             if (DewPoint.Centigrade < 0)
                 sb.Append("M");
-            sb.Append(DewPoint.Centigrade.ToString("00"));
+            sb.Append(Math.Abs(DewPoint.Centigrade).ToString("00"));
 
             sb.Append($" PRES: A{CurrentPressure.TotalinHG * 100:0000} / Q{CurrentPressure.TotalHectopascals:0000}");
 
