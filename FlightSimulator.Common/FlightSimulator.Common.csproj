@@ -62,6 +62,7 @@
     <Compile Include="Configuration\FS9Config.cs" />
     <Compile Include="Configuration\FSXConfig.cs" />
     <Compile Include="Configuration\INIParser.cs" />
+    <Compile Include="Configuration\SimConfig.cs" />
     <Compile Include="Connector\FlightSimulatorError.cs" />
     <Compile Include="Data\AircraftData.cs" />
     <Compile Include="Data\SimulatorData.cs" />

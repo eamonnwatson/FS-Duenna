@@ -21,6 +21,8 @@ namespace EW.FlightSimulator.Common.Interfaces
         /// </summary>
         event EventHandler<SimErrorArgs> SimulatorError;
 
+        string CustomINILocation { get; set; }
+
         void Open();
         void Close();
         void AttachLogger(ILogger logger);

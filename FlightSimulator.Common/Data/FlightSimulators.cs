@@ -14,7 +14,7 @@ namespace EW.FlightSimulator.Common.Data
     {
         public string Name => "Flight Simulator 9";
         public string ShortName => "FS2004";
-        public ISimConfig SimulatorConfig { get; } = NullConfig.NullInstance;
+        public SimConfig SimulatorConfig { get; } = NullConfig.NullInstance;
         public string FlightSimulatorPath { get; }
         public string FSEXEVersion { get; }
         public int OverspeedTimeLimit { get; } = 60;
@@ -32,9 +32,6 @@ namespace EW.FlightSimulator.Common.Data
 
         }
 
-        //public DateTime GetDateTime(ushort year, byte month, byte day, byte hour, byte minute, byte second, ushort doy) 
-        //    => new DateTime(year, 1, 1, hour, minute, second).AddDays(doy - 1);
-
         public bool CheckFSUIPCVersion(Version fsuipc)
             => fsuipc >= new Version(3, 999, 26);
     }
@@ -43,7 +40,7 @@ namespace EW.FlightSimulator.Common.Data
     {
         public string Name => "Flight Simulator X";
         public string ShortName => "FSX";
-        public ISimConfig SimulatorConfig { get; } = NullConfig.NullInstance;
+        public SimConfig SimulatorConfig { get; } = NullConfig.NullInstance;
         public string FlightSimulatorPath { get; }
         public string FSEXEVersion { get; }
         public int OverspeedTimeLimit { get; } = 90;
@@ -60,9 +57,6 @@ namespace EW.FlightSimulator.Common.Data
                 FSEXEVersion = FileVersionInfo.GetVersionInfo(Path.Combine(fsLocation, "fsx.exe")).ProductVersion;
         }
 
-        //public DateTime GetDateTime(ushort year, byte month, byte day, byte hour, byte minute, byte second, ushort doy) 
-        //    => new DateTime(year, month, day, hour, minute, second);
-
         public bool CheckFSUIPCVersion(Version fsuipc)
             => fsuipc >= new Version(4, 950);
     }
@@ -71,7 +65,7 @@ namespace EW.FlightSimulator.Common.Data
     {
         public string Name => "Flight Simulator X: Steam Edition";
         public string ShortName => "FSX:SE";
-        public ISimConfig SimulatorConfig { get; } = NullConfig.NullInstance;
+        public SimConfig SimulatorConfig { get; } = NullConfig.NullInstance;
         public string FlightSimulatorPath { get; }
         public string FSEXEVersion { get; }
         public int OverspeedTimeLimit { get; } = 90;
@@ -95,9 +89,6 @@ namespace EW.FlightSimulator.Common.Data
 
         }
 
-        //public DateTime GetDateTime(ushort year, byte month, byte day, byte hour, byte minute, byte second, ushort doy) 
-        //    => new DateTime(year, month, day, hour, minute, second);
-
         public bool CheckFSUIPCVersion(Version fsuipc)
             => fsuipc >= new Version(4, 950);
     }
@@ -106,7 +97,7 @@ namespace EW.FlightSimulator.Common.Data
     {
         public string Name => "Prepar3D v1";
         public string ShortName => "P3Dv1";
-        public ISimConfig SimulatorConfig { get; } = NullConfig.NullInstance;
+        public SimConfig SimulatorConfig { get; } = NullConfig.NullInstance;
         public string FlightSimulatorPath { get; }
         public string FSEXEVersion { get; }
         public int OverspeedTimeLimit { get; } = 90;
@@ -124,9 +115,6 @@ namespace EW.FlightSimulator.Common.Data
 
         }
 
-        //public DateTime GetDateTime(ushort year, byte month, byte day, byte hour, byte minute, byte second, ushort doy) 
-        //    => new DateTime(year, month, day, hour, minute, second);
-
         public bool CheckFSUIPCVersion(Version fsuipc)
             => fsuipc >= new Version(4, 950);
     }
@@ -135,7 +123,7 @@ namespace EW.FlightSimulator.Common.Data
     {
         public string Name => "Prepar3D v2";
         public string ShortName => "P3Dv2";
-        public ISimConfig SimulatorConfig { get; } = NullConfig.NullInstance;
+        public SimConfig SimulatorConfig { get; } = NullConfig.NullInstance;
         public string FlightSimulatorPath { get; }
         public string FSEXEVersion { get; }
         public int OverspeedTimeLimit { get; } = 90;
@@ -152,9 +140,6 @@ namespace EW.FlightSimulator.Common.Data
                 FSEXEVersion = FileVersionInfo.GetVersionInfo(Path.Combine(fsLocation, "prepar3d.exe")).ProductVersion;
         }
 
-        //public DateTime GetDateTime(ushort year, byte month, byte day, byte hour, byte minute, byte second, ushort doy) 
-        //    => new DateTime(year, month, day, hour, minute, second);
-
         public bool CheckFSUIPCVersion(Version fsuipc)
             => fsuipc >= new Version(4, 950);
     }
@@ -163,7 +148,7 @@ namespace EW.FlightSimulator.Common.Data
     {
         public string Name => "Prepar3D v3";
         public string ShortName => "P3Dv3";
-        public ISimConfig SimulatorConfig { get; } = NullConfig.NullInstance;
+        public SimConfig SimulatorConfig { get; } = NullConfig.NullInstance;
         public string FlightSimulatorPath { get; }
         public string FSEXEVersion { get; }
         public int OverspeedTimeLimit { get; } = 90;
@@ -180,9 +165,6 @@ namespace EW.FlightSimulator.Common.Data
                 FSEXEVersion = FileVersionInfo.GetVersionInfo(Path.Combine(fsLocation, "prepar3d.exe")).ProductVersion;
         }
 
-        //public DateTime GetDateTime(ushort year, byte month, byte day, byte hour, byte minute, byte second, ushort doy) 
-        //    => new DateTime(year, month, day, hour, minute, second);
-
         public bool CheckFSUIPCVersion(Version fsuipc)
             => fsuipc >= new Version(4, 950);
     }
@@ -191,7 +173,7 @@ namespace EW.FlightSimulator.Common.Data
     {
         public string Name => "Prepar3D v4";
         public string ShortName => "P3Dv4";
-        public ISimConfig SimulatorConfig { get; } = NullConfig.NullInstance;
+        public SimConfig SimulatorConfig { get; } = NullConfig.NullInstance;
         public string FlightSimulatorPath { get; }
         public string FSEXEVersion { get; }
         public int OverspeedTimeLimit { get; } = 90;
@@ -208,9 +190,6 @@ namespace EW.FlightSimulator.Common.Data
                 FSEXEVersion = FileVersionInfo.GetVersionInfo(Path.Combine(fsLocation, "prepar3d.exe")).ProductVersion;
         }
 
-        //public DateTime GetDateTime(ushort year, byte month, byte day, byte hour, byte minute, byte second, ushort doy) 
-        //    => new DateTime(year, month, day, hour, minute, second);
-
         public bool CheckFSUIPCVersion(Version fsuipc)
             => fsuipc >= new Version(5,100);
     }
@@ -219,7 +198,7 @@ namespace EW.FlightSimulator.Common.Data
     {
         public string Name => "Unknown";
         public string ShortName => "Unknown";
-        public ISimConfig SimulatorConfig { get; } = NullConfig.NullInstance;
+        public SimConfig SimulatorConfig { get; } = NullConfig.NullInstance;
         public string FlightSimulatorPath { get; }
         public string FSEXEVersion { get; }
         public int OverspeedTimeLimit { get; } = 0;
@@ -228,9 +207,6 @@ namespace EW.FlightSimulator.Common.Data
         private static readonly Lazy<UnknownFlightSimulator> instance = new Lazy<UnknownFlightSimulator>(() => new UnknownFlightSimulator());
         private UnknownFlightSimulator() { }
         internal static UnknownFlightSimulator Instance => instance.Value;
-
-        //public DateTime GetDateTime(ushort year, byte month, byte day, byte hour, byte minute, byte second, ushort doy) 
-        //    => DateTime.MinValue;
 
         public bool CheckFSUIPCVersion(Version fsuipc)
             => fsuipc >= new Version(1,0);

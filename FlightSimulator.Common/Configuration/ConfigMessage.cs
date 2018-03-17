@@ -24,6 +24,11 @@ namespace EW.FlightSimulator.Common.Configuration
             configs.Add(item);
         }
 
+        public void AddRange(IEnumerable<Config> config)
+        {
+            configs.AddRange(config);
+        }
+
         public void Clear()
         {
             configs.Clear();

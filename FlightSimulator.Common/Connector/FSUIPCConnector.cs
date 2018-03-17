@@ -152,6 +152,11 @@ namespace EW.FlightSimulator.Common.Connector
         public event EventHandler<SimErrorArgs> SimulatorError;
         
         /// <summary>
+        /// Get or Set Config INI Location, used for custom locations.
+        /// </summary>
+        public string CustomINILocation { get; set; }
+
+        /// <summary>
         /// Creates new instance of Flight Simulator Connector with default polling time of 50 ms
         /// </summary>
         public FSUIPCConnector() : this(50)
@@ -195,6 +200,9 @@ namespace EW.FlightSimulator.Common.Connector
                 FSUIPCConnection.Process("~initial");
 
                 fsVersion = factory.GetFlightSim(ofSimVersion.Value, ofSimSpecificVersion.Value, ofFSLocation.Value);
+
+                if (!string.IsNullOrEmpty(CustomINILocation))
+                    fsVersion.SimulatorConfig.UpdateConfigLocation(CustomINILocation);
 
                 payload = FSUIPCConnection.PayloadServices;
                 stats = FSUIPCConnection.Statistics;

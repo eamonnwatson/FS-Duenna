@@ -1,4 +1,5 @@
-﻿using System;
+﻿using EW.FlightSimulator.Common.Configuration;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -14,7 +15,7 @@ namespace EW.FlightSimulator.Common.Interfaces
         string Name { get; }
         int OverspeedTimeLimit { get; }
         string ShortName { get; }
-        ISimConfig SimulatorConfig { get; }
+        SimConfig SimulatorConfig { get; }
 
         bool CheckFSUIPCVersion(Version fsuipc);
         //DateTime GetDateTime(ushort year, byte month, byte day, byte hour, byte minute, byte second, ushort doy);
