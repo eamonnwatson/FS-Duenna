@@ -22,7 +22,7 @@ namespace Duenna.WPF.Services
             if (!Directory.Exists(path))
                 Directory.CreateDirectory(path);
 
-            logFile = Path.Combine(path, "duenna_" + DateTime.UtcNow.ToString("yyyyMMddHHmmss") + ".log");
+            logFile = Path.Combine(path, "duenna_" + DateTime.UtcNow.ToString("yyyyMMdd") + ".log");
         }
 
         public void Log(string message, bool info = false, [CallerMemberName] string memberName = null)

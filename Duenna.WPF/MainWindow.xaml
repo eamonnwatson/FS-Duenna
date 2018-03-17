@@ -30,17 +30,17 @@
         </Grid.RowDefinitions>
 
         <Image HorizontalAlignment="Left" Margin="2,0,0,0" Width="25" Height="25" Source="/Resources/DuennaIcon25x25.png" />
-        <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center" Margin="35,0,0,0" FontSize="18" Text="{Binding DisplayVersion}" FontFamily="/Duenna.WPF;component/Resources/#Futura Hv BT" />
+        <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center" Margin="35,0,0,0" FontSize="18" Text="{Binding Data.TextVersion}" FontFamily="/Duenna.WPF;component/Resources/#Futura Hv BT" />
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
             <Button x:Name="FlightLinkButton" Height="25" Width="30" Style="{StaticResource FlightLinkButton}" ToolTip="FS Duenna Flight Link" HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="Collapsed" />
-            <Button x:Name="FuelButton" Height="25" Width="30" Style="{StaticResource FuelButton}" ToolTip="Top Up Fuel" HorizontalAlignment="Right" VerticalAlignment="Center" Command="{Binding TopUpFuelCommand}" Visibility="{Binding AllowButtons, Converter={StaticResource BooleanToVisibilityConverter}}" />
-            <Button x:Name="SyncButton" Height="25" Width="30" Style="{StaticResource SyncButton}" ToolTip="Sync Date/Time" HorizontalAlignment="Right" VerticalAlignment="Center" Command="{Binding SyncDateTimeCommand}" Visibility="{Binding AllowButtons, Converter={StaticResource BooleanToVisibilityConverter}}" />
-            <Button x:Name="AboutButton" Height="25" Width="30" Style="{StaticResource AboutButton}" ToolTip="About FS Duenna" HorizontalAlignment="Right" VerticalAlignment="Center" Command="{Binding AboutCommand}" />
+            <Button x:Name="FuelButton" Height="25" Width="30" Style="{StaticResource FuelButton}" ToolTip="Top Up Fuel" HorizontalAlignment="Right" VerticalAlignment="Center" Command="{Binding Commands.TopUpFuelCommand}" Visibility="{Binding Data.DisplayNavButtons, Converter={StaticResource BooleanToVisibilityConverter}}" />
+            <Button x:Name="SyncButton" Height="25" Width="30" Style="{StaticResource SyncButton}" ToolTip="Sync Date/Time" HorizontalAlignment="Right" VerticalAlignment="Center" Command="{Binding Commands.SyncDateTimeCommand}" Visibility="{Binding Data.DisplayNavButtons, Converter={StaticResource BooleanToVisibilityConverter}}" />
+            <Button x:Name="AboutButton" Height="25" Width="30" Style="{StaticResource AboutButton}" ToolTip="About FS Duenna" HorizontalAlignment="Right" VerticalAlignment="Center" Command="{Binding Commands.AboutCommand}" />
             <Button x:Name="LockButton" Height="25" Width="30" Style="{StaticResource LockButton}" ToolTip="Lock Application" HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="Collapsed" />
             <Button x:Name="SettingsButton" Height="25" Width="30" Style="{StaticResource SettingsButton}" ToolTip="Settings" HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="Collapsed" />
             <Button x:Name="OnTopButton" Height="25" Width="30" Style="{StaticResource OnTopButton}" Background="{StaticResource Background}" ToolTip="Always On Top" HorizontalAlignment="Right" VerticalAlignment="Center" Click="OnTopButton_Click" />
             <Button x:Name="MinimizeButton" Height="25" Width="30" Style="{StaticResource MinimizeButton}" ToolTip="Minimize" HorizontalAlignment="Right" VerticalAlignment="Center" Click="MinimizeButton_Click" />
-            <Button x:Name="CloseButton" Height="25" Width="30" Style="{StaticResource CloseButton}" ToolTip="Close Application" HorizontalAlignment="Right" VerticalAlignment="Center" Command="{Binding CloseCommand}" CommandParameter="{Binding ElementName=DuennaWindow}" />
+            <Button x:Name="CloseButton" Height="25" Width="30" Style="{StaticResource CloseButton}" ToolTip="Close Application" HorizontalAlignment="Right" VerticalAlignment="Center" Command="{Binding Commands.CloseCommand}" CommandParameter="{Binding ElementName=DuennaWindow}" />
         </StackPanel>
 
         <Grid Margin="0" Grid.Row="1">
@@ -54,21 +54,21 @@
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="100"/>
             </Grid.ColumnDefinitions>
-            <Button x:Name="ResetButton" Content="RESET" HorizontalAlignment="Center" Height="35" Margin="0" Grid.RowSpan="3" VerticalAlignment="Center" Width="200" FontSize="16" ToolTip="Reset Baton" Style="{StaticResource ResetButton}" Visibility="{Binding DisplayReset, Converter={StaticResource BooleanToVisibilityConverter}}" Command="{Binding ResetCommand}" />
-            <Button x:Name="DropButton" Content="Drop Baton" HorizontalAlignment="Center" Height="35" Margin="0" Grid.RowSpan="3" VerticalAlignment="Center" Width="200" FontSize="16" ToolTip="Drop Baton/Stop Flight" Style="{StaticResource MainButton}" Visibility="{Binding DisplayDrop, Converter={StaticResource BooleanToVisibilityConverter}}" Command="{Binding DropCommand}" />
-            <Button x:Name="TakeButton" Content="Take Baton" HorizontalAlignment="Center" Height="35" Margin="0" Grid.RowSpan="3" VerticalAlignment="Center" Width="200" FontSize="16" ToolTip="Take Baton/Start Flight" Style="{StaticResource MainButton}" Visibility="{Binding DisplayTake, Converter={StaticResource BooleanToVisibilityConverter}}" Command="{Binding TakeCommand}" />
-            <Button x:Name="ConnectButton" Content="CONNECT" HorizontalAlignment="Center" Height="35" Margin="0" Grid.RowSpan="3" VerticalAlignment="Center" Width="200" FontSize="16" ToolTip="Connect to FSUIPC" Style="{StaticResource MainButton}" Visibility="{Binding DisplayConnect, Converter={StaticResource BooleanToVisibilityConverter}}" Command="{Binding ConnectCommand}" />
+            <Button x:Name="ResetButton" Content="RESET" HorizontalAlignment="Center" Height="35" Margin="0" Grid.RowSpan="3" VerticalAlignment="Center" Width="200" FontSize="16" ToolTip="Reset Baton" Style="{StaticResource ResetButton}" Visibility="{Binding Data.DisplayResetButton, Converter={StaticResource BooleanToVisibilityConverter}}" Command="{Binding Commands.ResetCommand}" />
+            <Button x:Name="DropButton" Content="Drop Baton" HorizontalAlignment="Center" Height="35" Margin="0" Grid.RowSpan="3" VerticalAlignment="Center" Width="200" FontSize="16" ToolTip="Drop Baton/Stop Flight" Style="{StaticResource MainButton}" Visibility="{Binding Data.DisplayDropButton, Converter={StaticResource BooleanToVisibilityConverter}}" Command="{Binding Commands.DropCommand}" />
+            <Button x:Name="TakeButton" Content="Take Baton" HorizontalAlignment="Center" Height="35" Margin="0" Grid.RowSpan="3" VerticalAlignment="Center" Width="200" FontSize="16" ToolTip="Take Baton/Start Flight" Style="{StaticResource MainButton}" Visibility="{Binding Data.DisplayTakeButton, Converter={StaticResource BooleanToVisibilityConverter}}" Command="{Binding Commands.TakeCommand}" />
+            <Button x:Name="ConnectButton" Content="CONNECT" HorizontalAlignment="Center" Height="35" Margin="0" Grid.RowSpan="3" VerticalAlignment="Center" Width="200" FontSize="16" ToolTip="Connect to FSUIPC" Style="{StaticResource MainButton}" Visibility="{Binding Data.DisplayConnectButton, Converter={StaticResource BooleanToVisibilityConverter}}" Command="{Binding Commands.ConnectCommand}" />
             <TextBlock Grid.Column="1" HorizontalAlignment="Right" Margin="0,0,10,0"  Text="Auto-Baton" VerticalAlignment="Center" FontSize="13.333"/>
             <TextBlock Grid.Column="1" HorizontalAlignment="Right" Margin="0,0,10,0"  Text="Baton or Wingman?" VerticalAlignment="Center" FontSize="13.333" Grid.Row="1"/>
             <TextBlock Grid.Column="1" HorizontalAlignment="Right" Margin="0,0,10,0"  Text="Autopilot" VerticalAlignment="Center" FontSize="13.333" Grid.Row="2"/>
-            <ToggleButton x:Name="AutoBatonButton" Grid.Column="2" Margin="2,2,10,2" Grid.Row="0" ToolTip="Arm / Disarm Auto-Baton" Style="{StaticResource MainToggleButton}" Content="{Binding AutoBatonText}" IsChecked="{Binding AutoBatonChecked}" Command="{Binding AutoBatonCommand}" CommandParameter="{Binding Path=IsChecked, RelativeSource={RelativeSource Self}}" IsEnabled="{Binding EnableAutoBaton}" />
-            <ToggleButton x:Name="BatonWingmanButton" Grid.Column="2" Margin="2,2,10,2" Grid.Row="1" ToolTip="Select Baton/Wingman" Style="{StaticResource MainToggleButton}" Content="{Binding BatonWingmanText}" IsEnabled="{Binding EnableBatonWingman}"/>
-            <ToggleButton x:Name="AutopilotButton" Grid.Column="2" Margin="2,2,10,2" Grid.Row="2" ToolTip="Enable/Disable Autopilot" Style="{StaticResource MainToggleButton}" Content="{Binding AutopilotText}" IsChecked="{Binding AutopilotChecked}" Command="{Binding AutopilotCommand}" CommandParameter="{Binding Path=IsChecked, RelativeSource={RelativeSource Self}}" IsEnabled="{Binding EnableAutopilot}" />
+            <ToggleButton x:Name="AutoBatonButton" Grid.Column="2" Margin="2,2,10,2" Grid.Row="0" ToolTip="Arm / Disarm Auto-Baton" Style="{StaticResource MainToggleButton}" Content="{Binding Data.CommandTextAutoBaton}" IsChecked="{Binding Data.CheckedAutoBaton}" Command="{Binding Commands.AutoBatonCommand}" CommandParameter="{Binding Path=IsChecked, RelativeSource={RelativeSource Self}}" IsEnabled="{Binding Data.EnabledAutoBaton}" />
+            <ToggleButton x:Name="BatonWingmanButton" Grid.Column="2" Margin="2,2,10,2" Grid.Row="1" ToolTip="Select Baton/Wingman" Style="{StaticResource MainToggleButton}" Content="{Binding Data.CommandTextBatonWingman}" IsEnabled="False"/>
+            <ToggleButton x:Name="AutopilotButton" Grid.Column="2" Margin="2,2,10,2" Grid.Row="2" ToolTip="Enable/Disable Autopilot" Style="{StaticResource MainToggleButton}" Content="{Binding Data.CommandTextAutopilot}" IsChecked="{Binding Data.CheckedAutoPilot}" Command="{Binding Commands.AutopilotCommand}" CommandParameter="{Binding Path=IsChecked, RelativeSource={RelativeSource Self}}" IsEnabled="{Binding Data.EnabledAutoPilot}" />
         </Grid>
-        <Rectangle Margin="10" Grid.Row="2" StrokeThickness="2" Style="{Binding FlightStatus, Converter={StaticResource StatusToStyleConverter}}" ToolTip="{Binding DuennaStatusMessage}" />
+        <Rectangle Margin="10" Grid.Row="2" StrokeThickness="2" Style="{Binding Data.StyleFlightStatus, Converter={StaticResource StatusToStyleConverter}}" ToolTip="{Binding Data.TextDuennaTooltipMessage}" />
         <StackPanel Margin="0" Grid.Row="2" VerticalAlignment="Center" HorizontalAlignment="Center">
-            <TextBlock FontWeight="Bold" Foreground="Black" FontSize="24" Text="{Binding DuennaStatus}" HorizontalAlignment="Center" />
-            <TextBlock Foreground="Black" FontSize="12" Text="{Binding DuennaSubStatus}" HorizontalAlignment="Center" Visibility="{Binding SubStatusVisible, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+            <TextBlock FontWeight="Bold" Foreground="Black" FontSize="24" Text="{Binding Data.TextStatus}" HorizontalAlignment="Center" ToolTip="{Binding Data.TextDuennaTooltipMessage}" />
+            <TextBlock Foreground="Black" FontSize="12" Text="{Binding Data.TextSubStatus}" HorizontalAlignment="Center" Visibility="{Binding Data.DisplaySubStatus, Converter={StaticResource BooleanToVisibilityConverter}}" ToolTip="{Binding Data.TextDuennaTooltipMessage}" />
         </StackPanel>
         <Grid Margin="15,10,15,10" Width="445" Grid.Row="3" Height="200" HorizontalAlignment="Left">
             <Grid.RowDefinitions>
@@ -95,19 +95,19 @@
             <TextBlock HorizontalAlignment="Left" Margin="0" Text="Time / Date UTC:" VerticalAlignment="Center" Grid.Row="6" />
             <TextBlock HorizontalAlignment="Left" Margin="0" Text="Baton:" VerticalAlignment="Center" Grid.Row="7" />
             <TextBlock HorizontalAlignment="Left" Margin="0" Text="Baton Errors:" VerticalAlignment="Center" Grid.Row="8" />
-            <TextBlock HorizontalAlignment="Left" Margin="0" VerticalAlignment="Center" Grid.Column="1" Text="{Binding TrackerLocation}" />
-            <TextBlock HorizontalAlignment="Left" Margin="0" VerticalAlignment="Center" Grid.Column="1" Grid.Row="1" TextTrimming="CharacterEllipsis" Text="{Binding TrackerAirportLocation}" />
-            <TextBlock HorizontalAlignment="Left" Margin="0" VerticalAlignment="Center" Grid.Column="1" Grid.Row="2" TextTrimming="CharacterEllipsis" Text="{Binding TrackerAircraft}" />
-            <TextBlock HorizontalAlignment="Left" Margin="0" VerticalAlignment="Center" Grid.Column="1" Grid.Row="3" Text="{Binding TrackerMaxValues}" />
-            <TextBlock HorizontalAlignment="Left" Margin="0" VerticalAlignment="Center" Grid.Column="1" Grid.Row="4" Text="{Binding TrackerOverspeed}" />
-            <TextBlock HorizontalAlignment="Left" Margin="0" VerticalAlignment="Center" Grid.Column="1" Grid.Row="5" Text="{Binding TrackerInverted}" />
-            <TextBlock HorizontalAlignment="Left" Margin="0" VerticalAlignment="Center" Grid.Column="1" Grid.Row="6" Text="{Binding TrackerTimeDateUTC}" />
-            <TextBlock HorizontalAlignment="Left" Margin="0" VerticalAlignment="Center" Grid.Column="1" Grid.Row="7" Text="{Binding TrackerBaton}" />
-            <TextBlock HorizontalAlignment="Left" Margin="0" VerticalAlignment="Center" Grid.Column="1" Grid.Row="8" Text="{Binding TrackerBatonError}" Style="{Binding TrackerError, Converter={StaticResource BoolToStyleConverter}}" />
-            <TextBlock HorizontalAlignment="Left" Margin="0" VerticalAlignment="Center" Grid.Column="1" Grid.Row="9" Text="{Binding TrackerBatonLine2}" Foreground="{StaticResource InvalidFill}" />
+            <TextBlock HorizontalAlignment="Left" Margin="0" VerticalAlignment="Center" Grid.Column="1" Text="{Binding Data.TextTrackerLocation}" />
+            <TextBlock HorizontalAlignment="Left" Margin="0" VerticalAlignment="Center" Grid.Column="1" Grid.Row="1" TextTrimming="CharacterEllipsis" Text="{Binding Data.TextTrackerAirportLocation}" />
+            <TextBlock HorizontalAlignment="Left" Margin="0" VerticalAlignment="Center" Grid.Column="1" Grid.Row="2" TextTrimming="CharacterEllipsis" Text="{Binding Data.TextTrackerAircraft}" />
+            <TextBlock HorizontalAlignment="Left" Margin="0" VerticalAlignment="Center" Grid.Column="1" Grid.Row="3" Text="{Binding Data.TextTrackerMaxValues}" />
+            <TextBlock HorizontalAlignment="Left" Margin="0" VerticalAlignment="Center" Grid.Column="1" Grid.Row="4" Text="{Binding Data.TextTrackerOverspeed}" />
+            <TextBlock HorizontalAlignment="Left" Margin="0" VerticalAlignment="Center" Grid.Column="1" Grid.Row="5" Text="{Binding Data.TextTrackerInverted}" />
+            <TextBlock HorizontalAlignment="Left" Margin="0" VerticalAlignment="Center" Grid.Column="1" Grid.Row="6" Text="{Binding Data.TextTrackerTimeDateUTC}" />
+            <TextBlock HorizontalAlignment="Left" Margin="0" VerticalAlignment="Center" Grid.Column="1" Grid.Row="7" Text="{Binding Data.TextTrackerBaton}" />
+            <TextBlock HorizontalAlignment="Left" Margin="0" VerticalAlignment="Center" Grid.Column="1" Grid.Row="8" Text="{Binding Data.TextTrackerNumBatonErrors}" Style="{Binding Data.StyleTrackerErrorMessage, Converter={StaticResource BoolToStyleConverter}}" />
+            <TextBlock HorizontalAlignment="Left" Margin="0" VerticalAlignment="Center" Grid.Column="1" Grid.Row="9" Text="{Binding Data.TextTrackerBatonErrorDescription}" Foreground="{StaticResource InvalidFill}" />
         </Grid>
-        <Canvas Grid.Row="2" Grid.RowSpan="2" Background="{StaticResource Background}" Visibility="{Binding ShowError, Converter={StaticResource BooleanToVisibilityConverter}}" Width="473" Height="300">
-            <TextBlock Padding="20" Text="{Binding ErrorMsg}" TextWrapping="Wrap" Width="473" Height="300" />
+        <Canvas Grid.Row="2" Grid.RowSpan="2" Background="{StaticResource Background}" Visibility="{Binding Data.DisplayErrorMessage, Converter={StaticResource BooleanToVisibilityConverter}}" Width="473" Height="300">
+            <TextBlock Padding="20" Text="{Binding Data.TextErrorMessage}" TextWrapping="Wrap" Width="473" Height="300" />
         </Canvas>
         <Rectangle x:Name="ActivityBar" HorizontalAlignment="Left" Height="5" Margin="-235,215,0,0" Grid.Row="3" VerticalAlignment="Top" Width="475" Visibility="Hidden">
             <Rectangle.Fill>
@@ -126,9 +126,9 @@
                 </LinearGradientBrush>
             </Rectangle.Fill>
         </Rectangle>
-        <Grid Grid.Row="4" Background="{DynamicResource Border}">
-            <TextBlock Margin="0,2.633" Grid.Row="4" FontSize="13.333" HorizontalAlignment="Left" VerticalAlignment="Center" Padding="5,0,0,0" Text="{Binding ConnectionStatus}" />
-            <TextBlock Margin="0,2.633" Grid.Row="4" FontSize="13.333" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="0,0,5,0" Text="{Binding Flightsim}" />
+        <Grid Grid.Row="4" Background="{StaticResource Border}">
+            <TextBlock Margin="0,2.633" Grid.Row="4" FontSize="13.333" HorizontalAlignment="Left" VerticalAlignment="Center" Padding="5,0,0,0" Text="{Binding Data.TextStatusBarConnection}" />
+            <TextBlock Margin="0,2.633" Grid.Row="4" FontSize="13.333" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="0,0,5,0" Text="{Binding Data.TextStatusBarFlightsim}" />
         </Grid>
 
     </Grid>

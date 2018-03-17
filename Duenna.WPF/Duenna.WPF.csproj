@@ -110,6 +110,8 @@
     <Compile Include="Interfaces\IDialogService.cs" />
     <Compile Include="Interfaces\IWindowFactory.cs" />
     <Compile Include="Interfaces\IWindowManager.cs" />
+    <Compile Include="Model\MainViewCommandModel.cs" />
+    <Compile Include="Model\MainViewDataModel.cs" />
     <Compile Include="ReviewWindow.xaml.cs">
       <DependentUpon>ReviewWindow.xaml</DependentUpon>
     </Compile>

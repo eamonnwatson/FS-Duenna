@@ -40,18 +40,10 @@ namespace Duenna.WPF
                 MessageBox.Show(string.Format("There was an error accessing the program log location.\r\n\r\nError : {0}", ex.Message), "FS Duenna Logger Exception", MessageBoxButton.OK, MessageBoxImage.Error);
                 Current.Shutdown();
             }
-
-            if (ViewModelBase.IsInDesignModeStatic)
-            {
-                if (!SimpleIoc.Default.IsRegistered<IMonitor>())
-                    SimpleIoc.Default.Register<IMonitor, DesignMonitor>();
-            }
-            else
-            {
-                SimpleIoc.Default.Register(() => Assembly.GetExecutingAssembly().GetName(false).Version);
-                SimpleIoc.Default.Register<IFlightSimConnector>(() => new FSUIPCConnector());
-                SimpleIoc.Default.Register<IMonitor, EW.Duenna.Monitor>();
-            }
+            
+            SimpleIoc.Default.Register(() => Assembly.GetExecutingAssembly().GetName(false).Version);
+            SimpleIoc.Default.Register<IFlightSimConnector>(() => new FSUIPCConnector());
+            SimpleIoc.Default.Register<IMonitor, EW.Duenna.Monitor>();
         }
 
         private static void UIDispatcher_UnhandledException(object sender, System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e)
