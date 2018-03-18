@@ -37,7 +37,7 @@
             <Button x:Name="SyncButton" Height="25" Width="30" Style="{StaticResource SyncButton}" ToolTip="Sync Date/Time" HorizontalAlignment="Right" VerticalAlignment="Center" Command="{Binding Commands.SyncDateTimeCommand}" Visibility="{Binding Data.DisplayNavButtons, Converter={StaticResource BooleanToVisibilityConverter}}" />
             <Button x:Name="AboutButton" Height="25" Width="30" Style="{StaticResource AboutButton}" ToolTip="About FS Duenna" HorizontalAlignment="Right" VerticalAlignment="Center" Command="{Binding Commands.AboutCommand}" />
             <Button x:Name="LockButton" Height="25" Width="30" Style="{StaticResource LockButton}" ToolTip="Lock Application" HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="Collapsed" />
-            <Button x:Name="SettingsButton" Height="25" Width="30" Style="{StaticResource SettingsButton}" ToolTip="Settings" HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="Collapsed" />
+            <Button x:Name="SettingsButton" Height="25" Width="30" Style="{StaticResource SettingsButton}" ToolTip="Settings" HorizontalAlignment="Right" VerticalAlignment="Center" Command="{Binding Commands.SettingsCommand}" Visibility="{Binding Data.DisplaySettingsButton, Converter={StaticResource BooleanToVisibilityConverter}}" />
             <Button x:Name="OnTopButton" Height="25" Width="30" Style="{StaticResource OnTopButton}" Background="{StaticResource Background}" ToolTip="Always On Top" HorizontalAlignment="Right" VerticalAlignment="Center" Click="OnTopButton_Click" />
             <Button x:Name="MinimizeButton" Height="25" Width="30" Style="{StaticResource MinimizeButton}" ToolTip="Minimize" HorizontalAlignment="Right" VerticalAlignment="Center" Click="MinimizeButton_Click" />
             <Button x:Name="CloseButton" Height="25" Width="30" Style="{StaticResource CloseButton}" ToolTip="Close Application" HorizontalAlignment="Right" VerticalAlignment="Center" Command="{Binding Commands.CloseCommand}" CommandParameter="{Binding ElementName=DuennaWindow}" />
@@ -87,7 +87,7 @@
                 <ColumnDefinition Width="100"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
-            <TextBlock HorizontalAlignment="Left" Margin="0" VerticalAlignment="Center" ><Run Text="Location:"/></TextBlock>
+            <TextBlock HorizontalAlignment="Left" Margin="0" Text="Location:" VerticalAlignment="Center" />
             <TextBlock HorizontalAlignment="Left" Margin="0" Text="Aircraft:" VerticalAlignment="Center" Grid.Row="2" />
             <TextBlock HorizontalAlignment="Left" Margin="0" Text="Max. Values:" VerticalAlignment="Center" Grid.Row="3" />
             <TextBlock HorizontalAlignment="Left" Margin="0" Text="Overspeed:" VerticalAlignment="Center" Grid.Row="4" />
@@ -130,6 +130,22 @@
             <TextBlock Margin="0,2.633" Grid.Row="4" FontSize="13.333" HorizontalAlignment="Left" VerticalAlignment="Center" Padding="5,0,0,0" Text="{Binding Data.TextStatusBarConnection}" />
             <TextBlock Margin="0,2.633" Grid.Row="4" FontSize="13.333" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="0,0,5,0" Text="{Binding Data.TextStatusBarFlightsim}" />
         </Grid>
+
+        <Canvas Grid.Row="2" Grid.RowSpan="2" Background="{StaticResource Background}" Name="SettingsCanvas" Visibility="{Binding Settings.DisplaySettingsPanel, Converter={StaticResource BooleanToVisibilityConverter}}">
+
+            <Button x:Name="SettingsOKButton" Content="OK" Height="35" Margin="0" VerticalAlignment="Center" Width="100" FontSize="16" ToolTip="Save Settings" Style="{StaticResource MainButton}" Canvas.Left="258" Canvas.Top="255" />
+            <Button x:Name="SettingsCancelButton" Content="Cancel" Height="35" Margin="0" VerticalAlignment="Center" Width="100" FontSize="16" ToolTip="Save Settings" Style="{StaticResource MainButton}" Canvas.Left="363" Canvas.Top="255" />
+            <TextBlock Canvas.Left="10" TextWrapping="Wrap" Text="Settings" Canvas.Top="10" Foreground="#FFCDCDCD" FontSize="14"/>
+            <TextBlock Canvas.Left="10" TextWrapping="Wrap" Text="Connect Automatically" Canvas.Top="42"/>
+            <CheckBox Content="" Canvas.Left="160" Canvas.Top="43" />
+            <TextBlock Canvas.Left="10" TextWrapping="Wrap" Text="Custom FS INI File" Canvas.Top="69"/>
+            <TextBox Height="23" Canvas.Left="160" TextWrapping="Wrap" Text="Automaic" Canvas.Top="65" Width="253" />
+            <Button Content="..." Canvas.Left="418" Canvas.Top="65" Width="45" Style="{StaticResource MainButton}" Height="23" />
+            <TextBox Height="23" Canvas.Left="160" TextWrapping="Wrap" Text="" Canvas.Top="93" Width="253"/>
+            <Button Content="..." Canvas.Left="418" Canvas.Top="93" Width="45" Style="{StaticResource MainButton}" Height="23" />
+            <TextBlock Canvas.Left="10" TextWrapping="Wrap" Text="File Output Location" Canvas.Top="94"/>
+
+        </Canvas>
 
     </Grid>
 </Window>

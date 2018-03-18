@@ -20,5 +20,6 @@ namespace Duenna.WPF.Model
         public RelayCommand TakeCommand { get; internal set; }
         public RelayCommand DropCommand { get; internal set; }
         public RelayCommand ResetCommand { get; internal set; }
+        public RelayCommand SettingsCommand { get; internal set; }
     }
 }

@@ -54,6 +54,7 @@ namespace Duenna.WPF.ViewModel
         private string fileLocation = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "FS-Duenna");
 
         public MainViewDataModel Data { get; }
+        public MainViewSettingsModel Settings { get; }
         public MainViewCommandModel Commands { get; }
 
         /// <summary>
@@ -65,6 +66,7 @@ namespace Duenna.WPF.ViewModel
             dialog = ds;
             windowmanager = wm;
             Data = new MainViewDataModel();
+            Settings = new MainViewSettingsModel();
             Commands = new MainViewCommandModel();
 
             if (!IsInDesignMode)
@@ -333,6 +335,7 @@ namespace Duenna.WPF.ViewModel
             Data.EnabledAutoBaton = monitorData.State == DuennaState.PRE_BATON && monitorData.FlightStatus == FlightStatus.VALID;
             Data.EnabledAutoPilot = monitorData.State == DuennaState.PRE_BATON && monitorData.FlightStatus == FlightStatus.VALID;
             Data.DisplayNavButtons = monitorData.State == DuennaState.PRE_BATON;
+            //Data.DisplaySettingsButton = monitorData.State == DuennaState.BATON_ARMED;
 
             if (monitorData.State >= DuennaState.BATON_RUNNING)
             {
@@ -357,8 +360,9 @@ namespace Duenna.WPF.ViewModel
             monitor.DataReceived += Monitor_DataReceived;
             monitor.ValidationReceived += Monitor_ValidationReceived;
             monitor.AutoBatonDisarmed += Monitor_AutoBatonDisarmed;
+            var ver = Assembly.GetExecutingAssembly().GetName(false).Version;
 
-            Data.TextVersion = $"FS Duenna V{Assembly.GetExecutingAssembly().GetName(false).Version.Major}";
+            Data.TextVersion = $"FS Duenna V{ver.Major}.{ver.Minor}";
 #if BETA
             Data.TextVersion += " BETA";
 #endif
@@ -370,6 +374,7 @@ namespace Duenna.WPF.ViewModel
             Commands.ConnectCommand = new RelayCommand(ConnectToFS);
             Commands.DropCommand = new RelayCommand(DropBaton);
             Commands.ResetCommand = new RelayCommand(ResetBaton);
+            Commands.SettingsCommand = new RelayCommand(() => Settings.DisplaySettingsPanel = true);
             Commands.SyncDateTimeCommand = new RelayCommand(
                 () =>
                 {
@@ -402,7 +407,7 @@ namespace Duenna.WPF.ViewModel
             flightErrors.Clear();
 
             Data.DisplayConnectButton = true;
-
+            Data.DisplaySettingsButton = false;
         }
 
     }

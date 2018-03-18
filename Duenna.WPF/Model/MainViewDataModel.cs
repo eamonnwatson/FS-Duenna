@@ -39,6 +39,7 @@ namespace Duenna.WPF.Model
         private bool displayDropButton;
         private bool displaySubStatus;
         private bool displayErrorMessage;
+        private bool displaySettingsButton;
 
         private bool styleTrackerErrorMessage;
         private FlightStatus styleFlightStatus;
@@ -246,6 +247,11 @@ namespace Duenna.WPF.Model
             get { return displayErrorMessage; }
             set { Set(ref displayErrorMessage, value); }
         }
+        public bool DisplaySettingsButton
+        {
+            get { return displaySettingsButton; }
+            set { Set(ref displaySettingsButton, value); }
+        }
 
         public bool StyleTrackerErrorMessage
         {
@@ -311,6 +317,7 @@ namespace Duenna.WPF.Model
             DisplayDropButton = false;
             DisplaySubStatus = false;
             DisplayErrorMessage = false;
+            DisplaySettingsButton = false;
 
             StyleTrackerErrorMessage = false;
             StyleFlightStatus = FlightStatus.INVALID;
