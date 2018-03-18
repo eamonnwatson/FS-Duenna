@@ -2,6 +2,7 @@
 using EW.FlightSimulator.Common.Configuration;
 using EW.FlightSimulator.Common.Data;
 using EW.FlightSimulator.Common.Enums;
+using EW.FlightSimulator.Common.Export;
 using EW.FlightSimulator.Common.Interfaces;
 using EW.FlightSimulator.Common.Units;
 using FSUIPC;
@@ -139,6 +140,8 @@ namespace EW.FlightSimulator.Common.Connector
         private IFlightSim fsVersion;
         private IAircraftConfig aircraftConfig;
         private ILogger logger = NullLogger.Instance;
+        private IFSExport export = NullExport.Instance; 
+
         private LimitedStack<long> timerIntervals;
 
         /// <summary>
@@ -183,6 +186,15 @@ namespace EW.FlightSimulator.Common.Connector
         }
 
         /// <summary>
+        /// Attaches an export to the FSUIPC Connector to output csv file
+        /// </summary>
+        /// <param name="export">export interface</param>
+        public void AttachExporter(IFSExport export)
+        {
+            this.export = export;
+        }
+
+        /// <summary>
         /// Opens connection to Flight Simulator and starts polling data.
         /// Note: Polling occurs on the thread pool.  If error occurs during polling a Simulator Error event is raised.
         /// </summary>
@@ -209,6 +221,10 @@ namespace EW.FlightSimulator.Common.Connector
 
                 fsuipcVersion = new Version(FSUIPCConnection.FSUIPCVersion.Major, FSUIPCConnection.FSUIPCVersion.Minor, FSUIPCConnection.FSUIPCVersion.Build);
                 fsuipcVersionString = FSUIPCConnection.FSUIPCVersion.ToString();
+
+                logger.Log("FSUIPC : " + fsuipcVersionString, true);
+                logger.Log("Flight Sim : " + fsVersion.Name, true);
+                logger.Log("Flight Sim Location : " + fsVersion.FlightSimulatorPath, true);
 
                 if (fsVersion.SimulatorConfig.IsError)
                 {
@@ -251,6 +267,14 @@ namespace EW.FlightSimulator.Common.Connector
             if (FSUIPCConnection.IsOpen)
                 FSUIPCConnection.Close();
 
+            try
+            {
+                export.SaveLog();
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex);
+            }
         }
 
         /// <summary>
@@ -489,6 +513,8 @@ namespace EW.FlightSimulator.Common.Connector
             {
                 aircraftName = ofaircraftName.Value;
                 aircraftConfig = new AircraftConfig(fsVersion.FlightSimulatorPath, ofairFile.Value);
+                logger.Log("Aircraft : " + aircraftName, true);
+                logger.Log("Engine : " + ofengineCount.Value.ToString() + " - " + ((EngineType)ofengineType.Value).ToString(), true);
             }
 
             var dtZulu = FSUIPCConnection.UTCDateTime; //fsVersion.GetDateTime(ofzuluYear.Value, ofzuluMonth.Value, ofzuluDay.Value, ofZuluHour.Value, ofZuluMinute.Value, ofSecond.Value, ofdayOfYear.Value);
@@ -532,6 +558,8 @@ namespace EW.FlightSimulator.Common.Connector
                 DataDateTime = DateTime.UtcNow,
                 SimConnector = this
             };
+
+            export.LogData(data);
 
             sw.Stop();
 

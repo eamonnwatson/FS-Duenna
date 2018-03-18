@@ -24,6 +24,7 @@ using System.Threading;
 using Microsoft.Practices.ServiceLocation;
 using System.Linq;
 using Duenna.WPF.Model;
+using EW.FlightSimulator.Common.Export;
 
 namespace Duenna.WPF.ViewModel
 {
@@ -354,9 +355,11 @@ namespace Duenna.WPF.ViewModel
 
         private void VMSetup()
         {
-            logger = ServiceLocator.Current.GetInstance<ILogger>();
+            Messenger.Default.Register<NotificationMessage>(this, e => { if (e.Notification.Equals("CLEANUP")) Cleanup(); });
 
+            logger = ServiceLocator.Current.GetInstance<ILogger>();
             monitor.AttachLogger(logger);
+
             monitor.DataReceived += Monitor_DataReceived;
             monitor.ValidationReceived += Monitor_ValidationReceived;
             monitor.AutoBatonDisarmed += Monitor_AutoBatonDisarmed;

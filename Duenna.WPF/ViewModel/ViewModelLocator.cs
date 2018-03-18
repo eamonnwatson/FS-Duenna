@@ -18,6 +18,7 @@ using EW.FlightSimulator.Common.Connector;
 using EW.FlightSimulator.Common.Interfaces;
 using GalaSoft.MvvmLight;
 using GalaSoft.MvvmLight.Ioc;
+using GalaSoft.MvvmLight.Messaging;
 using Microsoft.Practices.ServiceLocation;
 
 namespace Duenna.WPF.ViewModel
@@ -76,6 +77,7 @@ namespace Duenna.WPF.ViewModel
         /// </summary>
         public static void Cleanup()
         {
+            Messenger.Default.Send(new NotificationMessage("CLEANUP"));
         }
     }
 }

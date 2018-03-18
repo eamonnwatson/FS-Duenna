@@ -1,6 +1,7 @@
 ﻿using EW.FlightSimulator.Common.Connector;
 using EW.FlightSimulator.Common.Data;
 using EW.FlightSimulator.Common.Enums;
+using EW.FlightSimulator.Common.Export;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -26,6 +27,7 @@ namespace EW.FlightSimulator.Common.Interfaces
         void Open();
         void Close();
         void AttachLogger(ILogger logger);
+        void AttachExporter(IFSExport export);
         void SetAutopilot(bool value);
         void SetDateTime(DateTime value);
         void DisplayMessage(string message, short duration);

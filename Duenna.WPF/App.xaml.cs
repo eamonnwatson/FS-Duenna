@@ -13,6 +13,8 @@ using GalaSoft.MvvmLight;
 using GalaSoft.MvvmLight.Ioc;
 using GalaSoft.MvvmLight.Threading;
 using System.Reflection;
+using System.Linq;
+using EW.FlightSimulator.Common.Export;
 
 namespace Duenna.WPF
 {
@@ -40,9 +42,18 @@ namespace Duenna.WPF
                 MessageBox.Show(string.Format("There was an error accessing the program log location.\r\n\r\nError : {0}", ex.Message), "FS Duenna Logger Exception", MessageBoxButton.OK, MessageBoxImage.Error);
                 Current.Shutdown();
             }
+
+            var sim = new FSUIPCConnector();
+
+            var args = Environment.GetCommandLineArgs();
+            if (args.Contains("export", StringComparer.InvariantCultureIgnoreCase))
+            {
+                var export = new FSExport(logLocation);
+                sim.AttachExporter(export);
+            }
             
             SimpleIoc.Default.Register(() => Assembly.GetExecutingAssembly().GetName(false).Version);
-            SimpleIoc.Default.Register<IFlightSimConnector>(() => new FSUIPCConnector());
+            SimpleIoc.Default.Register<IFlightSimConnector>(() => sim);
             SimpleIoc.Default.Register<IMonitor, EW.Duenna.Monitor>();
         }
 

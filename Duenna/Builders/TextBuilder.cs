@@ -1,5 +1,6 @@
 ﻿using EW.Duenna.Enums;
 using EW.Duenna.Interfaces;
+using EW.FlightSimulator.Common;
 using System;
 using System.Collections.Generic;
 using System.Globalization;

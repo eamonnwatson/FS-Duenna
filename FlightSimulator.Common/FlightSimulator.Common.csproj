@@ -65,6 +65,9 @@
     <Compile Include="Data\AircraftData.cs" />
     <Compile Include="Data\SimulatorData.cs" />
     <Compile Include="Data\WeatherData.cs" />
+    <Compile Include="Export\FSExport.cs" />
+    <Compile Include="Export\IFSExport.cs" />
+    <Compile Include="Export\NullExport.cs" />
     <Compile Include="Interfaces\ILogger.cs" />
     <Compile Include="Interfaces\ISimConfig.cs" />
     <Compile Include="Configuration\AircraftConfig.cs" />

@@ -6,8 +6,14 @@ using System.Threading.Tasks;
 
 namespace EW.FlightSimulator.Common
 {
-    internal static class Extensions
+    public static class Extensions
     {
+        public static string ToLongString(this DateTime dateTime)
+            => dateTime.ToString("yyyy-MM-dd HH:mm:ss");
+
+        public static string ToShortString(this DateTime dateTime)
+            => dateTime.ToString("yyyy-MM-dd");
+
         internal static bool IsTrue(this byte value)
         {
             return value == 1 ? true : false;

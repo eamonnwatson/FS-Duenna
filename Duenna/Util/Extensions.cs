@@ -8,12 +8,6 @@ namespace System
 {
     public static class Extensions
     {
-        public static string ToLongString(this DateTime dateTime)
-            => dateTime.ToString("yyyy-MM-dd HH:mm:ss");
-
-        public static string ToShortString(this DateTime dateTime)
-            => dateTime.ToString("yyyy-MM-dd");
-
         public static string StringToBinary(string data)
         {
             var sb = new StringBuilder();
