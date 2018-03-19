@@ -98,6 +98,7 @@ namespace EW.Duenna.Builders
             sb.AppendLine($"  Roll count / Time :        {baton.EnrouteData.InvertedCount:N0} / {baton.EnrouteData.InvertedTime:hh\\:mm\\:ss}");
             sb.AppendLine($"  Overspeed Count / Time :   {baton.EnrouteData.OverspeedCount:N0} / {baton.EnrouteData.OverspeedTime:hh\\:mm\\:ss}");
             sb.AppendLine($"  Mach Time :                {baton.EnrouteData.MachTime:hh\\:mm\\:ss}");
+            sb.AppendLine($"  WEP Time :                 {baton.EnrouteData.WepTime:hh\\:mm\\:ss}");
             sb.AppendLine($"  Flight aborted :           {(baton.FlightStatus == FlightStatus.ABORTED ? "YES" : "NO")}");
             sb.AppendLine($"  Error count :              {baton.Errors.Count:N0} Error(s)");
             sb.AppendLine("");

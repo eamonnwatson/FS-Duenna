@@ -101,6 +101,10 @@ namespace EW.FlightSimulator.Common.Connector
         Offset<double> ofwindDirection          = new Offset<double>("~monitor", 0x3490); //                        - Ambient wind direction (degrees True)
 
         Offset<double> ofcurrentPressureAlt     = new Offset<double>("~monitor", 0x34B0); // READ ONLY              - Pressure altitude (metres) (This is the indicated altitude when the altimeter Kollsman setting is 1013.2 hPa (29.92").)
+
+        Offset<uint> ofEng1Boost                = new Offset<uint>("~monitor", 0x383C); //                          - Engine 1 Emergency Boost
+        Offset<double> ofEng1BoostDur           = new Offset<double>("~monitor", 0x3840); //                        - Engine 1 Emergency Boost Duration
+
         Offset<string> ofairFile                = new Offset<string>("~monitor", 0x3C00, 256); //READ ONLY          - Current AIR file (String up to 256 bytes, zero terminated, giving pathname of current AIR file, from "Aircraft\" .... to ..." .AIR". Priovided by FSUIPC.)
         Offset<string> ofaircraftName           = new Offset<string>("~monitor", 0x3D00, 256); // READ ONLY         - Aircraft name string (String of up to 256 characters giving the current aircraft name (in FS2k only).)
 
@@ -536,7 +540,7 @@ namespace EW.FlightSimulator.Common.Connector
                 .AddPosition(new Latitude(ofcurrentLatitude.Value), new Longitude(ofcurrentLongitude.Value), Altitude.FromMetres(ofcurrentGA.Value / 256D), Altitude.FromMetres(ofcurrentAltitude.Value / (65536D * 65536D)), Altitude.FromMetres(ofcurrentPressureAlt.Value))
                 .AddSpeeds(Velocity.FromMetresPS(ofcurrentGS.Value / 65536D), ofcurrentTAS.Value / 128D, ofcurrentIAS.Value / 128D, ofcurrentBPA.Value / 128D, Velocity.FromMetresPS(ofcurrentVS.Value / 256D), Velocity.FromMach(ofcurrentMach.Value / 20480D))
                 .AddOrientation(ofcurrentHDG.Value * 360D / (65536D * 65536D), ofcurrentMagVar.Value * 360D / 65536D, -(ofcurrentPitch.Value * 360D / (65536D * 65536D)), ofcurrentBank.Value * 360D / (65536D * 65536D), ofGForce.Value / 625D)
-                .AddEngines(ofengineCount.Value, (EngineType)ofengineType.Value)
+                .AddEngines(ofengineCount.Value, (EngineType)ofengineType.Value, Convert.ToBoolean(ofEng1Boost.Value), ofEng1BoostDur.Value)
                 .AddWeights(Mass.FromKilograms(payload.FuelWeightKgs), Mass.FromKilograms(payload.GrossWeightKgs), Mass.FromPounds(ofe1ff.Value + ofe2ff.Value + ofe3ff.Value + ofe4ff.Value))
                 .AddAutopilot(ofapAvail.Value.IsTrue(), ofMonitorAP.Value.IsTrue(), ofMonitorAT.Value.IsTrue() || ofMonitorATM.Value.IsTrue())
                 .Build();

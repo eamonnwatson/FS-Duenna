@@ -55,6 +55,7 @@
     <Compile Include="Interfaces\ITextBuilder.cs" />
     <Compile Include="Interfaces\ITracker.cs" />
     <Compile Include="Rules\AircraftConfigValidRule.cs" />
+    <Compile Include="Rules\AircraftReloadRule.cs" />
     <Compile Include="Rules\AirportNameDisplayRule.cs" />
     <Compile Include="Rules\MachRule.cs" />
     <Compile Include="Rules\OverspeedRule.cs" />

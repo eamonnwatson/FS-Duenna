@@ -37,7 +37,7 @@ namespace EW.FlightSimulator.Common.Builders.Interface
 
     interface IExpectAircraftEngines
     {
-        IExpectAircraftWeights AddEngines(short engineCount, EngineType type);
+        IExpectAircraftWeights AddEngines(short engineCount, EngineType type, bool boostActive, double boostDuration);
     }
 
     interface IExpectAircraftWeights

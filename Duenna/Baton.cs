@@ -417,6 +417,7 @@ namespace EW.Duenna
         public TimeSpan InvertedTime { get; set; }
         public TimeSpan FlightTime { get; set; }
         public TimeSpan MachTime { get; set; }
+        public TimeSpan WepTime { get; set; }
         public int OverspeedCount { get; set; }
         public int InvertedCount { get; set; }
     }

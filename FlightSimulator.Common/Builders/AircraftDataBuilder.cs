@@ -49,10 +49,12 @@ namespace EW.FlightSimulator.Common.Builders
             return this;
         }
 
-        public IExpectAircraftWeights AddEngines(short engineCount, EngineType type)
+        public IExpectAircraftWeights AddEngines(short engineCount, EngineType type, bool boostActive, double boostDuration)
         {
             aircraft.EngineCount = engineCount;
             aircraft.EngineType = type;
+            aircraft.BoostActive = boostActive;
+            aircraft.BoostDuration = boostDuration;
             return this;
         }
 

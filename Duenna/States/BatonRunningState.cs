@@ -34,14 +34,15 @@ namespace EW.Duenna.States
         private Stopwatch invertedTimer;
         private Stopwatch osTimer;
         private Stopwatch machTimer;
+        private Stopwatch wepTimer;
 
         private int osCount;
         private int invertedCount;
         private int errorCount;
-
-
+        
         private IRule[] rules = new IRule[]
         {
+            new AircraftReloadRule(),
             new AircraftChangedRule(),
             new AirportNameDisplayRule(),
             new JumpedRule(),
@@ -119,6 +120,12 @@ namespace EW.Duenna.States
             }
             else if (Math.Abs(data.Aircraft.Bank) <= BANK_LIMIT && invertedTimer.IsRunning)
                 invertedTimer.Stop();
+
+            // Wep Timer
+            if (data.Aircraft.BoostActive && !wepTimer.IsRunning)
+                wepTimer.Start();
+            else if (!data.Aircraft.BoostActive && wepTimer.IsRunning)
+                wepTimer.Stop();
             
             // process rules
             foreach (var item in rules)
@@ -227,6 +234,7 @@ namespace EW.Duenna.States
                 MachTime = machTimer.Elapsed,
                 MaxGs = maxGs,
                 MinGs = minGs,
+                WepTime = wepTimer.Elapsed,
             };
 
             // end the baton

@@ -14,6 +14,9 @@ namespace EW.FlightSimulator.Common.Data
         public bool IsStall { get; internal set; }
         public bool IsOverspeed { get; internal set; }
 
+        public bool BoostActive { get; internal set; }
+        public double BoostDuration { get; internal set; }
+
         public GeoPosition Position { get; internal set; }
 
         public Altitude GroundAltitude { get; internal set; }
