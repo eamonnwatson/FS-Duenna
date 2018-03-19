@@ -46,6 +46,7 @@ namespace Duenna.WPF.ViewModel
         private readonly IMonitor monitor;
         private readonly IDialogService dialog;
         private readonly IWindowManager windowmanager;
+        private readonly IOService ioService;
         private Airport departureAirport;
         private DateTime lastPointUTC;
         private MonitorData monitorData;
@@ -61,11 +62,12 @@ namespace Duenna.WPF.ViewModel
         /// <summary>
         /// Initializes a new instance of the MainViewModel class.
         /// </summary>
-        public MainViewModel(IMonitor inMonitor, IDialogService ds, IWindowManager wm)
+        public MainViewModel(IMonitor inMonitor, IDialogService ds, IWindowManager wm, IOService io)
         {
             monitor = inMonitor;
             dialog = ds;
             windowmanager = wm;
+            ioService = io;
             Data = new MainViewDataModel();
             Settings = new MainViewSettingsModel();
             Commands = new MainViewCommandModel();
@@ -336,7 +338,10 @@ namespace Duenna.WPF.ViewModel
             Data.EnabledAutoBaton = monitorData.State == DuennaState.PRE_BATON && monitorData.FlightStatus == FlightStatus.VALID;
             Data.EnabledAutoPilot = monitorData.State == DuennaState.PRE_BATON && monitorData.FlightStatus == FlightStatus.VALID;
             Data.DisplayNavButtons = monitorData.State == DuennaState.PRE_BATON;
-            //Data.DisplaySettingsButton = monitorData.State == DuennaState.BATON_ARMED;
+            Data.DisplaySettingsButton = monitorData.State == DuennaState.PRE_BATON;
+
+            if (monitorData.State > DuennaState.PRE_BATON && Settings.DisplaySettingsPanel)
+                Settings.DisplaySettingsPanel = false;
 
             if (monitorData.State >= DuennaState.BATON_RUNNING)
             {
@@ -377,7 +382,11 @@ namespace Duenna.WPF.ViewModel
             Commands.ConnectCommand = new RelayCommand(ConnectToFS);
             Commands.DropCommand = new RelayCommand(DropBaton);
             Commands.ResetCommand = new RelayCommand(ResetBaton);
-            Commands.SettingsCommand = new RelayCommand(() => Settings.DisplaySettingsPanel = true);
+            Commands.SettingsCommand = new RelayCommand(ShowSettings);
+            Commands.SettingsCancelCommand = new RelayCommand(() => Settings.DisplaySettingsPanel = false);
+            Commands.SettingsINIFileBrowserCommand = new RelayCommand(SetupINIFile);
+            Commands.SettingsOKCommand = new RelayCommand(SaveSettings);
+            Commands.SettingsOutputFolderCommand = new RelayCommand(SetupOutputFolder);
             Commands.SyncDateTimeCommand = new RelayCommand(
                 () =>
                 {
@@ -410,8 +419,35 @@ namespace Duenna.WPF.ViewModel
             flightErrors.Clear();
 
             Data.DisplayConnectButton = true;
-            Data.DisplaySettingsButton = false;
+            Data.DisplaySettingsButton = true;
         }
 
+        private void ShowSettings()
+        {
+            Settings.DisplaySettingsPanel = true;
+        }
+
+        private void SaveSettings()
+        {
+
+        }
+
+        private void SetupOutputFolder()
+        {
+            var newfolder = ioService.ShowFolderBrowserWindow();
+
+            Settings.TextOutputLocation = newfolder;
+
+        }
+
+        private void SetupINIFile()
+        {
+            var newfilename = ioService.ShowFileDialog();
+            if (string.IsNullOrEmpty(newfilename))
+                Settings.TextFSINILocation = "Automatic";
+            else
+                Settings.TextFSINILocation = newfilename;
+            
+        }
     }
 }

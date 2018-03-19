@@ -109,41 +109,26 @@
         <Canvas Grid.Row="2" Grid.RowSpan="2" Background="{StaticResource Background}" Visibility="{Binding Data.DisplayErrorMessage, Converter={StaticResource BooleanToVisibilityConverter}}" Width="473" Height="300">
             <TextBlock Padding="20" Text="{Binding Data.TextErrorMessage}" TextWrapping="Wrap" Width="473" Height="300" />
         </Canvas>
-        <Rectangle x:Name="ActivityBar" HorizontalAlignment="Left" Height="5" Margin="-235,215,0,0" Grid.Row="3" VerticalAlignment="Top" Width="475" Visibility="Hidden">
-            <Rectangle.Fill>
-                <LinearGradientBrush EndPoint="0.5,1" StartPoint="0.5,0">
-                    <LinearGradientBrush.RelativeTransform>
-                        <TransformGroup>
-                            <ScaleTransform CenterY="0.5" CenterX="0.5"/>
-                            <SkewTransform CenterY="0.5" CenterX="0.5"/>
-                            <RotateTransform Angle="90" CenterY="0.5" CenterX="0.5"/>
-                            <TranslateTransform/>
-                        </TransformGroup>
-                    </LinearGradientBrush.RelativeTransform>
-                    <GradientStop Color="#FF007ACC" Offset="0.5"/>
-                    <GradientStop Color="#FF2D2D30" Offset="1"/>
-                    <GradientStop Color="#FF2D2D30"/>
-                </LinearGradientBrush>
-            </Rectangle.Fill>
-        </Rectangle>
         <Grid Grid.Row="4" Background="{StaticResource Border}">
             <TextBlock Margin="0,2.633" Grid.Row="4" FontSize="13.333" HorizontalAlignment="Left" VerticalAlignment="Center" Padding="5,0,0,0" Text="{Binding Data.TextStatusBarConnection}" />
             <TextBlock Margin="0,2.633" Grid.Row="4" FontSize="13.333" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="0,0,5,0" Text="{Binding Data.TextStatusBarFlightsim}" />
         </Grid>
 
-        <Canvas Grid.Row="2" Grid.RowSpan="2" Background="{StaticResource Background}" Name="SettingsCanvas" Visibility="{Binding Settings.DisplaySettingsPanel, Converter={StaticResource BooleanToVisibilityConverter}}">
+        <Canvas Grid.Row="1" Grid.RowSpan="3" Background="{StaticResource Background}" Name="SettingsCanvas" Visibility="{Binding Settings.DisplaySettingsPanel, Converter={StaticResource BooleanToVisibilityConverter}}">
 
-            <Button x:Name="SettingsOKButton" Content="OK" Height="35" Margin="0" VerticalAlignment="Center" Width="100" FontSize="16" ToolTip="Save Settings" Style="{StaticResource MainButton}" Canvas.Left="258" Canvas.Top="255" />
-            <Button x:Name="SettingsCancelButton" Content="Cancel" Height="35" Margin="0" VerticalAlignment="Center" Width="100" FontSize="16" ToolTip="Save Settings" Style="{StaticResource MainButton}" Canvas.Left="363" Canvas.Top="255" />
+            <Button x:Name="SettingsOKButton" Content="OK" Height="35" Margin="0" VerticalAlignment="Center" Width="100" FontSize="16" ToolTip="Save Settings" Style="{StaticResource MainButton}" Canvas.Left="258" Canvas.Top="315" Command="{Binding Commands.SettingsOKCommand}" />
+            <Button x:Name="SettingsCancelButton" Content="Cancel" Height="35" Margin="0" VerticalAlignment="Center" Width="100" FontSize="16" ToolTip="Cancel Changes" Style="{StaticResource MainButton}" Canvas.Left="363" Canvas.Top="315" IsCancel="True" Command="{Binding Commands.SettingsCancelCommand}" />
             <TextBlock Canvas.Left="10" TextWrapping="Wrap" Text="Settings" Canvas.Top="10" Foreground="#FFCDCDCD" FontSize="14"/>
-            <TextBlock Canvas.Left="10" TextWrapping="Wrap" Text="Connect Automatically" Canvas.Top="42"/>
-            <CheckBox Content="" Canvas.Left="160" Canvas.Top="43" />
-            <TextBlock Canvas.Left="10" TextWrapping="Wrap" Text="Custom FS INI File" Canvas.Top="69"/>
-            <TextBox Height="23" Canvas.Left="160" TextWrapping="Wrap" Text="Automaic" Canvas.Top="65" Width="253" />
-            <Button Content="..." Canvas.Left="418" Canvas.Top="65" Width="45" Style="{StaticResource MainButton}" Height="23" />
-            <TextBox Height="23" Canvas.Left="160" TextWrapping="Wrap" Text="" Canvas.Top="93" Width="253"/>
-            <Button Content="..." Canvas.Left="418" Canvas.Top="93" Width="45" Style="{StaticResource MainButton}" Height="23" />
-            <TextBlock Canvas.Left="10" TextWrapping="Wrap" Text="File Output Location" Canvas.Top="94"/>
+            <TextBlock Canvas.Left="18.5" TextWrapping="Wrap" Text="Connect Automatically" Canvas.Top="45.616"/>
+            <CheckBox Content="" Canvas.Left="160" Canvas.Top="42" Template="{DynamicResource CheckBoxTemplate}" IsChecked="{Binding Settings.CheckboxConnectAutomatically}" />
+            <TextBlock Canvas.Left="18.5" TextWrapping="Wrap" Text="Custom FS INI File" Canvas.Top="69.308"/>
+            <TextBox Height="23" Canvas.Left="160" TextWrapping="Wrap" Text="{Binding Settings.TextFSINILocation}" Canvas.Top="65" Width="253" Style="{DynamicResource TextBoxStyle}" VerticalContentAlignment="Center" />
+            <Button Content="..." Canvas.Left="418" Canvas.Top="65" Width="45" Style="{StaticResource MainButton}" Height="23" Command="{Binding Commands.SettingsINIFileBrowserCommand}" />
+            <TextBox Height="23" Canvas.Left="160" TextWrapping="Wrap" Text="{Binding Settings.TextOutputLocation}" Canvas.Top="93" Width="253" Style="{DynamicResource TextBoxStyle}" VerticalContentAlignment="Center" />
+            <Button Content="..." Canvas.Left="418" Canvas.Top="93" Width="45" Style="{StaticResource MainButton}" Height="23" Command="{Binding Commands.SettingsOutputFolderCommand}" />
+            <TextBlock Canvas.Left="18.5" TextWrapping="Wrap" Text="File Output Location" Canvas.Top="97.308"/>
+            <TextBlock Canvas.Left="234" TextWrapping="Wrap" Text="Verbose Logging" Canvas.Top="45.616"/>
+            <CheckBox Content="" Canvas.Left="363" Canvas.Top="42" Template="{DynamicResource CheckBoxTemplate}" IsChecked="{Binding Settings.CheckboxVerboseMode}" />
 
         </Canvas>
 

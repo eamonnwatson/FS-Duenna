@@ -79,6 +79,7 @@
     <Reference Include="System" />
     <Reference Include="System.Data" />
     <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Windows.Interactivity, Version=4.5.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>..\packages\MvvmLightLibs.5.3.0.0\lib\net45\System.Windows.Interactivity.dll</HintPath>
     </Reference>
@@ -104,10 +105,12 @@
     </Compile>
     <Compile Include="Converters\BoolToStyleConverter.cs" />
     <Compile Include="Design\DesignDialogService.cs" />
+    <Compile Include="Design\DesignIOService.cs" />
     <Compile Include="Design\DesignMonitor.cs" />
     <Compile Include="Design\DesignWindowManager.cs" />
     <Compile Include="Interfaces\ICloseable.cs" />
     <Compile Include="Interfaces\IDialogService.cs" />
+    <Compile Include="Interfaces\IOService.cs" />
     <Compile Include="Interfaces\IWindowFactory.cs" />
     <Compile Include="Interfaces\IWindowManager.cs" />
     <Compile Include="Model\MainViewCommandModel.cs" />
@@ -119,6 +122,7 @@
     <Compile Include="Services\DialogService.cs" />
     <Compile Include="Converters\StatusToStyleConverter.cs" />
     <Compile Include="Services\DuennaLogger.cs" />
+    <Compile Include="Services\FileDialogService.cs" />
     <Compile Include="Services\WindowFactory.cs" />
     <Compile Include="Services\WindowManager.cs" />
     <Compile Include="ViewModel\AboutViewModel.cs" />
