@@ -9,6 +9,8 @@ namespace EW.FlightSimulator.Common.Interfaces
 {
     public interface ILogger
     {
+        bool Verbose { get; set; }
+
         void Log(string message, bool info = false, [CallerMemberName] string memberName = null);
         void LogIf(bool condition, string message, bool info = false, [CallerMemberName] string memberName = null);
         void LogIf(Func<bool> conditionFunction, string message, bool info = false, [CallerMemberName] string memberName = null);

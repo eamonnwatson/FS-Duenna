@@ -49,13 +49,6 @@ namespace EW.Duenna
         public Location EndLocation { get; private set; }
         public EnrouteData EnrouteData { get; private set; }
 
-        //public string StartingAircraftConfig { get; private set; }
-        //public string StartingSimConfig { get; private set; }
-        //public string EndingAircraftConfig { get; private set; }
-        //public string EndingSimConfig { get; private set; }
-        //public Diff.Item[] SimConfigDiff { get; private set; }
-        //public Diff.Item[] AircraftConfigDiff { get; private set; }
-
         public Baton(Version version, AirportFinder finder)
         {
             DuennaVersion = version;
@@ -93,28 +86,6 @@ namespace EW.Duenna
             
             data.Aircraft.AircraftConfig.UpdateConfig(true);
             data.Simulator.SimulatorVersion.SimulatorConfig.Parse(true);
-
-            //EndingAircraftConfig = data.Aircraft.AircraftConfig.ConfigFileContents;
-            //EndingSimConfig = data.Simulator.SimulatorVersion.SimulatorConfig.ConfigFileContents;
-
-            //SimConfigDiff = Diff.DiffText(StartingSimConfig, EndingSimConfig, true, true, true);
-            //AircraftConfigDiff = Diff.DiffText(StartingAircraftConfig, EndingAircraftConfig, true, true, true);
-
-            //if (SimConfigDiff.Length > 0)
-            //{
-            //    if (status < FlightStatus.CAUTION)
-            //        status = FlightStatus.CAUTION;
-
-            //    LogError(data, $"Flight Simulator Config file appears to have been altered [Last Written:{data.Simulator.SimulatorVersion.SimulatorConfig.ConfigFile.LastWriteTimeUtc.ToLongString()}]");
-            //}
-
-            //if (AircraftConfigDiff.Length > 0)
-            //{
-            //    if (status < FlightStatus.CAUTION)
-            //        status = FlightStatus.CAUTION;
-
-            //    LogError(data, $"Aircraft.CFG file appears to have been altered [Last Written:{data.Aircraft.AircraftConfig.ConfigFileLastWriteTimeUtc.ToLongString()}]");
-            //}
 
             FlightStatus = status;
 
@@ -185,7 +156,7 @@ namespace EW.Duenna
             // Log points
             // Every 2 second on ground
             // Every 5 seconds below 1000 ft AGL
-            // Above 1000ft AGL when altitude changes by 1000 feet and 30 seconds
+            // Above 1000ft AGL when altitude changes by 100 feet and 30 seconds
             // Above 1000ft AGL when heading changes by 2 degrees and 30 seconds
             // Every 5 minutes when on constant heading and altitude normally.
 
@@ -205,7 +176,7 @@ namespace EW.Duenna
                     logPoint = true;
                 else if (!data.Aircraft.OnGround && altitude <= 1000 && seconds >= 5)
                     logPoint = true;
-                else if (!data.Aircraft.OnGround && altitude > 1000 && seconds >= 30 && altitudeChange > 1000)
+                else if (!data.Aircraft.OnGround && altitude > 1000 && seconds >= 30 && altitudeChange > 100)
                     logPoint = true;
                 else if (!data.Aircraft.OnGround && altitude > 1000 && seconds >= 30 && headingChange >= 2)
                     logPoint = true;
@@ -264,9 +235,6 @@ namespace EW.Duenna
             var airport = airportFinder.FindClosestAirport(data.Aircraft.Position, data.Simulator.SimulatorVersion, true);
 
             trackers.ForEach(a => a.StartTrackingAsync(data, airport));
-
-            //StartingAircraftConfig = data.Aircraft.AircraftConfig.ConfigFileContents;
-            //StartingSimConfig = data.Simulator.SimulatorVersion.SimulatorConfig.ConfigFileContents;
 
             FlightSimulator = new Sim()
             {

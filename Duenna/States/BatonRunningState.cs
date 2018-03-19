@@ -61,6 +61,7 @@ namespace EW.Duenna.States
             invertedTimer = new Stopwatch();
             osTimer = new Stopwatch();
             machTimer = new Stopwatch();
+            wepTimer = new Stopwatch();
 
             logger.Log("Starting Baton Running State", true);
 

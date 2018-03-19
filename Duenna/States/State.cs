@@ -43,7 +43,7 @@ namespace EW.Duenna.States
         public void UpdateConfiguration(DuennaConfiguration config)
             => configuration = config;
 
-        public Tuple<State, MonitorData> ProcessData(FSData data)
+        public StateData ProcessData(FSData data)
         {
             lastFSData = data;
 
@@ -72,7 +72,7 @@ namespace EW.Duenna.States
 
 
             // return the current state and the data
-            return Tuple.Create(GetState(data), outputMonitorData);
+            return new StateData() { State = GetState(data), MonitorData = outputMonitorData };
         }
 
         public void Start()

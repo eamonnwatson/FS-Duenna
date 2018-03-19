@@ -15,6 +15,7 @@ using GalaSoft.MvvmLight.Threading;
 using System.Reflection;
 using System.Linq;
 using EW.FlightSimulator.Common.Export;
+using Duenna.WPF.Interfaces;
 
 namespace Duenna.WPF
 {
@@ -25,16 +26,30 @@ namespace Duenna.WPF
     {
         static App()
         {
+            // Start point for application
             DispatcherHelper.Initialize();
 
+            // Setup unhandled exception handlers
             AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
             DispatcherHelper.UIDispatcher.UnhandledException += UIDispatcher_UnhandledException;
 
-            var logLocation = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "FS-Duenna");
-
+            // Setup settings service and load settings
+            var settingsService = new SettingsService();
             try
             {
-                var logger = new DuennaLogger(logLocation) { Verbose = true };
+                settingsService.LoadSettings();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(string.Format("There was an error accessing the program settings. Settings will be reset.\r\n\r\nError : {0}", ex.Message), "FS Duenna Exception", MessageBoxButton.OK, MessageBoxImage.Error);
+                settingsService.ResetSettings();
+            }
+
+            // setup logger
+            var logLocation = settingsService.Settings.FileOutputLocation;
+            try
+            {
+                var logger = new DuennaLogger(logLocation) { Verbose = settingsService.Settings.VerboseLogging };
                 SimpleIoc.Default.Register<ILogger>(() => logger);
             }
             catch (Exception ex)
@@ -43,15 +58,20 @@ namespace Duenna.WPF
                 Current.Shutdown();
             }
 
+            // setup sim connector
             var sim = new FSUIPCConnector();
 
+            // check to see if exportdata argument added and if so attach the exporter
             var args = Environment.GetCommandLineArgs();
-            if (args.Contains("export", StringComparer.InvariantCultureIgnoreCase))
+            if (args.Contains("exportdata", StringComparer.InvariantCultureIgnoreCase))
             {
+                MessageBox.Show("Export Data function has been activated.  This will generate a large csv file containing all the FSUIPC output, this file is only written on Duenna Exit, therefore the memory needed for Duenna will expand during use.  Please do not run Duenna in this mode for very long as it may cause performance degradation.  Thank you", "FS Duenna Export Data", MessageBoxButton.OK, MessageBoxImage.Exclamation);
                 var export = new FSExport(logLocation);
                 sim.AttachExporter(export);
             }
-            
+
+            // register default services
+            SimpleIoc.Default.Register<ISettingsService>(() => settingsService);
             SimpleIoc.Default.Register(() => Assembly.GetExecutingAssembly().GetName(false).Version);
             SimpleIoc.Default.Register<IFlightSimConnector>(() => sim);
             SimpleIoc.Default.Register<IMonitor, EW.Duenna.Monitor>();

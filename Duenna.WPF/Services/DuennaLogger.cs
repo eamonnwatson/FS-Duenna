@@ -81,7 +81,11 @@ namespace Duenna.WPF.Services
         {
             File.AppendAllText(logFile, "********* FS Duenna Version " + Assembly.GetExecutingAssembly().GetName(false).Version + " by Eamonn Watson *********" + Environment.NewLine);
             File.AppendAllText(logFile, "********* " + DateTime.UtcNow.ToLongString() + Environment.NewLine);
+            if (Verbose)
+                File.AppendAllText(logFile, "********* VERBOSE ACTIVE" + Environment.NewLine);
+
             started = true;
         }
+
     }
 }

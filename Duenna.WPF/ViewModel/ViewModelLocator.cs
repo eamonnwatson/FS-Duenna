@@ -45,6 +45,7 @@ namespace Duenna.WPF.ViewModel
                 SimpleIoc.Default.Register<IWindowManager, DesignWindowManager>();
                 SimpleIoc.Default.Register<IDialogService, DesignDialogService>();
                 SimpleIoc.Default.Register<IOService, DesignIOService>();
+                SimpleIoc.Default.Register<ISettingsService, DesignSettings>();
             }
             else
             {

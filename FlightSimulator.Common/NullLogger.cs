@@ -12,6 +12,8 @@ namespace EW.FlightSimulator.Common
     {
         public static NullLogger Instance => instance.Value;
 
+        public bool Verbose { get; set; }
+
         private static readonly Lazy<NullLogger> instance = new Lazy<NullLogger>(() => new NullLogger());
 
         static NullLogger() { }
@@ -27,5 +29,6 @@ namespace EW.FlightSimulator.Common
 
         public void LogError(Exception exception, [CallerMemberName] string memberName = null)
         { }
+
     }
 }

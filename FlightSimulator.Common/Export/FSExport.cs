@@ -70,6 +70,7 @@ namespace EW.FlightSimulator.Common.Export
             outData.Add(data.Aircraft.IsOverspeed.ToString());
             outData.Add(data.Aircraft.IsStall.ToString());
             outData.Add(data.Aircraft.OnGround.ToString());
+            outData.Add(data.Aircraft.BoostActive.ToString());
 
             outData.Add(data.Weather.WindDirection.ToString());
             outData.Add(data.Weather.WindSpeed.TotalKnots.ToString());
@@ -94,8 +95,8 @@ namespace EW.FlightSimulator.Common.Export
 
         private string OutputHeader()
             => "Date/Time (UTC),Sim Date/Time (UTC),Sim Date/Time (Local),Season,TimeOfDay,SimRate,AirportNameDisplayCount,IsCrashed,IsPaused,IsReady," +
-                "IsSlew,Position,GroundAlt,TrueAlt,PressureAlt,TAS,Groundspeed,IAS,Barber Pole Speed,VS,Mach,Bank,Pitch,FuelFlow(kgs),FuelWeight(kgs)," +
-                "GrossWeight(kgs),Heading(True),HasAP,APMaster,ATMaster,GForce,Overspeed,Stall,OnGround,WindDirection,WindSpeed,OAT,DewPoint,Pressure(hPa)," +
+                "IsSlew,Latitude,Longitude,GroundAlt,TrueAlt,PressureAlt,TAS,Groundspeed,IAS,Barber Pole Speed,VS,Mach,Bank,Pitch,FuelFlow(kgs),FuelWeight(kgs)," +
+                "GrossWeight(kgs),Heading(True),HasAP,APMaster,ATMaster,GForce,Overspeed,Stall,OnGround,BoostActive,WindDirection,WindSpeed,OAT,DewPoint,Pressure(hPa)," +
                 "Visibility,CloudBase,CloudCoverOkta,Headwind,SurfaceGusts,SurfaceTurb";
         
     }

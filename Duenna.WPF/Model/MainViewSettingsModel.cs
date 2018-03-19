@@ -12,7 +12,6 @@ namespace Duenna.WPF.Model
         private bool displaySettingsPanel;
         private bool checkboxConnectAutomatically;
         private bool checkboxVerboseMode;
-        private string textFSINILocation;
         private string textOutputLocation;
 
         public bool DisplaySettingsPanel
@@ -29,11 +28,6 @@ namespace Duenna.WPF.Model
         {
             get { return checkboxVerboseMode; }
             set { Set(ref checkboxVerboseMode, value); }
-        }
-        public string TextFSINILocation
-        {
-            get { return textFSINILocation; }
-            set { Set(ref textFSINILocation, value); }
         }
         public string TextOutputLocation
         {

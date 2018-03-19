@@ -144,10 +144,10 @@ namespace EW.Duenna
             // Process Data in the current state
             var data = state.ProcessData(e.Data);
 
-            lastMonitorData = data.Item2;
+            lastMonitorData = data.MonitorData;
 
             // set current state
-            state = data.Item1;
+            state = data.State;
 
             // Run event to notify client of current duenna data
             DataReceived?.Invoke(this, new MonitorEventArgs(lastMonitorData));

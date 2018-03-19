@@ -116,20 +116,20 @@
 
         <Canvas Grid.Row="1" Grid.RowSpan="3" Background="{StaticResource Background}" Name="SettingsCanvas" Visibility="{Binding Settings.DisplaySettingsPanel, Converter={StaticResource BooleanToVisibilityConverter}}">
 
-            <Button x:Name="SettingsOKButton" Content="OK" Height="35" Margin="0" VerticalAlignment="Center" Width="100" FontSize="16" ToolTip="Save Settings" Style="{StaticResource MainButton}" Canvas.Left="258" Canvas.Top="315" Command="{Binding Commands.SettingsOKCommand}" />
-            <Button x:Name="SettingsCancelButton" Content="Cancel" Height="35" Margin="0" VerticalAlignment="Center" Width="100" FontSize="16" ToolTip="Cancel Changes" Style="{StaticResource MainButton}" Canvas.Left="363" Canvas.Top="315" IsCancel="True" Command="{Binding Commands.SettingsCancelCommand}" />
             <TextBlock Canvas.Left="10" TextWrapping="Wrap" Text="Settings" Canvas.Top="10" Foreground="#FFCDCDCD" FontSize="14"/>
+            
             <TextBlock Canvas.Left="18.5" TextWrapping="Wrap" Text="Connect Automatically" Canvas.Top="45.616"/>
             <CheckBox Content="" Canvas.Left="160" Canvas.Top="42" Template="{DynamicResource CheckBoxTemplate}" IsChecked="{Binding Settings.CheckboxConnectAutomatically}" />
-            <TextBlock Canvas.Left="18.5" TextWrapping="Wrap" Text="Custom FS INI File" Canvas.Top="69.308"/>
-            <TextBox Height="23" Canvas.Left="160" TextWrapping="Wrap" Text="{Binding Settings.TextFSINILocation}" Canvas.Top="65" Width="253" Style="{DynamicResource TextBoxStyle}" VerticalContentAlignment="Center" />
-            <Button Content="..." Canvas.Left="418" Canvas.Top="65" Width="45" Style="{StaticResource MainButton}" Height="23" Command="{Binding Commands.SettingsINIFileBrowserCommand}" />
-            <TextBox Height="23" Canvas.Left="160" TextWrapping="Wrap" Text="{Binding Settings.TextOutputLocation}" Canvas.Top="93" Width="253" Style="{DynamicResource TextBoxStyle}" VerticalContentAlignment="Center" />
-            <Button Content="..." Canvas.Left="418" Canvas.Top="93" Width="45" Style="{StaticResource MainButton}" Height="23" Command="{Binding Commands.SettingsOutputFolderCommand}" />
-            <TextBlock Canvas.Left="18.5" TextWrapping="Wrap" Text="File Output Location" Canvas.Top="97.308"/>
+            
             <TextBlock Canvas.Left="234" TextWrapping="Wrap" Text="Verbose Logging" Canvas.Top="45.616"/>
-            <CheckBox Content="" Canvas.Left="363" Canvas.Top="42" Template="{DynamicResource CheckBoxTemplate}" IsChecked="{Binding Settings.CheckboxVerboseMode}" />
+            <CheckBox Content="" Canvas.Left="363" Canvas.Top="42" Template="{DynamicResource CheckBoxTemplate}" IsChecked="{Binding Settings.CheckboxVerboseMode}" IsEnabled="False" />
 
+            <TextBlock Canvas.Left="18.5" TextWrapping="Wrap" Text="File Output Location" Canvas.Top="69.308"/>
+            <TextBox Height="23" Canvas.Left="160" TextWrapping="Wrap" Text="{Binding Settings.TextOutputLocation}" Canvas.Top="65" Width="253" Style="{DynamicResource TextBoxStyle}" VerticalContentAlignment="Center" />
+            <Button Content="..." Canvas.Left="418" Canvas.Top="65" Width="45" Style="{StaticResource MainButton}" Height="23" Command="{Binding Commands.SettingsOutputFolderCommand}" />
+
+            <Button x:Name="SettingsOKButton" Content="OK" Height="35" Margin="0" VerticalAlignment="Center" Width="100" FontSize="16" ToolTip="Save Settings" Style="{StaticResource MainButton}" Canvas.Left="258" Canvas.Top="315" Command="{Binding Commands.SettingsOKCommand}" />
+            <Button x:Name="SettingsCancelButton" Content="Cancel" Height="35" Margin="0" VerticalAlignment="Center" Width="100" FontSize="16" ToolTip="Cancel Changes" Style="{StaticResource MainButton}" Canvas.Left="363" Canvas.Top="315" IsCancel="True" Command="{Binding Commands.SettingsCancelCommand}" />
         </Canvas>
 
     </Grid>

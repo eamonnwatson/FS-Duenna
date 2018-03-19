@@ -100,6 +100,7 @@
     <Compile Include="States\State.cs" />
     <Compile Include="Builders\TextBuilder.cs" />
     <Compile Include="States\StateConstructorData.cs" />
+    <Compile Include="States\StateData.cs" />
     <Compile Include="States\StateFactory.cs" />
     <Compile Include="TrackingException.cs" />
     <Compile Include="Util\Diff.cs" />

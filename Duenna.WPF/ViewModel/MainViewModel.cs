@@ -42,18 +42,21 @@ namespace Duenna.WPF.ViewModel
             "Error Message : {0}";
         private const string DATETIME_SYNC_ERROR = "There was an error syncing the date/time.\r\n\r\nError : {0}";
         private const string FUEL_TOPUP_ERROR = "There was an error topping up the fuel.\r\n\r\nError : {0}";
+        private const string INI_FILE_UNABLE_READ = "Unable to read {0}, please select a new file";
+        private const string FOLDER_UNABLE_READ = "Unable to read folder {0}, please select a new folder";
 
         private readonly IMonitor monitor;
         private readonly IDialogService dialog;
         private readonly IWindowManager windowmanager;
         private readonly IOService ioService;
+        private readonly ISettingsService settings;
         private Airport departureAirport;
         private DateTime lastPointUTC;
         private MonitorData monitorData;
         private List<string> flightErrors = new List<string>();
         private ILogger logger = NullLogger.Instance;
 
-        private string fileLocation = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "FS-Duenna");
+        private string fileLocation;
 
         public MainViewDataModel Data { get; }
         public MainViewSettingsModel Settings { get; }
@@ -62,12 +65,14 @@ namespace Duenna.WPF.ViewModel
         /// <summary>
         /// Initializes a new instance of the MainViewModel class.
         /// </summary>
-        public MainViewModel(IMonitor inMonitor, IDialogService ds, IWindowManager wm, IOService io)
+        public MainViewModel(IMonitor inMonitor, IDialogService ds, IWindowManager wm, IOService io, ISettingsService settingsService)
         {
             monitor = inMonitor;
             dialog = ds;
             windowmanager = wm;
             ioService = io;
+            settings = settingsService;
+            fileLocation = settings.Settings.FileOutputLocation;
             Data = new MainViewDataModel();
             Settings = new MainViewSettingsModel();
             Commands = new MainViewCommandModel();
@@ -147,6 +152,7 @@ namespace Duenna.WPF.ViewModel
             {
                 monitor.Start();
                 Data.DisplayConnectButton = false;
+                Data.DisplayErrorMessage = false;
                 Data.EnabledAutoBaton = true;
                 Data.EnabledAutoPilot = true;
                 Data.CheckedAutoPilot = true;
@@ -154,6 +160,7 @@ namespace Duenna.WPF.ViewModel
             catch (FlightSimulatorException ex)
             {
                 Data.DisplayErrorMessage = true;
+                Data.DisplayConnectButton = true;
                 Data.TextErrorMessage = string.Format(CONNECT_ERROR_TEXT, ex.Message);
                 logger.LogError(ex);
             }
@@ -243,6 +250,7 @@ namespace Duenna.WPF.ViewModel
             logger.Log("Reset Baton Pressed", true);
             monitor.ResetBaton();
             Data.CheckedAutoPilot = true;
+            Data.DisplayResetButton = false;
         }
 
         private void SaveGraphicsFile(Image validationImage)
@@ -384,7 +392,6 @@ namespace Duenna.WPF.ViewModel
             Commands.ResetCommand = new RelayCommand(ResetBaton);
             Commands.SettingsCommand = new RelayCommand(ShowSettings);
             Commands.SettingsCancelCommand = new RelayCommand(() => Settings.DisplaySettingsPanel = false);
-            Commands.SettingsINIFileBrowserCommand = new RelayCommand(SetupINIFile);
             Commands.SettingsOKCommand = new RelayCommand(SaveSettings);
             Commands.SettingsOutputFolderCommand = new RelayCommand(SetupOutputFolder);
             Commands.SyncDateTimeCommand = new RelayCommand(
@@ -418,36 +425,60 @@ namespace Duenna.WPF.ViewModel
             departureAirport = null;
             flightErrors.Clear();
 
-            Data.DisplayConnectButton = true;
             Data.DisplaySettingsButton = true;
+
+            if (settings.Settings.ConnectAutomatically)
+                ConnectToFS();
+            else
+                Data.DisplayConnectButton = true;
+            
         }
 
         private void ShowSettings()
         {
+            Settings.CheckboxConnectAutomatically = settings.Settings.ConnectAutomatically;
+            Settings.CheckboxVerboseMode = settings.Settings.VerboseLogging;
+            Settings.TextOutputLocation = settings.Settings.FileOutputLocation;
+
             Settings.DisplaySettingsPanel = true;
         }
 
         private void SaveSettings()
         {
+            if (!System.Extensions.CheckDirectoryAccess(Settings.TextOutputLocation))
+            {
+                dialog.ShowError(string.Format(FOLDER_UNABLE_READ, Settings.TextOutputLocation), DIALOG_CAPTION);
+                return;
+            }
 
+            if (!settings.Settings.FileOutputLocation.Equals(Settings.TextOutputLocation, StringComparison.InvariantCultureIgnoreCase))
+                dialog.ShowMessage("Output Location changes will take effect when applciation is restarted.", DIALOG_CAPTION, DialogButton.OK, DialogIcon.Information);
+
+            settings.Settings.ConnectAutomatically = Settings.CheckboxConnectAutomatically;
+            settings.Settings.VerboseLogging = Settings.CheckboxVerboseMode;
+            settings.Settings.FileOutputLocation = Settings.TextOutputLocation;
+
+            try
+            {
+                settings.SaveSettings();
+                logger.Log("Settings Updated", true);
+                Settings.DisplaySettingsPanel = false;
+                logger.Verbose = Settings.CheckboxVerboseMode;
+            }
+            catch (Exception ex)
+            {
+                dialog.ShowError($"There was an error saving settings.\r\n\r\nError : {ex.Message}", DIALOG_CAPTION);
+            }
         }
 
         private void SetupOutputFolder()
         {
             var newfolder = ioService.ShowFolderBrowserWindow();
 
-            Settings.TextOutputLocation = newfolder;
+            if (!string.IsNullOrWhiteSpace(newfolder))
+                Settings.TextOutputLocation = newfolder;
 
         }
 
-        private void SetupINIFile()
-        {
-            var newfilename = ioService.ShowFileDialog();
-            if (string.IsNullOrEmpty(newfilename))
-                Settings.TextFSINILocation = "Automatic";
-            else
-                Settings.TextFSINILocation = newfilename;
-            
-        }
     }
 }
