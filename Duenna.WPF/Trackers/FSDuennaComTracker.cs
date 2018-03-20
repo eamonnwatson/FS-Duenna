@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 using System.Net;
 using EW.Duenna;
 
-namespace EW.Duenna.FSDuennaTracker
+namespace Duenna.WPF.Trackers
 {
     public class FSDuennaComTracker : ITracker
     {
