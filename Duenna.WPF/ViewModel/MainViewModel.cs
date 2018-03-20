@@ -1,30 +1,27 @@
 ﻿using Duenna.WPF.Interfaces;
+using Duenna.WPF.Model;
 using Duenna.WPF.Services;
-using EW.Duenna.Interfaces;
-using GalaSoft.MvvmLight;
-using GalaSoft.MvvmLight.CommandWpf;
-using System.Reflection;
-using System;
 using EW.Duenna;
 using EW.Duenna.Enums;
-using EW.FlightSimulator.Common.Connector;
-using System.Collections.Generic;
-using EW.FlightSimulator.Common.Data;
-using EW.FlightSimulator.Common.Units;
-using System.Diagnostics;
-using System.Threading.Tasks;
-using EW.FlightSimulator.Common.Interfaces;
+using EW.Duenna.Interfaces;
 using EW.FlightSimulator.Common;
-using System.Drawing;
-using System.IO;
-using System.Drawing.Imaging;
+using EW.FlightSimulator.Common.Connector;
+using EW.FlightSimulator.Common.Data;
+using EW.FlightSimulator.Common.Interfaces;
+using EW.FlightSimulator.Common.Units;
+using GalaSoft.MvvmLight;
+using GalaSoft.MvvmLight.CommandWpf;
 using GalaSoft.MvvmLight.Messaging;
 using GalaSoft.MvvmLight.Threading;
-using System.Threading;
 using Microsoft.Practices.ServiceLocation;
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Drawing;
+using System.Drawing.Imaging;
+using System.IO;
 using System.Linq;
-using Duenna.WPF.Model;
-using EW.FlightSimulator.Common.Export;
+using System.Reflection;
 
 namespace Duenna.WPF.ViewModel
 {
@@ -119,7 +116,7 @@ namespace Duenna.WPF.ViewModel
             switch (monitorData.State)
             {
                 case DuennaState.PRE_BATON:
-                    if (monitorData.FlightStatus == FlightStatus.VALID)
+                    if (monitorData.FlightStatus != FlightStatus.INVALID)
                         Data.DisplayTakeButton = true;
                     else
                         Data.DisplayTakeButton = false;
@@ -319,13 +316,13 @@ namespace Duenna.WPF.ViewModel
                 if (substatus.Contains('\n'))
                     substatus = substatus.Substring(0, substatus.IndexOf('\n'));
 
-                Data.TextSubStatus = substatus;
+                Data.TextSubStatus = substatus.TrimEnd('\n').TrimEnd('\r');
 
                 if (monitorData.Messages.Count == 0)
                     Data.TextSubStatus = string.Empty;
             }
 
-            Data.TextDuennaTooltipMessage = flightErrors.Count == 0 ? null : string.Join(Environment.NewLine, flightErrors).TrimEnd('\n');
+            Data.TextDuennaTooltipMessage = flightErrors.Count == 0 ? null : string.Join(Environment.NewLine, flightErrors).TrimEnd('\n').TrimEnd('\r');
         }
 
         private void UpdateFlightData()
@@ -343,8 +340,8 @@ namespace Duenna.WPF.ViewModel
             Data.TextStatus = GetStatus(monitorData.FlightStatus, monitorData.State);
             Data.StyleFlightStatus = monitorData.FlightStatus;
 
-            Data.EnabledAutoBaton = monitorData.State == DuennaState.PRE_BATON && monitorData.FlightStatus == FlightStatus.VALID;
-            Data.EnabledAutoPilot = monitorData.State == DuennaState.PRE_BATON && monitorData.FlightStatus == FlightStatus.VALID;
+            Data.EnabledAutoBaton = monitorData.State == DuennaState.PRE_BATON && monitorData.FlightStatus != FlightStatus.INVALID;
+            Data.EnabledAutoPilot = monitorData.State == DuennaState.PRE_BATON && monitorData.FlightStatus != FlightStatus.INVALID;
             Data.DisplayNavButtons = monitorData.State == DuennaState.PRE_BATON;
             Data.DisplaySettingsButton = monitorData.State == DuennaState.PRE_BATON;
 

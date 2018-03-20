@@ -60,6 +60,7 @@
     <Compile Include="Rules\MachRule.cs" />
     <Compile Include="Rules\OverspeedRule.cs" />
     <Compile Include="Rules\TimeChangeRule.cs" />
+    <Compile Include="Rules\TimeOutOfSyncRule.cs" />
     <Compile Include="States\BatonRunningState.cs" />
     <Compile Include="Baton.cs" />
     <Compile Include="States\BatonArmedState.cs" />

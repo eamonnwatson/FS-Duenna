@@ -24,6 +24,7 @@ namespace EW.Duenna.States
             new ReadyRule(),
             new SimRateRule(),
             new SlewRule(),
+            new TimeOutOfSyncRule(),
         };
 
         public PreBatonState(StateConstructorData data) : base(data)
