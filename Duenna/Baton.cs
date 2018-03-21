@@ -17,7 +17,7 @@ using System.Threading.Tasks;
 
 namespace EW.Duenna
 {
-    class Baton
+    sealed class Baton
     {
 
         private IList<Velocity> iasPoints;
@@ -33,6 +33,7 @@ namespace EW.Duenna
         private AirportFinder airportFinder;
         private List<ITracker> trackers;
         private ILogger logger = NullLogger.Instance;
+        private BatonPointLogger pointLogger;
 
         public bool IsStarted { get; private set; } = false;
         public bool AutoBaton { get; set; } = false;
@@ -64,6 +65,8 @@ namespace EW.Duenna
             altAGLPoints = new List<Altitude>();
             hwPoints = new List<Velocity>();
             trackers = new List<ITracker>();
+
+            pointLogger = new BatonPointLogger();
         }
 
         public void AddTracker(ITracker tracker)
@@ -153,38 +156,7 @@ namespace EW.Duenna
 
             lastpoints.Push(point);
 
-            // Log points
-            // Every 2 second on ground
-            // Every 5 seconds below 1000 ft AGL
-            // Above 1000ft AGL when altitude changes by 100 feet and 30 seconds
-            // Above 1000ft AGL when heading changes by 2 degrees and 30 seconds
-            // Every 5 minutes when on constant heading and altitude normally.
-
-            var logPoint = false;
-
-            if (FlightPoints.Count == 0)
-                logPoint = true;
-            else
-            {
-                var lastPoint = FlightPoints.Last();
-                var seconds = (DateTime.UtcNow - lastPoint.PointDateTime).TotalSeconds;
-                var altitude = (data.Aircraft.TrueAltitude - data.Aircraft.GroundAltitude).TotalFeet;
-                var altitudeChange = Math.Abs((data.Aircraft.TrueAltitude - lastPoint.Altitude).TotalFeet);
-                var headingChange = Math.Abs(FSMath.CalculateHeading(lastPoint.Heading, data.Aircraft.Heading));
-
-                if (data.Aircraft.OnGround && seconds >= 2)
-                    logPoint = true;
-                else if (!data.Aircraft.OnGround && altitude <= 1000 && seconds >= 5)
-                    logPoint = true;
-                else if (!data.Aircraft.OnGround && altitude > 1000 && seconds >= 30 && altitudeChange > 100)
-                    logPoint = true;
-                else if (!data.Aircraft.OnGround && altitude > 1000 && seconds >= 30 && headingChange >= 2)
-                    logPoint = true;
-                else if (!data.Aircraft.OnGround && altitude > 1000 && seconds >= 300)
-                    logPoint = true;
-            }
-
-            if (logPoint)
+            if (pointLogger.LogPoint(data, point))
             {
                 logger.Log("Logging Point :" + point, true);
                 flightpoints.Add(point);
