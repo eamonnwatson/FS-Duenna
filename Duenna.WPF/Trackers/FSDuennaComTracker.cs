@@ -29,20 +29,21 @@ namespace Duenna.WPF.Trackers
         public string TeamName { get; set; }
         public string EventHash { get; set; }
         public bool RealTimeTracking { get; set; }
+        public bool TrackingEnabled { get; set; }
         public Version DuennaVersion { get; set; }
         public bool HasBaton { get; set; }
         public bool ServerPrivate { get; set; }
         public bool DisableAutopilot { get; set; }
         public string Flight_ID { get; private set; }
 
-        public FSDuennaComTracker(string user, string pass)
-        {
-            Username = user;
-            Password = pass;
-        }
+        public FSDuennaComTracker()
+        { }
 
         public async Task SendTrackingPointAsync(FSData data)
         {
+            if (!TrackingEnabled)
+                return;
+
             if (string.IsNullOrWhiteSpace(Flight_ID) || !RealTimeTracking)
                 return;
             
@@ -88,6 +89,9 @@ namespace Duenna.WPF.Trackers
 
         public async Task<string> StartTrackingAsync(FSData data, Airport closest)
         {
+            if (!TrackingEnabled)
+                return string.Empty;
+
             if (string.IsNullOrWhiteSpace(Username))
                 throw new InvalidOperationException("Username has not been set");
 
@@ -152,6 +156,9 @@ namespace Duenna.WPF.Trackers
 
         public async Task StopTrackingAsync(FSData data, Airport closest, FlightStatus status)
         {
+            if (!TrackingEnabled)
+                return;
+
             if (string.IsNullOrWhiteSpace(Flight_ID))
                 return;
 

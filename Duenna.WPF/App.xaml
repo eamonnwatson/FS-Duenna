@@ -14,7 +14,8 @@
 			<vm:ViewModelLocator x:Key="Locator" d:IsDataSource="True" />
 			<ResourceDictionary.MergedDictionaries>
 				<ResourceDictionary Source="/Styles.xaml"></ResourceDictionary>
-			</ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="ComboBox.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
 		</ResourceDictionary>
 	</Application.Resources>
 	

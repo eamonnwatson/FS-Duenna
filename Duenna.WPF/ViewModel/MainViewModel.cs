@@ -1,6 +1,7 @@
 ﻿using Duenna.WPF.Interfaces;
 using Duenna.WPF.Model;
 using Duenna.WPF.Services;
+using Duenna.WPF.Trackers;
 using EW.Duenna;
 using EW.Duenna.Enums;
 using EW.Duenna.Interfaces;
@@ -52,8 +53,8 @@ namespace Duenna.WPF.ViewModel
         private MonitorData monitorData;
         private List<string> flightErrors = new List<string>();
         private ILogger logger = NullLogger.Instance;
-
         private string fileLocation;
+        private FSDuennaComTracker fSDuennaComTracker;
 
         public MainViewDataModel Data { get; }
         public MainViewSettingsModel Settings { get; }
@@ -70,6 +71,7 @@ namespace Duenna.WPF.ViewModel
             ioService = io;
             settings = settingsService;
             fileLocation = settings.Settings.FileOutputLocation;
+            fSDuennaComTracker = new FSDuennaComTracker();
             Data = new MainViewDataModel();
             Settings = new MainViewSettingsModel();
             Commands = new MainViewCommandModel();
@@ -369,6 +371,7 @@ namespace Duenna.WPF.ViewModel
 
             logger = ServiceLocator.Current.GetInstance<ILogger>();
             monitor.AttachLogger(logger);
+            monitor.AddTracker(fSDuennaComTracker);
 
             monitor.DataReceived += Monitor_DataReceived;
             monitor.ValidationReceived += Monitor_ValidationReceived;

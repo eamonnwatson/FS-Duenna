@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -35,9 +36,32 @@ namespace Duenna.WPF.Model
             set { Set(ref textOutputLocation, value); }
         }
 
+
+
+        private bool checkboxEnableTracking;
+        private bool checkboxPrivateTracking;
+        private string textUsername;
+        
+        public bool CheckboxEnableTracking
+        {
+            get { return checkboxEnableTracking; }
+            set { Set(ref checkboxEnableTracking, value); }
+        }
+        public bool CheckboxPrivateTracking
+        {
+            get { return checkboxPrivateTracking; }
+            set { Set(ref checkboxPrivateTracking, value); }
+        }
+        public string TextUsername
+        {
+            get { return textUsername; }
+            set { Set(ref textUsername, value); }
+        }
+        public SecureString TextPassword { get; set; }
+
         public MainViewSettingsModel()
         {
-            DisplaySettingsPanel = false;
+            DisplaySettingsPanel = true;
         }
     }
 }

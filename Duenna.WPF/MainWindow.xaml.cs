@@ -1,4 +1,5 @@
 ﻿using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using Duenna.WPF.Interfaces;
@@ -36,6 +37,14 @@ namespace Duenna.WPF
             Topmost = alwaysOnTop = !alwaysOnTop;
             var newBackground = alwaysOnTop ? Application.Current.FindResource("NavButton.Clicked") as Brush : Application.Current.FindResource("Background") as Brush;
             OnTopButton.Background = newBackground;
+        }
+
+        private void PasswordBox_PasswordChanged(object sender, RoutedEventArgs e)
+        {
+            if (DataContext == null)
+                return;
+
+            ((dynamic)DataContext).Settings.TextPassword = ((PasswordBox)sender).SecurePassword;
         }
     }
 }

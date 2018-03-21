@@ -117,19 +117,35 @@
         <Canvas Grid.Row="1" Grid.RowSpan="3" Background="{StaticResource Background}" Name="SettingsCanvas" Visibility="{Binding Settings.DisplaySettingsPanel, Converter={StaticResource BooleanToVisibilityConverter}}">
 
             <TextBlock Canvas.Left="10" TextWrapping="Wrap" Text="Settings" Canvas.Top="10" Foreground="#FFCDCDCD" FontSize="14"/>
-            
-            <TextBlock Canvas.Left="18.5" TextWrapping="Wrap" Text="Connect Automatically" Canvas.Top="45.616"/>
-            <CheckBox Content="" Canvas.Left="160" Canvas.Top="42" Template="{DynamicResource CheckBoxTemplate}" IsChecked="{Binding Settings.CheckboxConnectAutomatically}" />
-            
-            <TextBlock Canvas.Left="234" TextWrapping="Wrap" Text="Verbose Logging" Canvas.Top="45.616"/>
-            <CheckBox Content="" Canvas.Left="363" Canvas.Top="42" Template="{DynamicResource CheckBoxTemplate}" IsChecked="{Binding Settings.CheckboxVerboseMode}" IsEnabled="False" />
 
-            <TextBlock Canvas.Left="18.5" TextWrapping="Wrap" Text="File Output Location" Canvas.Top="69.308"/>
-            <TextBox Height="23" Canvas.Left="160" TextWrapping="Wrap" Text="{Binding Settings.TextOutputLocation}" Canvas.Top="65" Width="253" Style="{DynamicResource TextBoxStyle}" VerticalContentAlignment="Center" />
-            <Button Content="..." Canvas.Left="418" Canvas.Top="65" Width="45" Style="{StaticResource MainButton}" Height="23" Command="{Binding Commands.SettingsOutputFolderCommand}" />
+            <TextBlock Canvas.Left="18" TextWrapping="Wrap" Text="Connect Automatically" Canvas.Top="37"/>
+            <CheckBox Content="" Canvas.Left="160" Canvas.Top="33" Template="{StaticResource CheckBoxTemplate}" IsChecked="{Binding Settings.CheckboxConnectAutomatically}" />
+
+            <TextBlock Canvas.Left="234" TextWrapping="Wrap" Text="Verbose Logging" Canvas.Top="37"/>
+            <CheckBox Content="" Canvas.Left="363" Canvas.Top="33" Template="{StaticResource CheckBoxTemplate}" IsChecked="{Binding Settings.CheckboxVerboseMode}" IsEnabled="False" />
+
+            <TextBlock Canvas.Left="18" TextWrapping="Wrap" Text="File Output Location" Canvas.Top="60"/>
+            <TextBox Height="23" Canvas.Left="160" TextWrapping="Wrap" Text="{Binding Settings.TextOutputLocation}" Canvas.Top="56" Width="253" Style="{StaticResource TextBoxStyle}" VerticalContentAlignment="Center" />
+            <Button Content="..." Canvas.Left="418" Canvas.Top="56" Width="45" Style="{StaticResource MainButton}" Height="23" Command="{Binding Commands.SettingsOutputFolderCommand}" />
 
             <Button x:Name="SettingsOKButton" Content="OK" Height="35" Margin="0" VerticalAlignment="Center" Width="100" FontSize="16" ToolTip="Save Settings" Style="{StaticResource MainButton}" Canvas.Left="258" Canvas.Top="315" Command="{Binding Commands.SettingsOKCommand}" />
             <Button x:Name="SettingsCancelButton" Content="Cancel" Height="35" Margin="0" VerticalAlignment="Center" Width="100" FontSize="16" ToolTip="Cancel Changes" Style="{StaticResource MainButton}" Canvas.Left="363" Canvas.Top="315" IsCancel="True" Command="{Binding Commands.SettingsCancelCommand}" />
+            <TextBlock Canvas.Left="10" TextWrapping="Wrap" Text="Online Tracking" Canvas.Top="100" Foreground="#FFCDCDCD" FontSize="14"/>
+            <TextBlock Canvas.Left="18" TextWrapping="Wrap" Canvas.Top="122" Text="Enable Flight Tracking"/>
+            <CheckBox Content="" Canvas.Left="160" Canvas.Top="122" Template="{StaticResource CheckBoxTemplate}" IsChecked="{Binding Settings.CheckboxEnableTracking}" />
+            <TextBlock Canvas.Left="234" TextWrapping="Wrap" Canvas.Top="122" Text="Private Tracking"/>
+            <CheckBox Content="" Canvas.Left="363" Canvas.Top="122" Template="{StaticResource CheckBoxTemplate}" IsChecked="{Binding Settings.CheckboxPrivateTracking}" />
+            <TextBlock Canvas.Left="18" TextWrapping="Wrap" Text="Username" Canvas.Top="149"/>
+            <TextBlock Canvas.Left="18" TextWrapping="Wrap" Text="Password" Canvas.Top="177"/>
+            <TextBlock Canvas.Left="19" TextWrapping="Wrap" Text="Team" Canvas.Top="205"/>
+            <TextBlock Canvas.Left="18" TextWrapping="Wrap" Text="Event" Canvas.Top="233"/>
+            <TextBox Height="23" Canvas.Left="160" TextWrapping="Wrap" Text="{Binding Settings.TextUsername}" Canvas.Top="145" Width="253" Style="{StaticResource TextBoxStyle}" VerticalContentAlignment="Center" />
+            <PasswordBox Canvas.Left="160" Canvas.Top="173" Height="23" Width="253" VerticalContentAlignment="Center" Style="{DynamicResource PasswordBoxStyle}" PasswordChanged="PasswordBox_PasswordChanged"/>
+            <ComboBox Canvas.Left="160" Canvas.Top="201" Width="253" Height="23" Style="{StaticResource ComboBoxStyle}" />
+            <ComboBox Canvas.Left="160" Canvas.Top="229" Width="253" Height="23" Style="{StaticResource ComboBoxStyle}" />
+            <Button Content="New" Canvas.Left="418" Canvas.Top="145" Width="45" Style="{StaticResource MainButton}" Height="23" />
+            <Button Content="New" Canvas.Left="418" Canvas.Top="201" Width="45" Style="{StaticResource MainButton}" Height="23" />
+            <Button Content="New" Canvas.Left="418" Canvas.Top="229" Width="45" Style="{StaticResource MainButton}" Height="23" />
         </Canvas>
 
     </Grid>
