@@ -144,7 +144,7 @@ namespace EW.Duenna.Builders
             sb.AppendLine("");
 
             sb.AppendLine("Flight-Points:");
-            sb.AppendLine("Date / Time(UTC);    Latitude;         Longitude;         Altitude; Hdg(T);        VS;      GS;     TAS;     IAS;  Mach; Fuel(lbs); Wind Dir; Wind Speed; Headwind; Pitch;   Bank; OnGround; Stall;");
+            sb.AppendLine("Date / Time(UTC);    Latitude;         Longitude;         Altitude; Hdg(T);        VS;      GS;     TAS;     IAS;  Mach; Fuel(kgs); Wind Dir; Wind Speed; Headwind; Pitch;   Bank; OnGround; Stall;");
 
             foreach (var item in baton.FlightPoints)
             {
@@ -155,7 +155,7 @@ namespace EW.Duenna.Builders
             {
                 sb.AppendLine("");
                 sb.AppendLine("CRASHED-POINTS:");
-                sb.AppendLine("Date / Time(UTC);    Latitude;         Longitude;         Altitude; Hdg(T);        VS;      GS;     TAS;     IAS;  Mach; Fuel(lbs); Wind Dir; Wind Speed; Headwind; Pitch;   Bank; OnGround; Stall;");
+                sb.AppendLine("Date / Time(UTC);    Latitude;         Longitude;         Altitude; Hdg(T);        VS;      GS;     TAS;     IAS;  Mach; Fuel(kgs); Wind Dir; Wind Speed; Headwind; Pitch;   Bank; OnGround; Stall;");
 
                 foreach (var item in baton.LastPoints)
                 {
@@ -239,7 +239,7 @@ namespace EW.Duenna.Builders
         {
             return $"{item.PointDateTime.ToLongString(),-19}; {item.Position.Lat,-16}; {item.Position.Long,-17}; {item.Altitude.TotalFeet,8:N1}; " +
                     $"{item.Heading,6:N0}; {item.VS.TotalFPM,9:N1}; " +
-                    $"{item.GS.TotalKnots,7:N1}; {item.TAS.TotalKnots,7:N1}; {item.IAS.TotalKnots,7:N1}; {item.Mach.TotalMACH,5:N3}; {item.Fuel.TotalPounds,9:N1}; " +
+                    $"{item.GS.TotalKnots,7:N1}; {item.TAS.TotalKnots,7:N1}; {item.IAS.TotalKnots,7:N1}; {item.Mach.TotalMACH,5:N3}; {item.Fuel.TotalKilograms,9:N1}; " +
                     $"{item.WindDirection,8:N0}; {item.WindSpeed.TotalKnots,10:N1}; {item.HeadWind.TotalKnots,8:N1}; {item.Pitch,5:N1}; {item.Bank,6:N1}; {item.OnGround,8}; {item.Stall,5};";
         }
 
