@@ -51,6 +51,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="BatonPointLogger.cs" />
+    <Compile Include="FlightStateCheck.cs" />
     <Compile Include="Interfaces\IMonitor.cs" />
     <Compile Include="Interfaces\IImageBuilder.cs" />
     <Compile Include="Interfaces\ITextBuilder.cs" />

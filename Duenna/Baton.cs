@@ -28,6 +28,7 @@ namespace EW.Duenna
         private DateTime listLastPointDateTime;
         private string validationID;
         private List<FlightError> errors;
+        private List<FlightError> warnings;
         private List<FlightPoint> flightpoints;
         private LimitedStack<FlightPoint> lastpoints;
         private AirportFinder airportFinder;
@@ -42,6 +43,7 @@ namespace EW.Duenna
         public bool IsCompleted { get; private set; } = false;
         public FlightStatus FlightStatus { get; private set; } = FlightStatus.VALID;
         public IReadOnlyCollection<FlightError> Errors => errors;
+        public IReadOnlyCollection<FlightError> Warnings => warnings;
         public IReadOnlyCollection<FlightPoint> FlightPoints => flightpoints;
         public IReadOnlyCollection<FlightPoint> LastPoints => lastpoints;
         public Sim FlightSimulator { get; private set; }
@@ -56,6 +58,7 @@ namespace EW.Duenna
             airportFinder = finder;
 
             errors = new List<FlightError>();
+            warnings = new List<FlightError>();
             flightpoints = new List<FlightPoint>();
             lastpoints = new LimitedStack<FlightPoint>(50);
 
@@ -136,6 +139,22 @@ namespace EW.Duenna
             logger.Log("Flight Error Logged : " + errorMsg);
 
             errors.Add(error);
+        }
+
+        public void LogWarning(FSData data, string warningMsg)
+        {
+            var point = GetFlightPoint(data);
+
+            var warning = new FlightError()
+            {
+                ErrorDateTime = DateTime.UtcNow,
+                ErrorMessage = "(No Error) " + warningMsg,
+                FlightPoint = point,
+            };
+
+            logger.Log("Flight Warning Logged : " + warningMsg);
+
+            warnings.Add(warning);
         }
 
         public void LogPoint(FSData data)

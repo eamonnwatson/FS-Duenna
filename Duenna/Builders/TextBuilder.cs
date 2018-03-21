@@ -129,13 +129,17 @@ namespace EW.Duenna.Builders
 
             sb.AppendLine("Flight Errors:");
 
-            if (baton.Errors.Count == 0)
+            if (baton.Errors.Count + baton.Warnings.Count == 0)
                 sb.AppendLine("  NO ERRORS");
             else
             {
-                sb.AppendLine("Date / Time(UTC);    Latitude;         Longitude;         Altitude;      GS; ERROR");
+                sb.AppendLine("Date / Time(UTC);    Latitude;         Longitude;         Altitude;      GS; ERROR / WARNING");
 
-                foreach (var item in baton.Errors)
+                var errors = new List<FlightError>(baton.Errors);
+                errors.AddRange(baton.Warnings);
+                errors = errors.OrderBy(a => a.ErrorDateTime).ToList();
+
+                foreach (var item in errors)
                 {
                     sb.AppendLine(OutputFlightError(item));
                 }
@@ -162,12 +166,6 @@ namespace EW.Duenna.Builders
                     sb.AppendLine(OutputFlightPoint(item));
                 }
             }
-
-            //if (baton.SimConfigDiff.Length > 0)
-            //    sb.Append(OutputSimConfigDifferences());
-
-            //if (baton.AircraftConfigDiff.Length > 0)
-            //    sb.Append(OutputAirConfigDifferences());
 
             sb.Append("[/CERTIFY][CERTIFY-ID]");
 

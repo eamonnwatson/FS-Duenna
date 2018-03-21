@@ -39,6 +39,8 @@ namespace EW.Duenna.States
         private int osCount;
         private int invertedCount;
         private int errorCount;
+
+        private FlightStateCheck stateCheck;
         
         private IRule[] rules = new IRule[]
         {
@@ -62,6 +64,7 @@ namespace EW.Duenna.States
             osTimer = new Stopwatch();
             machTimer = new Stopwatch();
             wepTimer = new Stopwatch();
+            stateCheck = new FlightStateCheck();
 
             logger.Log("Starting Baton Running State", true);
 
@@ -91,6 +94,11 @@ namespace EW.Duenna.States
                 logger.Log("Took Flight", true);
                 tookFlight = true;
             }
+
+            // FlightState checker (for warning messages of flight status changes)
+            var flightstate = stateCheck.CheckFlightStatus(data);
+            if (flightstate.Item1)
+                baton.LogWarning(data, flightstate.Item2);
 
             // Flight timer triggers only while plane is in the air
             if (!data.Aircraft.OnGround && !flightTimer.IsRunning)
