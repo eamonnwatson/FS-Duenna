@@ -46,9 +46,11 @@ namespace Duenna.WPF.Model
 
         private bool checkedAutoBaton;
         private bool checkedAutopilot;
+        private bool checkedBatonWingman;
 
         private bool enabledAutoBaton;
         private bool enabledAutopilot;
+        private bool enabledBatonWingman;
 
         /// <summary>
         /// Main Window Title
@@ -274,7 +276,12 @@ namespace Duenna.WPF.Model
             get { return checkedAutopilot; }
             set { CommandTextAutopilot = value ? "ENABLED" : "DISABLED"; Set(ref checkedAutopilot, value); }
         }
-        
+        public bool CheckedBatonWingman
+        {
+            get { return checkedBatonWingman; }
+            set { CommandTextBatonWingman = value ? "ENABLED" : "DISABLED"; Set(ref checkedBatonWingman, value); }
+        }
+
         public bool EnabledAutoBaton
         {
             get { return enabledAutoBaton; }
@@ -285,26 +292,19 @@ namespace Duenna.WPF.Model
             get { return enabledAutopilot; }
             set { Set(ref enabledAutopilot, value); }
         }
+        public bool EnabledBatonWingman
+        {
+            get { return enabledBatonWingman; }
+            set { Set(ref enabledBatonWingman, value); }
+        }
 
         public MainViewDataModel()
         {
             TextVersion = "FS Duenna";
             TextStatus = "NOT CONNECTED";
             TextSubStatus = string.Empty;
-            TextTrackerAircraft = "NO ACTIVE FLIGHT";
-            TextTrackerAirportLocation = "NO ACTIVE FLIGHT";
-            TextTrackerBaton = "NO ACTIVE FLIGHT";
-            TextTrackerInverted = "NO ACTIVE FLIGHT";
-            TextTrackerLocation = "NO ACTIVE FLIGHT";
-            TextTrackerMaxValues = "NO ACTIVE FLIGHT";
-            TextTrackerOverspeed = "NO ACTIVE FLIGHT";
-            TextTrackerTimeDateUTC = "NO ACTIVE FLIGHT";
-            TextTrackerNumBatonErrors = "NO ERRORS";
-            TextTrackerBatonErrorDescription = string.Empty;
             TextStatusBarConnection = "NOT CONNECTED";
             TextStatusBarFlightsim = "NONE";
-            TextErrorMessage = string.Empty;
-            TextDuennaTooltipMessage = string.Empty;
 
             CommandTextAutoBaton = "DISABLED";
             CommandTextBatonWingman = "DISABLED";
@@ -327,6 +327,24 @@ namespace Duenna.WPF.Model
 
             EnabledAutoBaton = false;
             EnabledAutoPilot = false;
+
+            ResetData();
+        }
+
+        public void ResetData()
+        {
+            TextTrackerAircraft = "NO ACTIVE FLIGHT";
+            TextTrackerAirportLocation = "NO ACTIVE FLIGHT";
+            TextTrackerBaton = "NO ACTIVE FLIGHT";
+            TextTrackerInverted = "NO ACTIVE FLIGHT";
+            TextTrackerLocation = "NO ACTIVE FLIGHT";
+            TextTrackerMaxValues = "NO ACTIVE FLIGHT";
+            TextTrackerOverspeed = "NO ACTIVE FLIGHT";
+            TextTrackerTimeDateUTC = "NO ACTIVE FLIGHT";
+            TextTrackerNumBatonErrors = "NO ERRORS";
+            TextTrackerBatonErrorDescription = string.Empty;
+            TextErrorMessage = string.Empty;
+            TextDuennaTooltipMessage = string.Empty;
 
         }
 

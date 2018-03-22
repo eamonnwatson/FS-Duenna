@@ -34,7 +34,9 @@ namespace Duenna.WPF.Trackers
         private DateTime trackingtime;
         private int positionCounter;
         private ILogger logger = NullLogger.Instance;
-        private object lockobj = new object();
+        private int syncObject;
+        private bool trackingStarted;
+        private int numErrors;
 
         public string Username { get; set; }
         public string Password { get; set; }
@@ -56,187 +58,242 @@ namespace Duenna.WPF.Trackers
 
         public async Task SendTrackingPointAsync(FSData data)
         {
-            if (string.IsNullOrWhiteSpace(Flight_ID) || !TrackingEnabled)
+            int sync = Interlocked.CompareExchange(ref syncObject, 1, 0);
+            if (sync != 0)
                 return;
 
-            await RealTimePosition(data);
-
-            lock (lockobj)
+            try
             {
+                if (string.IsNullOrWhiteSpace(Flight_ID) || !TrackingEnabled || !trackingStarted)
+                    return;
+
+                await RealTimePosition(data);
+
                 var dateDiff = DateTime.UtcNow - trackingtime;
                 if ((dateDiff).TotalSeconds < TRACKING_INTERVAL)
                     return;
 
                 trackingtime = DateTime.UtcNow;
+
+                positionCounter++;
+
+                var rnd = new Random();
+                var rndNum = rnd.Next(10);
+
+                var urlParams = new Dictionary<string, string>()
+                {
+                    { "id", Flight_ID },
+                    { "loc", data.Aircraft.Position.Long.DecimalDegrees.ToString("0.000000")
+                                + "," + data.Aircraft.Position.Lat.DecimalDegrees.ToString("0.000000")
+                                + "," + data.Aircraft.TrueAltitude.TotalFeet.ToString("0.000000")
+                                + "," + data.Aircraft.Heading.ToString("0.000000")
+                                + "," + data.Aircraft.VerticalSpeed.TotalFPM.ToString("0.000000")
+                                + "," + data.Aircraft.IndicatedAirspeed.TotalKnots.ToString("0.000000")
+                                + "," + data.Aircraft.GroundSpeed.TotalKnots.ToString("0.000000")
+                                + "," + (data.Aircraft.OnGround ? "1" : "0")
+                                + "," + data.Aircraft.FuelWeight.TotalPounds.ToString("0.000000")
+                                + "," + data.Aircraft.FuelFlow.TotalPounds.ToString("0.000000") },
+                    { "c", positionCounter.ToString() },
+                    { "wx", data.Weather.WindSpeed.TotalKnots.ToString("0.000000")
+                                + "," + data.Weather.WindDirection.ToString("0.000000") }
+                };
+
+                var url = SERVER_URL + "DataFlightTrack.php?";
+                url += GetURL(urlParams);
+
+                using (var http = new HttpClient())
+                {
+                    var retVal = await http.GetStringAsync(url);
+
+                    if (string.IsNullOrWhiteSpace(retVal))
+                        throw new TrackingException("Error with flight tracking");
+                }
+
+                logger.Log("FS-Duenna.Com 2 Minute Tracking Sent", true);
+                numErrors = 0;
+            }
+            catch (Exception ex)
+            {
+                if (numErrors == 0)
+                    logger.LogError(ex);
+
+                numErrors++;
+                if (numErrors >= 25)
+                {
+                    logger.Log(">= 25 Tracking Errors, ending tracking");
+                    trackingStarted = false;
+                }
+            }
+            finally
+            {
+                syncObject = 0;
             }
 
-            positionCounter++;
-
-            var urlParams = new Dictionary<string, string>()
-            {
-                { "id", Flight_ID },
-                { "loc", data.Aircraft.Position.Long.DecimalDegrees.ToString("0.000000")
-                            + "," + data.Aircraft.Position.Lat.DecimalDegrees.ToString("0.000000")
-                            + "," + data.Aircraft.TrueAltitude.TotalFeet.ToString("0.000000")
-                            + "," + data.Aircraft.Heading.ToString("0.000000")
-                            + "," + data.Aircraft.VerticalSpeed.TotalFPM.ToString("0.000000")
-                            + "," + data.Aircraft.IndicatedAirspeed.TotalKnots.ToString("0.000000")
-                            + "," + data.Aircraft.GroundSpeed.TotalKnots.ToString("0.000000")
-                            + "," + (data.Aircraft.OnGround ? "1" : "0")
-                            + "," + data.Aircraft.FuelWeight.TotalPounds.ToString("0.000000")
-                            + "," + data.Aircraft.FuelFlow.TotalPounds.ToString("0.000000") },
-                { "c", positionCounter.ToString() },
-                { "wx", data.Weather.WindSpeed.TotalKnots.ToString("0.000000")
-                            + "," + data.Weather.WindDirection.ToString("0.000000") }
-            };
-
-            var url = SERVER_URL + "DataFlightTrack.php?";
-            url += GetURL(urlParams);
-
-            using (var http = new HttpClient())
-            {
-                var retVal = await http.GetStringAsync(url);
-
-                if (string.IsNullOrWhiteSpace(retVal))
-                    throw new TrackingException("Error with flight tracking");
-            }
-
-            logger.Log("FS-Duenna.Com 2 Minute Tracking Sent", true);
         }
 
         public async Task<string> StartTrackingAsync(FSData data, Airport closest)
         {
-            Flight_ID = string.Empty;
+            syncObject = 1;
 
-            if (!TrackingEnabled)
-                return string.Empty;
-
-            if (string.IsNullOrWhiteSpace(Username))
-                throw new InvalidOperationException("Username has not been set");
-
-            if (string.IsNullOrWhiteSpace(Password))
-                throw new InvalidOperationException("Password has not been set");
-
-            if (string.IsNullOrWhiteSpace(EventName))
-                throw new InvalidOperationException("Event Name has not been set");
-
-            if (string.IsNullOrWhiteSpace(TeamName))
-                throw new InvalidOperationException("Team Name has not been set");
-
-            if (string.IsNullOrWhiteSpace(EventHash))
-                throw new InvalidOperationException("Event Hash has not been set");
-
-            if (DuennaVersion == null)
-                throw new InvalidOperationException("Duenna version has not been set");
-
-            if (data == null)
-                throw new ArgumentNullException("data");
-
-            var flightID = string.Empty;
-
-            var urlParams = new Dictionary<string, string>()
+            try
             {
-                { "user", Username },
-                { "pass", Password },
-                { "t1",  EventName },
-                { "t2", TeamName },
-                { "event", EventHash },
-                { "ac", data.Aircraft.Name },
-                { "ver", GetVersion(DuennaVersion) },
-                { "live", "true" },
-                { "loc", data.Aircraft.Position.Long.DecimalDegrees.ToString("0.000000")
-                            + "," + data.Aircraft.Position.Lat.DecimalDegrees.ToString("0.000000")
-                            + "," + data.Aircraft.TrueAltitude.TotalFeet.ToString("0.000000")
-                            + "," + closest.ICAO
-                            + "," + data.Aircraft.Position.DistanceTo(closest.Position).TotalNauticalMiles.ToString("0.000000")
-                            + "," + data.Aircraft.FuelWeight.TotalPounds.ToString("0.000000")
-                            + "," + data.Aircraft.FuelFlow.TotalPounds.ToString("0.000000") },
-                { "info", (ServerPrivate ? "1" : "0") + "," + (DisableAutopilot ? "1" : "0") + "," + (HasBaton ? "1" : "0") },
-            };
+                Flight_ID = string.Empty;
 
-            var url = SERVER_URL + "DataFlightStart.php?";
-            url += GetURL(urlParams);
+                if (!TrackingEnabled)
+                    return string.Empty;
 
-            using (var http = new HttpClient())
-            {
-                var retVal = await http.GetStringAsync(url);
+                if (string.IsNullOrWhiteSpace(Username))
+                    throw new InvalidOperationException("Username has not been set");
 
-                if (!retVal.Contains("<ok>"))
-                    throw new TrackingException("Unable to start flight tracking, server response : " + retVal);
+                if (string.IsNullOrWhiteSpace(Password))
+                    throw new InvalidOperationException("Password has not been set");
 
-                flightID = retVal.Substring(retVal.IndexOf("<ok>") + 4);
-                flightID = flightID.Substring(0, flightID.IndexOf("</ok>"));
+                if (string.IsNullOrWhiteSpace(EventName))
+                    throw new InvalidOperationException("Event Name has not been set");
 
-                Flight_ID = flightID;
+                if (string.IsNullOrWhiteSpace(TeamName))
+                    throw new InvalidOperationException("Team Name has not been set");
+
+                if (string.IsNullOrWhiteSpace(EventHash))
+                    throw new InvalidOperationException("Event Hash has not been set");
+
+                if (DuennaVersion == null)
+                    throw new InvalidOperationException("Duenna version has not been set");
+
+                if (data == null)
+                    throw new ArgumentNullException("data");
+
+                var flightID = string.Empty;
+
+                var urlParams = new Dictionary<string, string>()
+                {
+                    { "user", Username },
+                    { "pass", Password },
+                    { "t1",  EventName },
+                    { "t2", TeamName },
+                    { "event", EventHash },
+                    { "ac", data.Aircraft.Name },
+                    { "ver", GetVersion(DuennaVersion) },
+                    { "live", "true" },
+                    { "loc", data.Aircraft.Position.Long.DecimalDegrees.ToString("0.000000")
+                                + "," + data.Aircraft.Position.Lat.DecimalDegrees.ToString("0.000000")
+                                + "," + data.Aircraft.TrueAltitude.TotalFeet.ToString("0.000000")
+                                + "," + closest.ICAO
+                                + "," + data.Aircraft.Position.DistanceTo(closest.Position).TotalNauticalMiles.ToString("0.000000")
+                                + "," + data.Aircraft.FuelWeight.TotalPounds.ToString("0.000000")
+                                + "," + data.Aircraft.FuelFlow.TotalPounds.ToString("0.000000") },
+                    { "info", (ServerPrivate ? "1" : "0") + "," + (DisableAutopilot ? "1" : "0") + "," + (HasBaton ? "1" : "0") },
+                };
+
+                var url = SERVER_URL + "DataFlightStart.php?";
+                url += GetURL(urlParams);
+
+                using (var http = new HttpClient())
+                {
+                    var retVal = await http.GetStringAsync(url);
+
+                    if (!retVal.Contains("<ok>"))
+                        throw new TrackingException("Unable to start flight tracking, server response : " + retVal);
+
+                    flightID = retVal.Substring(retVal.IndexOf("<ok>") + 4);
+                    flightID = flightID.Substring(0, flightID.IndexOf("</ok>"));
+
+                    Flight_ID = flightID;
+                }
+
+                logger.Log("Starting FS-Duenna.Com Tracking : " + Flight_ID, true);
+
+                trackingStarted = true;
+                return flightID;
+
             }
-
-            logger.Log("Starting FS-Duenna.Com Tracking : " + Flight_ID, true);
-
-            return flightID;
+            catch (Exception ex)
+            {
+                logger.LogError(ex);
+                Flight_ID = string.Empty;
+                return string.Empty;
+            }
+            finally
+            {
+                syncObject = 0;
+            }
             
         }
 
         public async Task StopTrackingAsync(FSData data, Airport closest, FlightStatus status)
         {
-            if (!TrackingEnabled)
+
+            if (string.IsNullOrWhiteSpace(Flight_ID) || !TrackingEnabled || !trackingStarted)
                 return;
 
-            if (string.IsNullOrWhiteSpace(Flight_ID))
-                return;
+            trackingStarted = false;
 
-            lock (lockobj)
+            try
             {
                 trackingtime = DateTime.UtcNow.AddSeconds(-(TRACKING_INTERVAL + 5));
-            }
 
-            await SendTrackingPointAsync(data);
+                await SendTrackingPointAsync(data);
 
-            var urlParams = new Dictionary<string, string>()
-            {
-                { "id", Flight_ID },
-                { "loc", data.Aircraft.Position.Long.DecimalDegrees.ToString("0.000000")
-                            + "," + data.Aircraft.Position.Lat.DecimalDegrees.ToString("0.000000")
-                            + "," + data.Aircraft.TrueAltitude.TotalFeet.ToString("0.000000")
-                            + "," + closest.ICAO
-                            + "," + data.Aircraft.Position.DistanceTo(closest.Position).TotalNauticalMiles.ToString("0.000000")
-                            + "," + data.Aircraft.FuelWeight.TotalPounds.ToString("0.000000")
-                            + "," + data.Aircraft.FuelFlow.TotalPounds.ToString("0.000000") },
-            };
+                var counter = 0;
 
-            if (data.Simulator.IsCrashed)
-                urlParams.Add("state", "crash");
-            else
-            {
-                switch (status)
+                while (Interlocked.CompareExchange(ref syncObject, 1, 0) != 0)
                 {
-                    case FlightStatus.VALID:
-                        urlParams.Add("state", "ok");
-                        break;
-                    case FlightStatus.CAUTION:
-                    case FlightStatus.INVALID:
-                        urlParams.Add("state", "ok/errors");
-                        break;
-                    case FlightStatus.ABORTED:
-                        urlParams.Add("state", "abort");
-                        break;
-                    default:
-                        break;
+                    await Task.Delay(1);
+                    if (counter++ >= 10000)
+                        return;
                 }
+
+                var urlParams = new Dictionary<string, string>()
+                {
+                    { "id", Flight_ID },
+                    { "loc", data.Aircraft.Position.Long.DecimalDegrees.ToString("0.000000")
+                                + "," + data.Aircraft.Position.Lat.DecimalDegrees.ToString("0.000000")
+                                + "," + data.Aircraft.TrueAltitude.TotalFeet.ToString("0.000000")
+                                + "," + closest.ICAO
+                                + "," + data.Aircraft.Position.DistanceTo(closest.Position).TotalNauticalMiles.ToString("0.000000")
+                                + "," + data.Aircraft.FuelWeight.TotalPounds.ToString("0.000000")
+                                + "," + data.Aircraft.FuelFlow.TotalPounds.ToString("0.000000") },
+                };
+
+                if (data.Simulator.IsCrashed)
+                    urlParams.Add("state", "crash");
+                else
+                {
+                    switch (status)
+                    {
+                        case FlightStatus.VALID:
+                            urlParams.Add("state", "ok");
+                            break;
+                        case FlightStatus.CAUTION:
+                        case FlightStatus.INVALID:
+                            urlParams.Add("state", "ok/errors");
+                            break;
+                        case FlightStatus.ABORTED:
+                            urlParams.Add("state", "abort");
+                            break;
+                        default:
+                            break;
+                    }
+                }
+
+                var url = SERVER_URL + "DataFlightStop.php?";
+                url += GetURL(urlParams);
+
+                using (var http = new HttpClient())
+                {
+                    var retVal = await http.GetStringAsync(url);
+
+                    if (!retVal.Contains("<ok>"))
+                        throw new TrackingException("Unable to stop flight tracking, server response : " + retVal);
+
+                }
+
+                logger.Log("Ending FS-Duenna.Com Tracking", true);
             }
-
-            var url = SERVER_URL + "DataFlightStop.php?";
-            url += GetURL(urlParams);
-
-            using (var http = new HttpClient())
+            catch (Exception ex)
             {
-                var retVal = await http.GetStringAsync(url);
-
-                if (!retVal.Contains("<ok>"))
-                    throw new TrackingException("Unable to stop flight tracking, server response : " + retVal);
-
+                logger.LogError(ex);
             }
-
-            logger.Log("Ending FS-Duenna.Com Tracking", true);
         }
 
         public async Task<IReadOnlyCollection<DuennaEvent>> GetEvents()
@@ -447,13 +504,10 @@ namespace Duenna.WPF.Trackers
         
         private async Task RealTimePosition(FSData data)
         {
-            lock (lockobj)
-            {
-                if ((DateTime.UtcNow - realtimeposition).TotalMilliseconds < REALTIMEPOSITION_INTERVAL)
-                    return;
+            if ((DateTime.UtcNow - realtimeposition).TotalMilliseconds < REALTIMEPOSITION_INTERVAL)
+                return;
 
-                realtimeposition = DateTime.UtcNow;
-            }
+            realtimeposition = DateTime.UtcNow;
 
             var urlParams = new Dictionary<string, string>()
             {

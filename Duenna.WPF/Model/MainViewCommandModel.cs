@@ -14,6 +14,7 @@ namespace Duenna.WPF.Model
         public RelayCommand ConnectCommand { get; internal set; }
         public RelayCommand<bool> AutoBatonCommand { get; internal set; }
         public RelayCommand<bool> AutopilotCommand { get; internal set; }
+        public RelayCommand<bool> BatonWingmanCommand { get; internal set; }
         public RelayCommand TopUpFuelCommand { get; internal set; }
         public RelayCommand SyncDateTimeCommand { get; internal set; }
         public RelayCommand AboutCommand { get; internal set; }
