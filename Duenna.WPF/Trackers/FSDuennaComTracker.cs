@@ -10,25 +10,37 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Net;
 using EW.Duenna;
+using System.Threading;
+using System.Diagnostics;
+using EW.FlightSimulator.Common.Interfaces;
+using EW.FlightSimulator.Common;
 
 namespace Duenna.WPF.Trackers
 {
     public class FSDuennaComTracker : ITracker
     {
+        public class DuennaEvent
+        {
+            public string Hash { get; set; }
+            public string Name { get; set; }
+            public string URL { get; set; }
+        }
+
         private const string SERVER_URL = "http://fs-duenna.com/flights/";
-        private const int REALTIMEPOSITION_INTERVAL = 2500;
+        private const int REALTIMEPOSITION_INTERVAL = 4500;
         private const int TRACKING_INTERVAL = 120;
 
         private DateTime realtimeposition;
         private DateTime trackingtime;
         private int positionCounter;
+        private ILogger logger = NullLogger.Instance;
+        private object lockobj = new object();
 
         public string Username { get; set; }
         public string Password { get; set; }
         public string EventName { get; set; }
         public string TeamName { get; set; }
         public string EventHash { get; set; }
-        public bool RealTimeTracking { get; set; }
         public bool TrackingEnabled { get; set; }
         public Version DuennaVersion { get; set; }
         public bool HasBaton { get; set; }
@@ -39,19 +51,24 @@ namespace Duenna.WPF.Trackers
         public FSDuennaComTracker()
         { }
 
+        public void AddLogger(ILogger log)
+            => logger = log;
+
         public async Task SendTrackingPointAsync(FSData data)
         {
-            if (!TrackingEnabled)
+            if (string.IsNullOrWhiteSpace(Flight_ID) || !TrackingEnabled)
                 return;
 
-            if (string.IsNullOrWhiteSpace(Flight_ID) || !RealTimeTracking)
-                return;
-            
             await RealTimePosition(data);
 
-            var dateDiff = DateTime.UtcNow - trackingtime;
-            if ((dateDiff).TotalSeconds < TRACKING_INTERVAL)
-                return;
+            lock (lockobj)
+            {
+                var dateDiff = DateTime.UtcNow - trackingtime;
+                if ((dateDiff).TotalSeconds < TRACKING_INTERVAL)
+                    return;
+
+                trackingtime = DateTime.UtcNow;
+            }
 
             positionCounter++;
 
@@ -84,11 +101,13 @@ namespace Duenna.WPF.Trackers
                     throw new TrackingException("Error with flight tracking");
             }
 
-            trackingtime = DateTime.UtcNow;
+            logger.Log("FS-Duenna.Com 2 Minute Tracking Sent", true);
         }
 
         public async Task<string> StartTrackingAsync(FSData data, Airport closest)
         {
+            Flight_ID = string.Empty;
+
             if (!TrackingEnabled)
                 return string.Empty;
 
@@ -123,12 +142,12 @@ namespace Duenna.WPF.Trackers
                 { "t2", TeamName },
                 { "event", EventHash },
                 { "ac", data.Aircraft.Name },
-                { "ver", DuennaVersion.ToString() },
-                { "live", RealTimeTracking.ToString() },
+                { "ver", GetVersion(DuennaVersion) },
+                { "live", "true" },
                 { "loc", data.Aircraft.Position.Long.DecimalDegrees.ToString("0.000000")
                             + "," + data.Aircraft.Position.Lat.DecimalDegrees.ToString("0.000000")
                             + "," + data.Aircraft.TrueAltitude.TotalFeet.ToString("0.000000")
-                            + "," + closest.ICAO 
+                            + "," + closest.ICAO
                             + "," + data.Aircraft.Position.DistanceTo(closest.Position).TotalNauticalMiles.ToString("0.000000")
                             + "," + data.Aircraft.FuelWeight.TotalPounds.ToString("0.000000")
                             + "," + data.Aircraft.FuelFlow.TotalPounds.ToString("0.000000") },
@@ -151,7 +170,10 @@ namespace Duenna.WPF.Trackers
                 Flight_ID = flightID;
             }
 
+            logger.Log("Starting FS-Duenna.Com Tracking : " + Flight_ID, true);
+
             return flightID;
+            
         }
 
         public async Task StopTrackingAsync(FSData data, Airport closest, FlightStatus status)
@@ -161,6 +183,13 @@ namespace Duenna.WPF.Trackers
 
             if (string.IsNullOrWhiteSpace(Flight_ID))
                 return;
+
+            lock (lockobj)
+            {
+                trackingtime = DateTime.UtcNow.AddSeconds(-(TRACKING_INTERVAL + 5));
+            }
+
+            await SendTrackingPointAsync(data);
 
             var urlParams = new Dictionary<string, string>()
             {
@@ -205,14 +234,16 @@ namespace Duenna.WPF.Trackers
                 if (!retVal.Contains("<ok>"))
                     throw new TrackingException("Unable to stop flight tracking, server response : " + retVal);
 
-                Flight_ID = string.Empty;
             }
 
+            logger.Log("Ending FS-Duenna.Com Tracking", true);
         }
 
-        public async Task<IReadOnlyDictionary<string, string>> GetEvents()
+        public async Task<IReadOnlyCollection<DuennaEvent>> GetEvents()
         {
-            var events = new Dictionary<string, string>();
+            logger.Log("Getting fs-duenna.com events", true);
+
+            var events = new List<DuennaEvent>();
 
             using (var http = new HttpClient())
             {
@@ -222,12 +253,12 @@ namespace Duenna.WPF.Trackers
                 foreach (var item in lines)
                 {
                     item.Replace('\r', '\0');
-                    if (item.Contains("EOF"))
+                    if (!item.Contains("EOF"))
                     {
                         var @event = item.Split('\t');
                         if (@event.Count() > 1)
                         {
-                            events.Add(@event[0], @event[1]);
+                            events.Add(new DuennaEvent() { Hash = @event[0], Name = @event[1] });
                         }
                     }
                 }
@@ -238,6 +269,8 @@ namespace Duenna.WPF.Trackers
 
         public async Task<IEnumerable<string>> GetTeams()
         {
+            logger.Log("Getting fs-duenna.com teams", true);
+
             var teams = new List<string>();
 
             using (var http = new HttpClient())
@@ -248,7 +281,7 @@ namespace Duenna.WPF.Trackers
                 foreach (var item in lines)
                 {
                     item.Replace('\r', '\0');
-                    if (item.Contains("EOF"))
+                    if (!item.Contains("EOF"))
                     {
                         var team = item.Split('\t');
                         if (team.Count() > 1)
@@ -262,7 +295,7 @@ namespace Duenna.WPF.Trackers
             return teams;
         }
 
-        public async Task<Tuple<string, string>> CreateEvent(string eventName, bool eventPrivate)
+        public async Task<DuennaEvent> CreateEvent(string eventName, bool eventPrivate)
         {
             if (string.IsNullOrWhiteSpace(Username))
                 throw new InvalidOperationException("Username has not been set");
@@ -297,7 +330,7 @@ namespace Duenna.WPF.Trackers
                 var eventhash = retVal.Substring(retVal.IndexOf("<eventhash>") + 11);
                 eventhash = eventhash.Substring(0, eventhash.IndexOf("</eventhash>"));
 
-                return Tuple.Create(eventhash, eventURL);
+                return new DuennaEvent() { Hash = eventhash, Name = eventName, URL = eventURL };
             }
 
         }
@@ -339,10 +372,88 @@ namespace Duenna.WPF.Trackers
             }
         }
 
+        public async Task<bool> ValidateSettings(string username, string password, string eventhash, Version version)
+        {
+            logger.Log("Sending fs-duenna.com validation", true);
+            var urlParams = new Dictionary<string, string>()
+            {
+                { "user", username },
+                { "pass", password },
+                { "event", eventhash },
+                { "version", GetVersion(version) },
+            };
+
+            var url = SERVER_URL + "DataValidateAll.php?";
+            url += GetURL(urlParams);
+
+            using (var http = new HttpClient())
+            {
+                var retVal = await http.GetStringAsync(url);
+
+                if (string.IsNullOrEmpty(retVal))
+                    throw new TrackingException("Error Validating Data, No Server Response");
+
+                if (retVal.Contains("<loginfail>"))
+                    throw new TrackingException("Login information invalid");
+
+                if (!retVal.Contains("<eventok>"))
+                    throw new TrackingException("Selected Event is no longer valid");
+
+                if (!retVal.Contains("<clientok>"))
+                    throw new TrackingException("Duenna version is invalid for tracking");
+
+                return true;
+            }
+        }
+
+        public string UpdateTextOutput(string output)
+        {
+            if (string.IsNullOrWhiteSpace(Flight_ID) || !TrackingEnabled)
+                return output.Replace("@TRACKINGDATA@", string.Empty);
+
+            var sb = new StringBuilder();
+
+            sb.AppendLine("Online Tracking Data");
+            sb.AppendLine($"  User :       {Username}");
+            sb.AppendLine($"  Team :       {TeamName}");
+            sb.AppendLine($"  Event :      {EventName}");
+            sb.AppendLine($"  Flight URL : http://fs-duenna.com/flights/ShowFlight.php?flight={Flight_ID}" );
+
+            return output.Replace("@TRACKINGDATA@", sb.ToString());
+        }
+
+        public Image UpdateImageOutput(Image image)
+        {
+            if (string.IsNullOrWhiteSpace(Flight_ID) || !TrackingEnabled)
+                return image;
+
+            var valueFont = new Font("Microsoft Sans Serif", 11, FontStyle.Regular, GraphicsUnit.Pixel);
+            var foreground = Brushes.Black;
+
+            using (var graphics = Graphics.FromImage(image))
+            {
+                graphics.DrawString("User:", valueFont, foreground, 266, 399);
+                graphics.DrawString("Event:", valueFont, foreground, 266, 411);
+                graphics.DrawString($"{Username} / {TeamName}", valueFont, foreground, 350, 399);
+                graphics.DrawString(EventName, valueFont, foreground, 350, 411);
+            }
+
+            return image;
+
+        }
+
+        private string GetVersion(Version version)
+            => $"v.{version.Major}.{version.Minor}.{version.Build} R{(version.Revision < 130 ? 130 : version.Revision)}";
+        
         private async Task RealTimePosition(FSData data)
         {
-            if ((DateTime.UtcNow - realtimeposition).TotalMilliseconds < REALTIMEPOSITION_INTERVAL)
-                return;
+            lock (lockobj)
+            {
+                if ((DateTime.UtcNow - realtimeposition).TotalMilliseconds < REALTIMEPOSITION_INTERVAL)
+                    return;
+
+                realtimeposition = DateTime.UtcNow;
+            }
 
             var urlParams = new Dictionary<string, string>()
             {
@@ -372,7 +483,8 @@ namespace Duenna.WPF.Trackers
 
             }
 
-            realtimeposition = DateTime.UtcNow;
+            logger.Log("FS-Duenna.Com Realtime Position Sent", true);
+
         }
 
         private string GetURL(IDictionary<string, string> parameters)

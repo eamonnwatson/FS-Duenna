@@ -15,7 +15,7 @@ namespace EW.Duenna.Rules
         {
             var result = new RuleResult();
 
-            if ((data.Simulator.DateTimeZulu - DateTime.UtcNow).TotalMinutes >= 3)
+            if (Math.Abs((data.Simulator.DateTimeZulu - DateTime.UtcNow).TotalMinutes) >= 3)
             {
                 result.Message = "Sim Time out of sync";
                 result.Status = FlightStatus.CAUTION;

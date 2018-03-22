@@ -118,7 +118,7 @@ namespace Duenna.WPF.ViewModel
             switch (monitorData.State)
             {
                 case DuennaState.PRE_BATON:
-                    if (monitorData.FlightStatus != FlightStatus.INVALID)
+                    if (monitorData.FlightStatus != FlightStatus.INVALID && !Settings.DisplaySettingsPanel)
                         Data.DisplayTakeButton = true;
                     else
                         Data.DisplayTakeButton = false;
@@ -145,6 +145,9 @@ namespace Duenna.WPF.ViewModel
 
         private void ConnectToFS()
         {
+            if (Settings.DisplaySettingsPanel)
+                return;
+
             logger.Log("Connecting to Flight Simulator", true);
 
             try
@@ -229,15 +232,19 @@ namespace Duenna.WPF.ViewModel
                 if (string.IsNullOrWhiteSpace(e.ValidationText))
                     dialog.ShowError("The validation text file was not generated.\r\nPlease check log file.", "FS Duenna");
                 else
-                    SaveTextFile(e.ValidationText);
+                {
+                    var returnText = fSDuennaComTracker.UpdateTextOutput(e.ValidationText);
+                    SaveTextFile(returnText);
+                }
 
                 if (e.ValidationImage == null)
                     dialog.ShowError("The validation image file was not generated.\r\nPlease check log file.", "FS Duenna");
                 else
                 {
-                    SaveGraphicsFile(e.ValidationImage);
+                    var returnImage = fSDuennaComTracker.UpdateImageOutput(e.ValidationImage);
+                    SaveGraphicsFile(returnImage);
                     windowmanager.ShowWindow("Review");
-                    MessengerInstance.Send(new NotificationMessage<Image>(e.ValidationImage, "DuennaImage"));
+                    MessengerInstance.Send(new NotificationMessage<Image>(returnImage, "DuennaImage"));
                 }
 
                 Data.DisplayResetButton = true;
@@ -250,6 +257,7 @@ namespace Duenna.WPF.ViewModel
             monitor.ResetBaton();
             Data.CheckedAutoPilot = true;
             Data.DisplayResetButton = false;
+            
         }
 
         private void SaveGraphicsFile(Image validationImage)
@@ -285,6 +293,9 @@ namespace Duenna.WPF.ViewModel
 
         private void TakeBaton()
         {
+            if (Settings.DisplaySettingsPanel)
+                return;
+
             logger.Log("Take Baton Pressed", true);
             monitor.TakeBaton();
         }
@@ -342,10 +353,10 @@ namespace Duenna.WPF.ViewModel
             Data.TextStatus = GetStatus(monitorData.FlightStatus, monitorData.State);
             Data.StyleFlightStatus = monitorData.FlightStatus;
 
-            Data.EnabledAutoBaton = monitorData.State == DuennaState.PRE_BATON && monitorData.FlightStatus != FlightStatus.INVALID;
-            Data.EnabledAutoPilot = monitorData.State == DuennaState.PRE_BATON && monitorData.FlightStatus != FlightStatus.INVALID;
+            Data.EnabledAutoBaton = monitorData.State == DuennaState.PRE_BATON && monitorData.FlightStatus != FlightStatus.INVALID && !Settings.DisplaySettingsPanel;
+            Data.EnabledAutoPilot = monitorData.State == DuennaState.PRE_BATON && monitorData.FlightStatus != FlightStatus.INVALID && !Settings.DisplaySettingsPanel;
             Data.DisplayNavButtons = monitorData.State == DuennaState.PRE_BATON;
-            Data.DisplaySettingsButton = monitorData.State == DuennaState.PRE_BATON;
+            Data.DisplaySettingsButton = monitorData.State == DuennaState.PRE_BATON && !Settings.DisplaySettingsPanel;
 
             if (monitorData.State > DuennaState.PRE_BATON && Settings.DisplaySettingsPanel)
                 Settings.DisplaySettingsPanel = false;
@@ -373,10 +384,24 @@ namespace Duenna.WPF.ViewModel
             monitor.AttachLogger(logger);
             monitor.AddTracker(fSDuennaComTracker);
 
+            var ver = Assembly.GetExecutingAssembly().GetName(false).Version;
+
+            // Setup tracker
+            fSDuennaComTracker.DuennaVersion = ver;
+            fSDuennaComTracker.EventHash = settings.Settings.TrackingEventHash;
+            fSDuennaComTracker.EventName = settings.Settings.TrackingEventName;
+            fSDuennaComTracker.Password = settings.Settings.TrackingPassword;
+            fSDuennaComTracker.ServerPrivate = settings.Settings.PrivateTracking;
+            fSDuennaComTracker.TeamName = settings.Settings.TrackingTeam;
+            fSDuennaComTracker.TrackingEnabled = settings.Settings.EnableFlightTracking;
+            fSDuennaComTracker.Username = settings.Settings.TrackingUsername;
+            fSDuennaComTracker.AddLogger(logger);
+
+
             monitor.DataReceived += Monitor_DataReceived;
             monitor.ValidationReceived += Monitor_ValidationReceived;
             monitor.AutoBatonDisarmed += Monitor_AutoBatonDisarmed;
-            var ver = Assembly.GetExecutingAssembly().GetName(false).Version;
+            
 
             Data.TextVersion = $"FS Duenna V{ver.Major}.{ver.Minor}";
 #if BETA
@@ -391,7 +416,7 @@ namespace Duenna.WPF.ViewModel
             Commands.DropCommand = new RelayCommand(DropBaton);
             Commands.ResetCommand = new RelayCommand(ResetBaton);
             Commands.SettingsCommand = new RelayCommand(ShowSettings);
-            Commands.SettingsCancelCommand = new RelayCommand(() => Settings.DisplaySettingsPanel = false);
+            Commands.SettingsCancelCommand = new RelayCommand(() => { Settings.DisplaySettingsPanel = false; Data.DisplaySettingsButton = true; });
             Commands.SettingsOKCommand = new RelayCommand(SaveSettings);
             Commands.SettingsOutputFolderCommand = new RelayCommand(SetupOutputFolder);
             Commands.SyncDateTimeCommand = new RelayCommand(
@@ -434,21 +459,124 @@ namespace Duenna.WPF.ViewModel
             
         }
 
-        private void ShowSettings()
+        private async void ShowSettings()
         {
+            Data.DisplaySettingsButton = false;
+
             Settings.CheckboxConnectAutomatically = settings.Settings.ConnectAutomatically;
             Settings.CheckboxVerboseMode = settings.Settings.VerboseLogging;
             Settings.TextOutputLocation = settings.Settings.FileOutputLocation;
+            Settings.CheckboxEnableTracking = settings.Settings.EnableFlightTracking;
+            Settings.CheckboxPrivateTracking = settings.Settings.PrivateTracking;
+            Settings.TextUsername = settings.Settings.TrackingUsername;
+            Settings.TextPassword = settings.Settings.TrackingPassword;
+            Messenger.Default.Send(new PasswordNotification() { Password = Settings.TextPassword });
+            Settings.DuennaEvents.Clear();
+            Settings.DuennaTeams.Clear();
 
             Settings.DisplaySettingsPanel = true;
+            try
+            {
+                var events = await fSDuennaComTracker.GetEvents();
+                var teams = await fSDuennaComTracker.GetTeams();
+
+                foreach (var item in events)
+                {
+                    Settings.DuennaEvents.Add(item);
+                }
+
+                foreach (var item in teams)
+                {
+                    Settings.DuennaTeams.Add(item);
+                }
+
+                Settings.SelectedEvent = events.FirstOrDefault(a => a.Hash == settings.Settings.TrackingEventHash);
+                Settings.TextSelectedTeam = settings.Settings.TrackingTeam;
+
+            }
+            catch (Exception ex)
+            {
+                Settings.DuennaEvents.Clear();
+                Settings.DuennaTeams.Clear();
+                Settings.DuennaError = true;
+
+                logger.LogError(ex);
+                dialog.ShowError("There was an error getting the Duenna Teams / Events from fs-duenna.com. Those settings will not be saved.", DIALOG_CAPTION);
+            }
+
         }
 
-        private void SaveSettings()
+        private async void SaveSettings()
         {
+            List<string> errorOutput = new List<string>();
+
+            if (string.IsNullOrWhiteSpace(Settings.TextOutputLocation))
+                errorOutput.Add("File Output Location cannot be blank");
+
+            if (Settings.CheckboxEnableTracking)
+            {
+                if (string.IsNullOrWhiteSpace(Settings.TextUsername))
+                    errorOutput.Add("Please enter a username");
+                if (string.IsNullOrWhiteSpace(Settings.TextPassword))
+                    errorOutput.Add("Please enter a password");
+                if (Settings.SelectedEvent == null)
+                    errorOutput.Add("Please Select an Event");
+                if (string.IsNullOrWhiteSpace(Settings.TextSelectedTeam))
+                    errorOutput.Add("Please Select a team");
+            }
+
+            if (errorOutput.Count > 0)
+            {
+                dialog.ShowError("There was an error saving your settings\r\n\r\nErrors:\r\n" + string.Join(Environment.NewLine, errorOutput.ToArray()), DIALOG_CAPTION);
+                return;
+            }
+
             if (!System.Extensions.CheckDirectoryAccess(Settings.TextOutputLocation))
             {
                 dialog.ShowError(string.Format(FOLDER_UNABLE_READ, Settings.TextOutputLocation), DIALOG_CAPTION);
                 return;
+            }
+
+            if (!Settings.DuennaError)
+            {
+                var ver = Assembly.GetExecutingAssembly().GetName(false).Version;
+
+                if (Settings.CheckboxEnableTracking)
+                {
+                    try
+                    {
+                        var check = await fSDuennaComTracker.ValidateSettings(Settings.TextUsername, Settings.TextPassword, Settings.SelectedEvent.Hash, ver);
+                    }
+                    catch (TrackingException ex)
+                    {
+                        logger.LogError(ex);
+                        dialog.ShowError("There was an error validating.\r\n\r\nError : " + ex.Message, DIALOG_CAPTION);
+                        return;
+                    }
+                    catch (Exception ex)
+                    {
+                        logger.LogError(ex);
+                        dialog.ShowError("There was an error validating. Please try again later.", DIALOG_CAPTION);
+                        return;
+                    }
+                }
+
+                settings.Settings.EnableFlightTracking = Settings.CheckboxEnableTracking;
+                settings.Settings.PrivateTracking = Settings.CheckboxPrivateTracking;
+                settings.Settings.TrackingUsername = Settings.TextUsername;
+                settings.Settings.TrackingPassword = Settings.TextPassword;
+                settings.Settings.TrackingTeam = Settings.TextSelectedTeam;
+                settings.Settings.TrackingEventHash = Settings.SelectedEvent.Hash;
+                settings.Settings.TrackingEventName = Settings.SelectedEvent.Name;
+
+                fSDuennaComTracker.Username = Settings.TextUsername;
+                fSDuennaComTracker.Password = Settings.TextPassword;
+                fSDuennaComTracker.TrackingEnabled = Settings.CheckboxEnableTracking;
+                fSDuennaComTracker.ServerPrivate = Settings.CheckboxPrivateTracking;
+                fSDuennaComTracker.TeamName = Settings.TextSelectedTeam;
+                fSDuennaComTracker.DuennaVersion = ver;
+                fSDuennaComTracker.EventHash = Settings.SelectedEvent.Hash;
+                fSDuennaComTracker.EventName = Settings.SelectedEvent.Name;
             }
 
             if (!settings.Settings.FileOutputLocation.Equals(Settings.TextOutputLocation, StringComparison.InvariantCultureIgnoreCase))
@@ -464,6 +592,7 @@ namespace Duenna.WPF.ViewModel
                 logger.Log("Settings Updated", true);
                 Settings.DisplaySettingsPanel = false;
                 logger.Verbose = Settings.CheckboxVerboseMode;
+                Data.DisplaySettingsButton = true;
             }
             catch (Exception ex)
             {

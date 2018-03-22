@@ -120,8 +120,6 @@ namespace EW.Duenna.Builders
             graphics.DrawString("Baton Time:", valueFont, foreground, RIGHT_TEXT_SUBHEADINGS, TOP_HEADER_SECTION_2 + (12 * 3));
             graphics.DrawString("Flight Result:", valueFont, foreground, RIGHT_TEXT_SUBHEADINGS, TOP_HEADER_SECTION_2 + (12 * 4));
 
-            //graphics.DrawString("User:", valueFont, foreground, RIGHT_TEXT_SUBHEADINGS, TOP_TEXT + (12 * 12));
-            //graphics.DrawString("Event:", valueFont, foreground, RIGHT_TEXT_SUBHEADINGS, TOP_TEXT + (12 * 13));
             graphics.DrawString("Validation:", valueFont, foreground, LEFT_TEXT_HEADINGS, TOP_HEADER_SECTION_2 + (12 * 7));
   
             return this;

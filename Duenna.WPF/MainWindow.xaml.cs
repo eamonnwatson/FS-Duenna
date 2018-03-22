@@ -1,9 +1,12 @@
-﻿using System.Windows;
+﻿using System;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using Duenna.WPF.Interfaces;
+using Duenna.WPF.Model;
 using Duenna.WPF.ViewModel;
+using GalaSoft.MvvmLight.Messaging;
 
 namespace Duenna.WPF
 {
@@ -21,6 +24,12 @@ namespace Duenna.WPF
         {
             InitializeComponent();
             Closing += (s, e) => ViewModelLocator.Cleanup();
+            Messenger.Default.Register<PasswordNotification>(this, SetPassword);
+        }
+
+        private void SetPassword(PasswordNotification msg)
+        {
+            TrackingPasswordBox.Password = msg.Password;
         }
 
         private void Window_MouseDown(object sender, MouseButtonEventArgs e)
@@ -44,7 +53,7 @@ namespace Duenna.WPF
             if (DataContext == null)
                 return;
 
-            ((dynamic)DataContext).Settings.TextPassword = ((PasswordBox)sender).SecurePassword;
+            ((dynamic)DataContext).Settings.TextPassword = ((PasswordBox)sender).Password;
         }
     }
 }

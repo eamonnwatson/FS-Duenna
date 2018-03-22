@@ -1,20 +1,40 @@
 ﻿using GalaSoft.MvvmLight;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Security;
 using System.Text;
 using System.Threading.Tasks;
+using static Duenna.WPF.Trackers.FSDuennaComTracker;
 
 namespace Duenna.WPF.Model
 {
     public class MainViewSettingsModel : ObservableObject
     {
+        private bool displaySettingsNewUserPanel;
+        private bool displaySettingsNewEventPanel;
+        private bool displaySettingsNewTeamPanel;
         private bool displaySettingsPanel;
         private bool checkboxConnectAutomatically;
         private bool checkboxVerboseMode;
         private string textOutputLocation;
 
+        public bool DisplaySettingsNewUserPanel
+        {
+            get { return displaySettingsNewUserPanel; }
+            set { Set(ref displaySettingsNewUserPanel, value); }
+        }
+        public bool DisplaySettingsNewEventPanel
+        {
+            get { return displaySettingsNewEventPanel; }
+            set { Set(ref displaySettingsNewEventPanel, value); }
+        }
+        public bool DisplaySettingsNewTeamPanel
+        {
+            get { return displaySettingsNewTeamPanel; }
+            set { Set(ref displaySettingsNewTeamPanel, value); }
+        }
         public bool DisplaySettingsPanel
         {
             get { return displaySettingsPanel; }
@@ -36,11 +56,11 @@ namespace Duenna.WPF.Model
             set { Set(ref textOutputLocation, value); }
         }
 
-
-
         private bool checkboxEnableTracking;
         private bool checkboxPrivateTracking;
         private string textUsername;
+        private string textSelectedTeam;
+        private DuennaEvent selectedEvent;
         
         public bool CheckboxEnableTracking
         {
@@ -57,11 +77,28 @@ namespace Duenna.WPF.Model
             get { return textUsername; }
             set { Set(ref textUsername, value); }
         }
-        public SecureString TextPassword { get; set; }
+        public string TextSelectedTeam
+        {
+            get { return textSelectedTeam; }
+            set { Set(ref textSelectedTeam, value); }
+        }
+        public DuennaEvent SelectedEvent
+        {
+            get { return selectedEvent; }
+            set { Set(ref selectedEvent, value); }
+        }
+
+        public string TextPassword { get; set; }
+        public ObservableCollection<DuennaEvent> DuennaEvents { get; private set; }
+        public ObservableCollection<string> DuennaTeams { get; private set; }
+
+        public bool DuennaError { get; set; }
 
         public MainViewSettingsModel()
         {
-            DisplaySettingsPanel = true;
+            DisplaySettingsPanel = false;
+            DuennaEvents = new ObservableCollection<DuennaEvent>();
+            DuennaTeams = new ObservableCollection<string>();
         }
     }
 }

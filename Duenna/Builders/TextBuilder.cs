@@ -179,7 +179,7 @@ namespace EW.Duenna.Builders
 
             sb.AppendLine("[/CERTIFY-ID]");
 
-            sb.AppendLine("");
+            sb.AppendLine("@TRACKINGDATA@");
             sb.AppendLine($"This file was created on {DateTime.UtcNow.ToLongString()} UTC");
             sb.AppendLine($"Created by FS-Duenna - V{baton.DuennaVersion} Copyright (c) 2015-{DateTime.UtcNow.Year} Eamonn Watson. All Rights Reserved. http://fsduenna.software");
             sb.AppendLine("Original Duenna Written by Johannes Mueller - http://johannesmueller.com/fs/web/duenna/");

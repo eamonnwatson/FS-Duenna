@@ -130,6 +130,7 @@
     <Compile Include="Model\MainViewCommandModel.cs" />
     <Compile Include="Model\MainViewDataModel.cs" />
     <Compile Include="Model\MainViewSettingsModel.cs" />
+    <Compile Include="Model\PasswordNotification.cs" />
     <Compile Include="Model\SettingsModal.cs" />
     <Compile Include="ReviewWindow.xaml.cs">
       <DependentUpon>ReviewWindow.xaml</DependentUpon>

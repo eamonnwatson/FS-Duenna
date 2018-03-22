@@ -50,7 +50,7 @@ namespace EW.Duenna.States
 
             outputMonitorData.State = DuennaState.PRE_BATON;
 
-            if (outputMonitorData.FlightStatus != FlightStatus.VALID)
+            if (outputMonitorData.FlightStatus == FlightStatus.INVALID)
                 return this;
 
             if (outputMonitorData.GroundSpeed.TotalKnots > 5)

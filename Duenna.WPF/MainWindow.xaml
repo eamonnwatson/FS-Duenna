@@ -140,13 +140,73 @@
             <TextBlock Canvas.Left="19" TextWrapping="Wrap" Text="Team" Canvas.Top="205"/>
             <TextBlock Canvas.Left="18" TextWrapping="Wrap" Text="Event" Canvas.Top="233"/>
             <TextBox Height="23" Canvas.Left="160" TextWrapping="Wrap" Text="{Binding Settings.TextUsername}" Canvas.Top="145" Width="253" Style="{StaticResource TextBoxStyle}" VerticalContentAlignment="Center" />
-            <PasswordBox Canvas.Left="160" Canvas.Top="173" Height="23" Width="253" VerticalContentAlignment="Center" Style="{DynamicResource PasswordBoxStyle}" PasswordChanged="PasswordBox_PasswordChanged"/>
-            <ComboBox Canvas.Left="160" Canvas.Top="201" Width="253" Height="23" Style="{StaticResource ComboBoxStyle}" />
-            <ComboBox Canvas.Left="160" Canvas.Top="229" Width="253" Height="23" Style="{StaticResource ComboBoxStyle}" />
-            <Button Content="New" Canvas.Left="418" Canvas.Top="145" Width="45" Style="{StaticResource MainButton}" Height="23" />
-            <Button Content="New" Canvas.Left="418" Canvas.Top="201" Width="45" Style="{StaticResource MainButton}" Height="23" />
-            <Button Content="New" Canvas.Left="418" Canvas.Top="229" Width="45" Style="{StaticResource MainButton}" Height="23" />
+            <PasswordBox Name="TrackingPasswordBox" Canvas.Left="160" Canvas.Top="173" Height="23" Width="253" VerticalContentAlignment="Center" Style="{StaticResource PasswordBoxStyle}" PasswordChanged="PasswordBox_PasswordChanged"/>
+            <ComboBox Canvas.Left="160" Canvas.Top="201" Width="253" Height="23" Style="{StaticResource ComboBoxStyle}" ItemsSource="{Binding Settings.DuennaTeams}" SelectedValue="{Binding Settings.TextSelectedTeam}" />
+            <ComboBox Canvas.Left="160" Canvas.Top="229" Width="253" Height="23" Style="{StaticResource ComboBoxStyle}" ItemsSource="{Binding Settings.DuennaEvents}" DisplayMemberPath="Name" SelectedValuePath="Hash" SelectedItem="{Binding Settings.SelectedEvent}" />
+            <Button Content="New" Canvas.Left="418" Canvas.Top="145" Width="45" Style="{StaticResource MainButton}" Height="23" Command="{Binding Commands.SettingsCreateNewUserCommand}" />
+            <Button Content="New" Canvas.Left="418" Canvas.Top="201" Width="45" Style="{StaticResource MainButton}" Height="23" Command="{Binding Commands.SettingsCreateNewTeamCommand}" />
+            <Button Content="New" Canvas.Left="418" Canvas.Top="229" Width="45" Style="{StaticResource MainButton}" Height="23" Command="{Binding Commands.SettingsCreateNewEventCommand}" />
         </Canvas>
+
+        <Grid Name="NewUserGrid" Grid.RowSpan="3" Grid.Row="1" Visibility="Collapsed">
+            <Grid Background="Black" Opacity="0.5" />
+            <Border Background="{StaticResource Background}" BorderBrush="{StaticResource Border}" BorderThickness="1" Width="300" Height="180" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <TextBlock Margin="5" Text="Enter User" FontWeight="Bold" TextAlignment="Center" FontSize="16" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="2">
+                        <TextBlock Text="Username :" Width="75" VerticalAlignment="Center" />
+                        <TextBox Width="200" HorizontalAlignment="Center" VerticalAlignment="Center" Height="23" Style="{StaticResource TextBoxStyle}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="2">
+                        <TextBlock Text="Password :" Width="75" VerticalAlignment="Center" />
+                        <PasswordBox Width="200" HorizontalAlignment="Center" VerticalAlignment="Center" Height="23" Style="{StaticResource PasswordBoxStyle}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="2">
+                        <TextBlock Text="E-Mail :" Width="75" VerticalAlignment="Center" />
+                        <TextBox Width="200" HorizontalAlignment="Center" VerticalAlignment="Center" Height="23" Style="{StaticResource TextBoxStyle}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <Button Margin="5" Content="OK" Width="60" Height="23" Style="{StaticResource MainButton}" />
+                        <Button Margin="5" Content="Cancel" Width="60" Height="23" Style="{StaticResource MainButton}"/>
+                    </StackPanel>
+                </StackPanel>
+
+            </Border>
+        </Grid>
+
+        <Grid x:Name="NewEventGrid" Grid.RowSpan="3" Grid.Row="1" Visibility="Collapsed">
+            <Grid Background="Black" Opacity="0.5"/>
+            <Border Background="{StaticResource Background}" BorderBrush="{StaticResource Border}" BorderThickness="1" Width="300" Height="150" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <TextBlock Margin="5" Text="Enter Event" FontWeight="Bold" TextAlignment="Center" FontSize="16" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="2">
+                        <TextBlock Text="Event Name :" Width="75" VerticalAlignment="Center" />
+                        <TextBox Width="200" Height="23" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource TextBoxStyle}"  />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <Button Margin="5" Content="OK" Width="60" Height="23" Style="{StaticResource MainButton}" />
+                        <Button Margin="5" Content="Cancel" Width="60" Height="23" Style="{StaticResource MainButton}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <Grid x:Name="NewTeamGrid" Grid.RowSpan="3" Grid.Row="1" Visibility="Collapsed">
+            <Grid Background="Black" Opacity="0.5"/>
+            <Border Background="{StaticResource Background}" BorderBrush="{StaticResource Border}" BorderThickness="1" Width="300" Height="150" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <TextBlock Margin="5" Text="Enter Team" FontWeight="Bold" TextAlignment="Center" FontSize="16" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="2">
+                        <TextBlock Text="Team Name :" Width="75" VerticalAlignment="Center" />
+                        <TextBox Width="200" Height="23" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource TextBoxStyle}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <Button Margin="5" Content="OK" Width="60" Height="23" Style="{StaticResource MainButton}" />
+                        <Button Margin="5" Content="Cancel" Width="60" Height="23" Style="{StaticResource MainButton}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
 
     </Grid>
 </Window>
