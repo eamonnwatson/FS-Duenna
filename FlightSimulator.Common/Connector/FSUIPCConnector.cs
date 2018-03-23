@@ -131,7 +131,6 @@ namespace EW.FlightSimulator.Common.Connector
         private int syncObject;
         private string fsuipcVersionString;
         private string aircraftName;
-        private DateTime lastrunthrough;
         private bool lostConnectionThrown;
 
         private FlightSimFactory factory = new FlightSimFactory();
