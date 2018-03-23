@@ -14,6 +14,8 @@ using System.Threading;
 using System.Diagnostics;
 using EW.FlightSimulator.Common.Interfaces;
 using EW.FlightSimulator.Common;
+using System.IO;
+using System.Drawing.Imaging;
 
 namespace Duenna.WPF.Trackers
 {
@@ -499,6 +501,40 @@ namespace Duenna.WPF.Trackers
 
         }
 
+        public async Task SendTextOutput(string output)
+        {
+            if (string.IsNullOrWhiteSpace(Flight_ID) || !TrackingEnabled)
+                return;
+
+            try
+            {
+                var url = SERVER_URL + "DataUpload.php?type=txt&id=" + Flight_ID;
+                await TrackerUpload.Upload(url, new UploadFile(GenerateStreamFromString(output), null, $"flightlog_{DateTime.UtcNow:yyyyMMddHHmmss}.txt", "text/plain"));
+                logger.Log("Tracking Text has been sent", true);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex);
+            }
+        }
+
+        public async Task SendImageOutput(Image image)
+        {
+            if (string.IsNullOrWhiteSpace(Flight_ID) || !TrackingEnabled)
+                return;
+
+            try
+            {
+                var url = SERVER_URL + "DataUpload.php?type=jpg&id=" + Flight_ID;
+                await TrackerUpload.Upload(url, new UploadFile(GenerateStreamFromImage(image), null, $"flightlog_{DateTime.UtcNow:yyyyMMddHHmmss}.png", "image/png"));
+                logger.Log("Tracking Image has been sent", true);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex);
+            }
+        }
+
         private string GetVersion(Version version)
             => $"v.{version.Major}.{version.Minor}.{version.Build} R{(version.Revision < 130 ? 130 : version.Revision)}";
         
@@ -551,6 +587,24 @@ namespace Duenna.WPF.Trackers
             }
 
             return url.TrimEnd('&');
+        }
+
+        private Stream GenerateStreamFromString(string s)
+        {
+            var stream = new MemoryStream();
+            var writer = new StreamWriter(stream);
+            writer.Write(s);
+            writer.Flush();
+            stream.Position = 0;
+            return stream;
+        }
+        
+        private Stream GenerateStreamFromImage(Image image)
+        {
+            var stream = new MemoryStream();
+            image.Save(stream, ImageFormat.Png);
+            stream.Position = 0;
+            return stream;
         }
     }
 }
