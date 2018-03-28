@@ -32,6 +32,7 @@ namespace Duenna.WPF.Model
         private string commandTextBatonWingman;
         private string commandTextAutopilot;
 
+        private bool displayFlightLinkButton;
         private bool displayNavButtons;
         private bool displayConnectButton;
         private bool displayTakeButton;
@@ -214,6 +215,11 @@ namespace Duenna.WPF.Model
             set { Set(ref commandTextAutopilot, value); }
         }
 
+        public bool DisplayFlightLinkButton
+        {
+            get { return displayFlightLinkButton; }
+            set { Set(ref displayFlightLinkButton, value); }
+        }
         public bool DisplayNavButtons
         {
             get { return displayNavButtons; }
@@ -310,6 +316,7 @@ namespace Duenna.WPF.Model
             CommandTextBatonWingman = "DISABLED";
             CommandTextAutopilot = "DISABLED";
 
+            DisplayFlightLinkButton = false;
             DisplayNavButtons = false;
             DisplayConnectButton = false;
             DisplayTakeButton = false;
@@ -346,6 +353,7 @@ namespace Duenna.WPF.Model
             TextErrorMessage = string.Empty;
             TextDuennaTooltipMessage = string.Empty;
 
+            DisplayFlightLinkButton = false;
         }
 
     }

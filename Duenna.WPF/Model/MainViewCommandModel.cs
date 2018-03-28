@@ -21,14 +21,9 @@ namespace Duenna.WPF.Model
         public RelayCommand TakeCommand { get; internal set; }
         public RelayCommand DropCommand { get; internal set; }
         public RelayCommand ResetCommand { get; internal set; }
+        public RelayCommand FlightLinkCommand { get; internal set; }
 
         public RelayCommand SettingsCommand { get; internal set; }
-        public RelayCommand SettingsOKCommand { get; internal set; }
-        public RelayCommand SettingsCancelCommand { get; internal set; }
-        public RelayCommand SettingsOutputFolderCommand { get; internal set; }
-        public RelayCommand SettingsCreateNewUserCommand { get; internal set; }
-        public RelayCommand SettingsCreateNewTeamCommand { get; internal set; }
-        public RelayCommand SettingsCreateNewEventCommand { get; internal set; }
-
+        
     }
 }

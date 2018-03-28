@@ -9,6 +9,7 @@
   DataContext="{Binding Source={StaticResource Locator}, Path=ViewModelName}"
 */
 
+using System;
 using Duenna.WPF.Design;
 using Duenna.WPF.Interfaces;
 using Duenna.WPF.Services;
@@ -58,6 +59,7 @@ namespace Duenna.WPF.ViewModel
             SimpleIoc.Default.Register<MainViewModel>();
             SimpleIoc.Default.Register<AboutViewModel>();
             SimpleIoc.Default.Register<ReviewViewModel>();
+            SimpleIoc.Default.Register<SettingsViewModel>();
         }
 
         /// <summary>
@@ -74,6 +76,9 @@ namespace Duenna.WPF.ViewModel
 
         public ReviewViewModel Review
             => ServiceLocator.Current.GetInstance<ReviewViewModel>();
+
+        public SettingsViewModel Settings
+            => ServiceLocator.Current.GetInstance<SettingsViewModel>();
 
         /// <summary>
         /// Cleans up all the resources.

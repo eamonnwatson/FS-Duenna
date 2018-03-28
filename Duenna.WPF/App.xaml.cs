@@ -16,6 +16,7 @@ using System.Reflection;
 using System.Linq;
 using EW.FlightSimulator.Common.Export;
 using Duenna.WPF.Interfaces;
+using Duenna.WPF.Trackers;
 
 namespace Duenna.WPF
 {
@@ -75,6 +76,7 @@ namespace Duenna.WPF
             SimpleIoc.Default.Register(() => Assembly.GetExecutingAssembly().GetName(false).Version);
             SimpleIoc.Default.Register<IFlightSimConnector>(() => sim);
             SimpleIoc.Default.Register<IMonitor, EW.Duenna.Monitor>();
+            SimpleIoc.Default.Register<FSDuennaComTracker>();
         }
 
         private static void UIDispatcher_UnhandledException(object sender, System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e)

@@ -443,8 +443,14 @@
                             </VisualStateGroup>
                         </VisualStateManager.VisualStateGroups>
                         <Border x:Name="Hit" Width="{TemplateBinding Width}" Height="{TemplateBinding Height}" Background="{StaticResource Background}" />
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Content="{Binding Path=Content,RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type Button}}}"></ContentPresenter>
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" 
+                                          Content="{Binding Path=Content,RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type Button}}}" />
                     </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.56" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

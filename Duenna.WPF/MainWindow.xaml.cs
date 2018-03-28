@@ -24,13 +24,8 @@ namespace Duenna.WPF
         {
             InitializeComponent();
             Closing += (s, e) => ViewModelLocator.Cleanup();
-            Messenger.Default.Register<PasswordNotification>(this, SetPassword);
         }
 
-        private void SetPassword(PasswordNotification msg)
-        {
-            TrackingPasswordBox.Password = msg.Password;
-        }
 
         private void Window_MouseDown(object sender, MouseButtonEventArgs e)
         {
@@ -46,14 +41,6 @@ namespace Duenna.WPF
             Topmost = alwaysOnTop = !alwaysOnTop;
             var newBackground = alwaysOnTop ? Application.Current.FindResource("NavButton.Clicked") as Brush : Application.Current.FindResource("Background") as Brush;
             OnTopButton.Background = newBackground;
-        }
-
-        private void PasswordBox_PasswordChanged(object sender, RoutedEventArgs e)
-        {
-            if (DataContext == null)
-                return;
-
-            ((dynamic)DataContext).Settings.TextPassword = ((PasswordBox)sender).Password;
         }
     }
 }

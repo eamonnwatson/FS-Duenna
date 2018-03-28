@@ -389,6 +389,9 @@ namespace Duenna.WPF.Trackers
                 var eventhash = retVal.Substring(retVal.IndexOf("<eventhash>") + 11);
                 eventhash = eventhash.Substring(0, eventhash.IndexOf("</eventhash>"));
 
+                EventHash = eventhash;
+                EventName = eventName;
+
                 return new DuennaEvent() { Hash = eventhash, Name = eventName, URL = eventURL };
             }
 

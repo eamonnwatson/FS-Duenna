@@ -128,9 +128,11 @@
     <Compile Include="Interfaces\IWindowManager.cs" />
     <Compile Include="Model\MainViewCommandModel.cs" />
     <Compile Include="Model\MainViewDataModel.cs" />
-    <Compile Include="Model\MainViewSettingsModel.cs" />
     <Compile Include="Model\PasswordNotification.cs" />
     <Compile Include="Model\SettingsModal.cs" />
+    <Compile Include="NewItemView.xaml.cs">
+      <DependentUpon>NewItemView.xaml</DependentUpon>
+    </Compile>
     <Compile Include="ReviewWindow.xaml.cs">
       <DependentUpon>ReviewWindow.xaml</DependentUpon>
     </Compile>
@@ -142,11 +144,16 @@
     <Compile Include="Services\SettingsService.cs" />
     <Compile Include="Services\WindowFactory.cs" />
     <Compile Include="Services\WindowManager.cs" />
+    <Compile Include="SettingsView.xaml.cs">
+      <DependentUpon>SettingsView.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Trackers\FSDuennaComTracker.cs" />
     <Compile Include="Trackers\TrackerUpload.cs" />
     <Compile Include="ViewModel\AboutViewModel.cs" />
     <Compile Include="ViewModel\MainViewModel.cs" />
+    <Compile Include="ViewModel\NewItemViewModel.cs" />
     <Compile Include="ViewModel\ReviewViewModel.cs" />
+    <Compile Include="ViewModel\SettingsViewModel.cs" />
     <Compile Include="ViewModel\ViewModelLocator.cs" />
     <Page Include="AboutView.xaml">
       <SubType>Designer</SubType>
@@ -168,7 +175,15 @@
       <DependentUpon>MainWindow.xaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
+    <Page Include="NewItemView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="ReviewWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="SettingsView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

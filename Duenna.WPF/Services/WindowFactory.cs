@@ -18,6 +18,7 @@ namespace Duenna.WPF.Services
         {
             views.Add("About", typeof(AboutView));
             views.Add("Review", typeof(ReviewWindow));
+            views.Add("Settings", typeof(SettingsView));
         }
 
         public Window CreateWindow(string view)

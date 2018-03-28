@@ -32,7 +32,7 @@
         <Image HorizontalAlignment="Left" Margin="2,0,0,0" Width="25" Height="25" Source="/Resources/DuennaIcon25x25.png" />
         <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center" Margin="35,0,0,0" FontSize="18" Text="{Binding Data.TextVersion}" FontFamily="/Duenna.WPF;component/Resources/#Futura Hv BT" />
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button x:Name="FlightLinkButton" Height="25" Width="30" Style="{StaticResource FlightLinkButton}" ToolTip="FS Duenna Flight Link" HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="Collapsed" />
+            <Button x:Name="FlightLinkButton" Height="25" Width="30" Style="{StaticResource FlightLinkButton}" ToolTip="FS Duenna Flight Link" HorizontalAlignment="Right" VerticalAlignment="Center" Command="{Binding Commands.FlightLinkCommand}" Visibility="{Binding Data.DisplayFlightLinkButton, Converter={StaticResource BooleanToVisibilityConverter}}" />
             <Button x:Name="FuelButton" Height="25" Width="30" Style="{StaticResource FuelButton}" ToolTip="Top Up Fuel" HorizontalAlignment="Right" VerticalAlignment="Center" Command="{Binding Commands.TopUpFuelCommand}" Visibility="{Binding Data.DisplayNavButtons, Converter={StaticResource BooleanToVisibilityConverter}}" />
             <Button x:Name="SyncButton" Height="25" Width="30" Style="{StaticResource SyncButton}" ToolTip="Sync Date/Time" HorizontalAlignment="Right" VerticalAlignment="Center" Command="{Binding Commands.SyncDateTimeCommand}" Visibility="{Binding Data.DisplayNavButtons, Converter={StaticResource BooleanToVisibilityConverter}}" />
             <Button x:Name="AboutButton" Height="25" Width="30" Style="{StaticResource AboutButton}" ToolTip="About FS Duenna" HorizontalAlignment="Right" VerticalAlignment="Center" Command="{Binding Commands.AboutCommand}" />
@@ -112,100 +112,6 @@
         <Grid Grid.Row="4" Background="{StaticResource Border}">
             <TextBlock Margin="0,2.633" Grid.Row="4" FontSize="13.333" HorizontalAlignment="Left" VerticalAlignment="Center" Padding="5,0,0,0" Text="{Binding Data.TextStatusBarConnection}" />
             <TextBlock Margin="0,2.633" Grid.Row="4" FontSize="13.333" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="0,0,5,0" Text="{Binding Data.TextStatusBarFlightsim}" />
-        </Grid>
-
-        <Canvas Grid.Row="1" Grid.RowSpan="3" Background="{StaticResource Background}" Name="SettingsCanvas" Visibility="{Binding Settings.DisplaySettingsPanel, Converter={StaticResource BooleanToVisibilityConverter}}">
-
-            <TextBlock Canvas.Left="10" TextWrapping="Wrap" Text="Settings" Canvas.Top="10" Foreground="#FFCDCDCD" FontSize="14"/>
-
-            <TextBlock Canvas.Left="18" TextWrapping="Wrap" Text="Connect Automatically" Canvas.Top="37"/>
-            <CheckBox Content="" Canvas.Left="160" Canvas.Top="33" Template="{StaticResource CheckBoxTemplate}" IsChecked="{Binding Settings.CheckboxConnectAutomatically}" />
-
-            <TextBlock Canvas.Left="234" TextWrapping="Wrap" Text="Verbose Logging" Canvas.Top="37"/>
-            <CheckBox Content="" Canvas.Left="363" Canvas.Top="33" Template="{StaticResource CheckBoxTemplate}" IsChecked="{Binding Settings.CheckboxVerboseMode}" IsEnabled="False" />
-
-            <TextBlock Canvas.Left="18" TextWrapping="Wrap" Text="File Output Location" Canvas.Top="60"/>
-            <TextBox Height="23" Canvas.Left="160" TextWrapping="Wrap" Text="{Binding Settings.TextOutputLocation}" Canvas.Top="56" Width="253" Style="{StaticResource TextBoxStyle}" VerticalContentAlignment="Center" />
-            <Button Content="..." Canvas.Left="418" Canvas.Top="56" Width="45" Style="{StaticResource MainButton}" Height="23" Command="{Binding Commands.SettingsOutputFolderCommand}" />
-
-            <Button x:Name="SettingsOKButton" Content="OK" Height="35" Margin="0" VerticalAlignment="Center" Width="100" FontSize="16" ToolTip="Save Settings" Style="{StaticResource MainButton}" Canvas.Left="258" Canvas.Top="315" Command="{Binding Commands.SettingsOKCommand}" />
-            <Button x:Name="SettingsCancelButton" Content="Cancel" Height="35" Margin="0" VerticalAlignment="Center" Width="100" FontSize="16" ToolTip="Cancel Changes" Style="{StaticResource MainButton}" Canvas.Left="363" Canvas.Top="315" IsCancel="True" Command="{Binding Commands.SettingsCancelCommand}" />
-            <TextBlock Canvas.Left="10" TextWrapping="Wrap" Text="Online Tracking" Canvas.Top="100" Foreground="#FFCDCDCD" FontSize="14"/>
-            <TextBlock Canvas.Left="18" TextWrapping="Wrap" Canvas.Top="122" Text="Enable Flight Tracking"/>
-            <CheckBox Content="" Canvas.Left="160" Canvas.Top="122" Template="{StaticResource CheckBoxTemplate}" IsChecked="{Binding Settings.CheckboxEnableTracking}" />
-            <TextBlock Canvas.Left="234" TextWrapping="Wrap" Canvas.Top="122" Text="Private Tracking"/>
-            <CheckBox Content="" Canvas.Left="363" Canvas.Top="122" Template="{StaticResource CheckBoxTemplate}" IsChecked="{Binding Settings.CheckboxPrivateTracking}" />
-            <TextBlock Canvas.Left="18" TextWrapping="Wrap" Text="Username" Canvas.Top="149"/>
-            <TextBlock Canvas.Left="18" TextWrapping="Wrap" Text="Password" Canvas.Top="177"/>
-            <TextBlock Canvas.Left="19" TextWrapping="Wrap" Text="Team" Canvas.Top="205"/>
-            <TextBlock Canvas.Left="18" TextWrapping="Wrap" Text="Event" Canvas.Top="233"/>
-            <TextBox Height="23" Canvas.Left="160" TextWrapping="Wrap" Text="{Binding Settings.TextUsername}" Canvas.Top="145" Width="253" Style="{StaticResource TextBoxStyle}" VerticalContentAlignment="Center" />
-            <PasswordBox Name="TrackingPasswordBox" Canvas.Left="160" Canvas.Top="173" Height="23" Width="253" VerticalContentAlignment="Center" Style="{StaticResource PasswordBoxStyle}" PasswordChanged="PasswordBox_PasswordChanged"/>
-            <ComboBox Canvas.Left="160" Canvas.Top="201" Width="253" Height="23" Style="{StaticResource ComboBoxStyle}" ItemsSource="{Binding Settings.DuennaTeams}" SelectedValue="{Binding Settings.TextSelectedTeam}" />
-            <ComboBox Canvas.Left="160" Canvas.Top="229" Width="253" Height="23" Style="{StaticResource ComboBoxStyle}" ItemsSource="{Binding Settings.DuennaEvents}" DisplayMemberPath="Name" SelectedValuePath="Hash" SelectedItem="{Binding Settings.SelectedEvent}" />
-            <Button Content="New" Canvas.Left="418" Canvas.Top="145" Width="45" Style="{StaticResource MainButton}" Height="23" Command="{Binding Commands.SettingsCreateNewUserCommand}" Visibility="Collapsed" />
-            <Button Content="New" Canvas.Left="418" Canvas.Top="201" Width="45" Style="{StaticResource MainButton}" Height="23" Command="{Binding Commands.SettingsCreateNewTeamCommand}" Visibility="Collapsed" />
-            <Button Content="New" Canvas.Left="418" Canvas.Top="229" Width="45" Style="{StaticResource MainButton}" Height="23" Command="{Binding Commands.SettingsCreateNewEventCommand}" Visibility="Collapsed" />
-        </Canvas>
-
-        <Grid Name="NewUserGrid" Grid.RowSpan="3" Grid.Row="1" Visibility="Collapsed">
-            <Grid Background="Black" Opacity="0.5" />
-            <Border Background="{StaticResource Background}" BorderBrush="{StaticResource Border}" BorderThickness="1" Width="300" Height="180" HorizontalAlignment="Center" VerticalAlignment="Center">
-                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                    <TextBlock Margin="5" Text="Enter User" FontWeight="Bold" TextAlignment="Center" FontSize="16" />
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="2">
-                        <TextBlock Text="Username :" Width="75" VerticalAlignment="Center" />
-                        <TextBox Width="200" HorizontalAlignment="Center" VerticalAlignment="Center" Height="23" Style="{StaticResource TextBoxStyle}" />
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="2">
-                        <TextBlock Text="Password :" Width="75" VerticalAlignment="Center" />
-                        <PasswordBox Width="200" HorizontalAlignment="Center" VerticalAlignment="Center" Height="23" Style="{StaticResource PasswordBoxStyle}" />
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="2">
-                        <TextBlock Text="E-Mail :" Width="75" VerticalAlignment="Center" />
-                        <TextBox Width="200" HorizontalAlignment="Center" VerticalAlignment="Center" Height="23" Style="{StaticResource TextBoxStyle}" />
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                        <Button Margin="5" Content="OK" Width="60" Height="23" Style="{StaticResource MainButton}" />
-                        <Button Margin="5" Content="Cancel" Width="60" Height="23" Style="{StaticResource MainButton}"/>
-                    </StackPanel>
-                </StackPanel>
-
-            </Border>
-        </Grid>
-
-        <Grid x:Name="NewEventGrid" Grid.RowSpan="3" Grid.Row="1" Visibility="Collapsed">
-            <Grid Background="Black" Opacity="0.5"/>
-            <Border Background="{StaticResource Background}" BorderBrush="{StaticResource Border}" BorderThickness="1" Width="300" Height="150" HorizontalAlignment="Center" VerticalAlignment="Center">
-                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                    <TextBlock Margin="5" Text="Enter Event" FontWeight="Bold" TextAlignment="Center" FontSize="16" />
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="2">
-                        <TextBlock Text="Event Name :" Width="75" VerticalAlignment="Center" />
-                        <TextBox Width="200" Height="23" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource TextBoxStyle}"  />
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                        <Button Margin="5" Content="OK" Width="60" Height="23" Style="{StaticResource MainButton}" />
-                        <Button Margin="5" Content="Cancel" Width="60" Height="23" Style="{StaticResource MainButton}"/>
-                    </StackPanel>
-                </StackPanel>
-            </Border>
-        </Grid>
-
-        <Grid x:Name="NewTeamGrid" Grid.RowSpan="3" Grid.Row="1" Visibility="Collapsed">
-            <Grid Background="Black" Opacity="0.5"/>
-            <Border Background="{StaticResource Background}" BorderBrush="{StaticResource Border}" BorderThickness="1" Width="300" Height="150" HorizontalAlignment="Center" VerticalAlignment="Center">
-                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                    <TextBlock Margin="5" Text="Enter Team" FontWeight="Bold" TextAlignment="Center" FontSize="16" />
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="2">
-                        <TextBlock Text="Team Name :" Width="75" VerticalAlignment="Center" />
-                        <TextBox Width="200" Height="23" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource TextBoxStyle}" />
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                        <Button Margin="5" Content="OK" Width="60" Height="23" Style="{StaticResource MainButton}" />
-                        <Button Margin="5" Content="Cancel" Width="60" Height="23" Style="{StaticResource MainButton}"/>
-                    </StackPanel>
-                </StackPanel>
-            </Border>
         </Grid>
 
     </Grid>
