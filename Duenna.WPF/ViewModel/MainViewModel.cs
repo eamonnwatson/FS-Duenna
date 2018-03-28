@@ -325,24 +325,74 @@ namespace Duenna.WPF.ViewModel
 
         private string GetStatus(FlightStatus flightStatus, DuennaState state)
         {
-            switch (flightStatus)
+            switch (state)
             {
-                case FlightStatus.VALID:
-                    return "FLIGHT VALID";
-                case FlightStatus.CAUTION:
-                    if (state == DuennaState.BATON_ARMED)
-                        return "BATON ARMED";
+                case DuennaState.PRE_BATON:
+                    if (flightStatus == FlightStatus.VALID)
+                        return "READY";
 
-                    return "POSSIBLE VIOLATION";
-                case FlightStatus.INVALID:
-                    return "FLIGHT INVALID";
-                case FlightStatus.ABORTED:
-                    return "FLIGHT ABORTED";
-                case FlightStatus.CRASHED:
+                    if (flightStatus == FlightStatus.CAUTION)
+                        return "POSSIBLE VIOLATION";
+
+                    return "NOT READY";
+
+                case DuennaState.BATON_ARMED:
+                    if (flightStatus == FlightStatus.INVALID)
+                        return "NOT READY";
+
+                    return "BATON ARMED";
+
+                case DuennaState.BATON_RUNNING:
+                    if (flightStatus == FlightStatus.INVALID)
+                        return "FLIGHT INVALID";
+
+                    if (flightStatus == FlightStatus.CAUTION)
+                        return "POSSIBLE VIOLATION";
+
+                    return "FLIGHT VALID";
+
+                case DuennaState.CRASHED:
                     return "FLIGHT CRASHED";
+
+                case DuennaState.END:
+                    if (flightStatus == FlightStatus.INVALID)
+                        return "FLIGHT INVALID";
+
+                    if (flightStatus == FlightStatus.CAUTION)
+                        return "POSSIBLE VIOLATION";
+
+                    if (flightStatus == FlightStatus.CRASHED)
+                        return "FLIGHT CRASHED";
+
+                    if (flightStatus == FlightStatus.ABORTED)
+                        return "FLIGHT ABORTED";
+
+                    return "FLIGHT VALID";
+
                 default:
                     return "NOT CONNECTED";
+                    
             }
+            
+
+            //switch (flightStatus)
+            //{
+            //    case FlightStatus.VALID:
+            //        return "FLIGHT VALID";
+            //    case FlightStatus.CAUTION:
+            //        if (state == DuennaState.BATON_ARMED)
+            //            return "BATON ARMED";
+
+            //        return "POSSIBLE VIOLATION";
+            //    case FlightStatus.INVALID:
+            //        return "FLIGHT INVALID";
+            //    case FlightStatus.ABORTED:
+            //        return "FLIGHT ABORTED";
+            //    case FlightStatus.CRASHED:
+            //        return "FLIGHT CRASHED";
+            //    default:
+            //        return "NOT CONNECTED";
+            //}
         }
 
         private void UpdateFlightData()
@@ -500,7 +550,10 @@ namespace Duenna.WPF.ViewModel
                 var substatus =  string.Join(",", monitorData.Messages.Take(2).Select(a => 
                     {
                         if (a.Contains('\n'))
-                            return a.Substring(0, a.IndexOf('\n'));
+                            a = a.Substring(0, a.IndexOf('\n'));
+
+                        if (a.Contains('\r'))
+                            a = a.Substring(0, a.IndexOf('\r'));
 
                         return a;
                     }).ToArray());
