@@ -229,6 +229,12 @@ namespace EW.FlightSimulator.Common.Connector
                 logger.Log("Flight Sim : " + fsVersion.Name, true);
                 logger.Log("Flight Sim Location : " + fsVersion.FlightSimulatorPath, true);
 
+                if (FSUIPCConnection.IsConnectedToWideClient)
+                {
+                    FSUIPCConnection.Close();
+                    throw new FlightSimulatorException("WideClient Connection has been refused");
+                }
+
                 if (fsVersion.SimulatorConfig.IsError)
                 {
                     FSUIPCConnection.Close();
@@ -262,9 +268,13 @@ namespace EW.FlightSimulator.Common.Connector
         {
             timer.Stop();
 
+            var counter = 0;
             while(Interlocked.CompareExchange(ref syncObject, -1, 0) != 0)
             {
                 Task.Delay(1);
+                counter++;
+                if (counter >= 5000)
+                    break;
             }
 
             if (FSUIPCConnection.IsOpen)

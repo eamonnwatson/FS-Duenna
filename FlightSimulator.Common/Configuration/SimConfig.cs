@@ -13,10 +13,10 @@ namespace EW.FlightSimulator.Common.Configuration
         private const int INTERVAL = 300;
 
         public bool FileExists { get; private set; }
-        public bool IsError { get; private set; }
-        public bool IsValid { get; private set; }
+        public bool IsError { get; protected set; }
+        public bool IsValid { get; protected set; }
         public DateTime LastUpdated { get; private set; }
-        public string ErrorMessage { get; private set; }
+        public string ErrorMessage { get; internal set; }
         public ConfigMessage Message { get; private set; }
         public FileInfo ConfigFile { get; private set; }
 
@@ -144,6 +144,6 @@ namespace EW.FlightSimulator.Common.Configuration
     {
         public static NullConfig NullInstance => instance.Value;
 
-        private static readonly Lazy<NullConfig> instance = new Lazy<NullConfig>(() => new NullConfig());
+        private static readonly Lazy<NullConfig> instance = new Lazy<NullConfig>(() => new NullConfig() { IsError = true, IsValid = false });
     }
 }

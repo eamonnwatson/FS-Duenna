@@ -25,6 +25,8 @@ namespace EW.FlightSimulator.Common.Data
             var cfgPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"Microsoft\FS9\FS9.cfg");
             if (File.Exists(cfgPath))
                 SimulatorConfig = new FS9Config(cfgPath);
+            else
+                SimulatorConfig.ErrorMessage = cfgPath + " NOT FOUND";
 
             FlightSimulatorPath = fsLocation;
             if (File.Exists(Path.Combine(fsLocation, "fs9.exe")))
@@ -51,6 +53,8 @@ namespace EW.FlightSimulator.Common.Data
             var cfgPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"Microsoft\FSX\FSX.cfg");
             if (File.Exists(cfgPath))
                 SimulatorConfig = new FSXConfig(cfgPath);
+            else
+                SimulatorConfig.ErrorMessage = cfgPath + " NOT FOUND";
 
             FlightSimulatorPath = fsLocation;
             if (File.Exists(Path.Combine(fsLocation, "fsx.exe")))
@@ -81,6 +85,8 @@ namespace EW.FlightSimulator.Common.Data
                 cfgPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"Microsoft\FSX\FSX.cfg");
                 if (File.Exists(cfgPath))
                     SimulatorConfig = new FSXConfig(cfgPath);
+                else
+                    SimulatorConfig.ErrorMessage = cfgPath + " NOT FOUND";
             }
 
             FlightSimulatorPath = fsLocation;
@@ -108,6 +114,8 @@ namespace EW.FlightSimulator.Common.Data
             var cfgPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"Lockheed Martin\Prepar3D v1\Prepar3D.cfg");
             if (File.Exists(cfgPath))
                 SimulatorConfig = new P3DConfig(cfgPath);
+            else
+                SimulatorConfig.ErrorMessage = cfgPath + " NOT FOUND";
 
             FlightSimulatorPath = fsLocation;
             if (File.Exists(Path.Combine(fsLocation, "prepar3d.exe")))
@@ -134,6 +142,8 @@ namespace EW.FlightSimulator.Common.Data
             var cfgPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"Lockheed Martin\Prepar3D v2\Prepar3D.cfg");
             if (File.Exists(cfgPath))
                 SimulatorConfig = new P3DConfig(cfgPath);
+            else
+                SimulatorConfig.ErrorMessage = cfgPath + " NOT FOUND";
 
             FlightSimulatorPath = fsLocation;
             if (File.Exists(Path.Combine(fsLocation, "prepar3d.exe")))
@@ -159,6 +169,8 @@ namespace EW.FlightSimulator.Common.Data
             var cfgPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"Lockheed Martin\Prepar3D v3\Prepar3D.cfg");
             if (File.Exists(cfgPath))
                 SimulatorConfig = new P3DConfig(cfgPath);
+            else
+                SimulatorConfig.ErrorMessage = cfgPath + " NOT FOUND";
 
             FlightSimulatorPath = fsLocation;
             if (File.Exists(Path.Combine(fsLocation, "prepar3d.exe")))
@@ -184,6 +196,8 @@ namespace EW.FlightSimulator.Common.Data
             var cfgPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"Lockheed Martin\Prepar3D v4\Prepar3D.cfg");
             if (File.Exists(cfgPath))
                 SimulatorConfig = new P3DConfig(cfgPath);
+            else
+                SimulatorConfig.ErrorMessage = cfgPath + " NOT FOUND";
 
             FlightSimulatorPath = fsLocation;
             if (File.Exists(Path.Combine(fsLocation, "prepar3d.exe")))
