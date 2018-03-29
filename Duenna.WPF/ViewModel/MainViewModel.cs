@@ -490,6 +490,23 @@ namespace Duenna.WPF.ViewModel
             Data.CheckedAutoPilot = true;
             Data.DisplayResetButton = false;
             Data.ResetData();
+
+            if (monitorData.State == DuennaState.CONNECTION_LOST)
+            {
+                Data.TextDuennaTooltipMessage = string.Empty;
+                Data.TextStatus = "NOT CONNECTED";
+                Data.TextSubStatus = string.Empty;
+                Data.TextStatusBarConnection = "NOT CONNECTED";
+                Data.TextStatusBarFlightsim = "NONE";
+                Data.CheckedAutoBaton = false;
+                Data.CheckedAutoPilot = false;
+                Data.CheckedBatonWingman = false;
+                Data.EnabledAutoBaton = false;
+                Data.EnabledAutoPilot = false;
+                Data.EnabledBatonWingman = false;
+                Data.DisplayConnectButton = true;
+            }
+
         }
 
         private void SaveGraphicsFile(Image validationImage)

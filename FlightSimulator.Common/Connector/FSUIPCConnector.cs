@@ -281,6 +281,8 @@ namespace EW.FlightSimulator.Common.Connector
             if (FSUIPCConnection.IsOpen)
                 FSUIPCConnection.Close();
 
+            logger.Log("Stopping Timer, Closing Connection");
+
             try
             {
                 export.SaveLog();
