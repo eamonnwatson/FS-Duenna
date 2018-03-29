@@ -132,6 +132,7 @@ namespace EW.FlightSimulator.Common.Connector
         private string fsuipcVersionString;
         private string aircraftName;
         private bool lostConnectionThrown;
+        private FSData lastDataSent;
 
         private FlightSimFactory factory = new FlightSimFactory();
         private DateTime errorStarted;
@@ -482,7 +483,16 @@ namespace EW.FlightSimulator.Common.Connector
                             SimulatorError?.Invoke(this, new SimErrorArgs(newEX));
                             lostConnectionThrown = true;
                         }
+                        else
+                        {
+                            SimulatorDataReceived?.Invoke(this, new SimEventArgs(lastDataSent));
+                        }
                     }
+                }
+                catch (Exception ex)
+                {
+                    timer.Stop();
+                    ThreadPool.QueueUserWorkItem(a => throw new Exception("Exception in FS Timer", ex));
                 }
                 sw.Stop();
                 timerIntervals.Push(sw.ElapsedMilliseconds);
@@ -511,12 +521,16 @@ namespace EW.FlightSimulator.Common.Connector
             var sw = new Stopwatch();
             sw.Start();
 
+            DateTime dtZulu, dtLocal;
+
             try
             {
                 FSUIPCConnection.Process("~monitor");
                 payload.RefreshData();
+                dtZulu = FSUIPCConnection.UTCDateTime; //fsVersion.GetDateTime(ofzuluYear.Value, ofzuluMonth.Value, ofzuluDay.Value, ofZuluHour.Value, ofZuluMinute.Value, ofSecond.Value, ofdayOfYear.Value);
+                dtLocal = FSUIPCConnection.LocalDateTime; //dtZulu.AddMinutes(-oftimeOffset.Value);
             }
-            catch (FSUIPCException ex)
+            catch (Exception ex)
             {
                 throw new FlightSimulatorException("An Error occured processing the data", ex, FlightSimulatorError.PROCESSING_ERROR);
             }
@@ -530,8 +544,6 @@ namespace EW.FlightSimulator.Common.Connector
                 logger.Log("Engine : " + ofengineCount.Value.ToString() + " - " + ((EngineType)ofengineType.Value).ToString(), true);
             }
 
-            var dtZulu = FSUIPCConnection.UTCDateTime; //fsVersion.GetDateTime(ofzuluYear.Value, ofzuluMonth.Value, ofzuluDay.Value, ofZuluHour.Value, ofZuluMinute.Value, ofSecond.Value, ofdayOfYear.Value);
-            var dtLocal = FSUIPCConnection.LocalDateTime; //dtZulu.AddMinutes(-oftimeOffset.Value);
             var tod = GetTimeOfDay(fsVersion, oftod.Value, dtLocal);
 
             var simData = SimulatorDataBuilder
@@ -571,6 +583,8 @@ namespace EW.FlightSimulator.Common.Connector
                 DataDateTime = DateTime.UtcNow,
                 SimConnector = this
             };
+
+            lastDataSent = data;
 
             export.LogData(data);
 

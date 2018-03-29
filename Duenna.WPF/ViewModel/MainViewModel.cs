@@ -368,7 +368,8 @@ namespace Duenna.WPF.ViewModel
                         return "FLIGHT ABORTED";
 
                     return "FLIGHT VALID";
-
+                case DuennaState.CONNECTION_LOST:
+                    return "CONNECTION LOST";
                 default:
                     return "NOT CONNECTED";
                     
@@ -410,7 +411,7 @@ namespace Duenna.WPF.ViewModel
             Data.TextStatus = GetStatus(monitorData.FlightStatus, monitorData.State);
             Data.StyleFlightStatus = monitorData.FlightStatus;
 
-            if (monitorData.State >= DuennaState.BATON_RUNNING)
+            if (monitorData.State == DuennaState.BATON_RUNNING)
             {
                 Data.TextTrackerMaxValues = $"GS: {monitorData.MaxGroundSpeed.TotalKnots:N0} kts / IAS: {monitorData.MaxIndicatedAirSpeed.TotalKnots:N0} kts / ALT: {monitorData.MaxAltitude.TotalFeet:N0} ft / M{monitorData.MaxMach.TotalMACH:0.00}";
                 Data.TextTrackerOverspeed = $"{monitorData.NumOverspeed:N0} Times: {monitorData.OverSpeed.TotalMinutes:00}:{monitorData.OverSpeed.Seconds:00}";
@@ -451,9 +452,8 @@ namespace Duenna.WPF.ViewModel
                     Data.DisplayDropButton = true;
                     break;
                 case DuennaState.CRASHED:
-                    Data.DisplayDropButton = false;
-                    break;
                 case DuennaState.END:
+                case DuennaState.CONNECTION_LOST:
                     Data.DisplayDropButton = false;
                     break;
                 default:

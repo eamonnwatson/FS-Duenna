@@ -21,6 +21,7 @@ namespace EW.Duenna.Enums
         BATON_ARMED,
         BATON_RUNNING,
         CRASHED,
-        END
+        END,
+        CONNECTION_LOST
     }
 }

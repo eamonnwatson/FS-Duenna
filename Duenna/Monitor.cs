@@ -155,6 +155,7 @@ namespace EW.Duenna
 
         private void Sim_SimulatorError(object sender, SimErrorArgs e)
         {
+            lastMonitorData.LastError = "Communication Error";
             baton.LogError(lastSimData, e.Exception.Message);
             logger.LogError(e.Exception);
 
@@ -164,10 +165,27 @@ namespace EW.Duenna
                 {
                     newState.SimCrashed();
                     state = new EndState(stateConstructor);
-                    lastMonitorData.State = DuennaState.CRASHED;
+                    lastMonitorData.State = DuennaState.CONNECTION_LOST;
                     lastMonitorData.FlightStatus = FlightStatus.CRASHED;
                     lastMonitorData.LastError = "Connection Lost";
                     lastMonitorData.NumBatonErrors++;
+                    lastMonitorData.Messages.Add("Connection Lost");
+                }
+                else
+                {
+                    baton = new Baton(version, airportFinder);
+                    if (logger != NullLogger.Instance)
+                        baton.AttachLogger(logger);
+
+                    foreach (var item in trackers)
+                    {
+                        baton.AddTracker(item);
+                    }
+                    stateConstructor.Baton = baton;
+                    state = new PreBatonState(stateConstructor);
+                    lastMonitorData.State = DuennaState.CONNECTION_LOST;
+                    connector.Close();
+                    // Trigger UI to go back to initial state.
                 }
             }
 

@@ -474,8 +474,8 @@ namespace Duenna.WPF.Trackers
                 return output.Replace("@TRACKINGDATA@", string.Empty);
 
             var sb = new StringBuilder();
-
-            sb.AppendLine("Online Tracking Data");
+            sb.AppendLine("");
+            sb.AppendLine("Online Tracking Data:");
             sb.AppendLine($"  User :       {Username}");
             sb.AppendLine($"  Team :       {TeamName}");
             sb.AppendLine($"  Event :      {EventName}");
