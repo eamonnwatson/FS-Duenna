@@ -1,22 +1,18 @@
-﻿using System;
-using System.Diagnostics;
-using System.IO;
-using System.Threading;
-using System.Threading.Tasks;
-using System.Windows;
-using Duenna.WPF.Design;
+﻿using Duenna.WPF.Interfaces;
 using Duenna.WPF.Services;
+using Duenna.WPF.Trackers;
 using EW.Duenna.Interfaces;
 using EW.FlightSimulator.Common.Connector;
+using EW.FlightSimulator.Common.Export;
 using EW.FlightSimulator.Common.Interfaces;
-using GalaSoft.MvvmLight;
 using GalaSoft.MvvmLight.Ioc;
 using GalaSoft.MvvmLight.Threading;
-using System.Reflection;
+using System;
+using System.IO;
 using System.Linq;
-using EW.FlightSimulator.Common.Export;
-using Duenna.WPF.Interfaces;
-using Duenna.WPF.Trackers;
+using System.Reflection;
+using System.Threading;
+using System.Windows;
 
 namespace Duenna.WPF
 {
@@ -25,10 +21,21 @@ namespace Duenna.WPF
     /// </summary>
     public partial class App : Application
     {
-        static App()
+        private Mutex instanceMutex = null;
+
+        protected override void OnStartup(StartupEventArgs e)
         {
-            // Start point for application
-            DispatcherHelper.Initialize();
+            base.OnStartup(e);
+
+            var uniqueName = string.Format("{0}_{1}_{2}", Environment.MachineName, Environment.UserName, Path.GetFileName(Assembly.GetEntryAssembly().GetName().Name));
+            instanceMutex = new Mutex(true, uniqueName, out bool createdNew);
+            if (!createdNew)
+            {
+                instanceMutex = null;
+                MessageBox.Show("You may only run one instance of this application.", "FS-DUENNA", MessageBoxButton.OK, MessageBoxImage.Error);
+                Current.Shutdown();
+                return;
+            }
 
             // Setup unhandled exception handlers
             AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
@@ -79,25 +86,33 @@ namespace Duenna.WPF
             SimpleIoc.Default.Register<FSDuennaComTracker>();
         }
 
-        private static void UIDispatcher_UnhandledException(object sender, System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e)
+        protected override void OnExit(ExitEventArgs e)
+        {
+            if (instanceMutex != null)
+                instanceMutex.ReleaseMutex();
+
+            base.OnExit(e);
+        }
+
+        private void UIDispatcher_UnhandledException(object sender, System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e)
         {
             var ex = e.Exception;
 
             GlobalExceptionShowException(ex);
-
+            e.Handled = true;
             Current.Shutdown();
         }
 
-        private static void CurrentDomain_UnhandledException(object sender, UnhandledExceptionEventArgs e)
+        private void CurrentDomain_UnhandledException(object sender, UnhandledExceptionEventArgs e)
         {
             var ex = e.ExceptionObject as Exception;
 
             GlobalExceptionShowException(ex);
-
+            
             Current.Shutdown();
         }
 
-        private static void GlobalExceptionShowException(Exception ex)
+        private void GlobalExceptionShowException(Exception ex)
         {
             try
             {
@@ -112,5 +127,13 @@ namespace Duenna.WPF
             }
             catch (Exception) { }
         }
+
+
+        static App()
+        {
+            // Start point for application
+            DispatcherHelper.Initialize();
+        }
+
     }
 }
