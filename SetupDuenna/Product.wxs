@@ -1,26 +1,85 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
-	<Product Id="*" Name="Duenna" Language="1033" Version="3.0.2018.0328" Manufacturer="Eamonn Watson" UpgradeCode="8e2a536e-c68f-449b-b435-d138909a4112">
-		<Package InstallerVersion="200" Compressed="yes" InstallScope="perMachine" />
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="Duenna" Language="1033" Version="3.0.2018.0328" Manufacturer="Eamonn Watson" UpgradeCode="8e2a536e-c68f-449b-b435-d138909a4112">
+    <Package InstallerVersion="200" Compressed="yes" InstallScope="perMachine" />
 
-		<MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
-		<MediaTemplate />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+    <MediaTemplate EmbedCab="yes" />
 
-		<Feature Id="ProductFeature" Title="Duenna" Level="1">
-			<ComponentGroupRef Id="ProductComponents" />
-		</Feature>
-	</Product>
+    <Feature Id="ProductFeature" Title="Duenna" Level="1">
+      <ComponentGroupRef Id="ProductComponents" />
+      <ComponentGroupRef Id="ProductDocuments" />
+    </Feature>
 
-	<Fragment>
-		<Directory Id="TARGETDIR" Name="SourceDir">
-			<Directory Id="INSTALLFOLDER" Name="Duenna">
-				<Directory Id="DOCUMENTSFOLDER" Name="Documents" />
-			</Directory>
-		</Directory>
-	</Fragment>
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
+    <PropertyRef Id="NETFRAMEWORK45" />
 
-	<Fragment>
-		<ComponentGroup Id="ProductComponents" Directory="INSTALLFOLDER">
-		</ComponentGroup>
-	</Fragment>
+    <UIRef Id="WixUI_InstallDir" />
+    <WixVariable Id="WixUILicenseRtf" Value="license.rtf" />
+
+    <Condition Message="This application requires .NET Framework 4.5.  Please install the .NET Framework then run this installer again.">
+      <![CDATA[Installed OR NETFRAMEWORK45]]>
+    </Condition>
+
+    <Condition Message="This application requires Windows 7 or higher">
+      <![CDATA[Installed OR (VersionNT >= 601)]]>
+    </Condition>
+
+    <Icon Id="MainIcon.ico" SourceFile="$(var.ProjectDir)..\Duenna.WPF\bin\Release\Duenna.exe"/>
+    <Property Id="ARPPRODUCTICON" Value="MainIcon.ico" />
+  </Product>
+
+  <Fragment>
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="INSTALLFOLDER" Name="Duenna">
+        <Directory Id="DOCUMENTSFOLDER" Name="Documents" />
+      </Directory>
+      <Directory Id="DesktopFolder" Name="Desktop" />
+    </Directory>
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id="ProductComponents" Directory="INSTALLFOLDER">
+      <Component Id="MainApplication" Guid="A9D30479-0CE3-4637-B490-F99A9F12E178">
+        <File Source="$(var.ProjectDir)..\Duenna.WPF\bin\Release\Duenna.exe" KeyPath="yes">
+          <Shortcut Id="MainApplicationShortcut" 
+                    Name="Duenna" 
+                    Description="Duenna" 
+                    Directory="DesktopFolder" 
+                    WorkingDirectory="INSTALLFOLDER" 
+                    Advertise="yes" 
+                    Icon="MainIcon.ico" />
+        </File>
+      </Component>
+      <Component Id="MonitorDLL" Guid="2F761B79-FE84-4EFC-907E-3178D5900E9F">
+        <File Source="$(var.ProjectDir)..\Duenna.WPF\bin\Release\DuennaMonitor.dll" />
+      </Component>
+      <Component Id="AirportFinderDLL" Guid="C22B8737-49A4-4C3D-B7FD-9654DBF18B12">
+        <File Source="$(var.ProjectDir)..\Duenna.WPF\bin\Release\FlightSimulator.AirportFinder.dll" />
+      </Component>
+      <Component Id="CommonDLL" Guid="5606E0E1-C481-4256-9BD3-29169715B6B9">
+        <File Source="$(var.ProjectDir)..\Duenna.WPF\bin\Release\FlightSimulator.Common.dll" />
+      </Component>
+      <Component Id="FSUIPCClientDLL" Guid="A6161244-266C-401D-BAAE-92E72FCD37FF">
+        <File Source="$(var.ProjectDir)..\Duenna.WPF\bin\Release\FSUIPCClient.dll" />
+      </Component>
+      <Component Id="MVVMLightDLL1" Guid="51A35F9D-8F39-420B-8E52-C39602F003CC">
+        <File Source="$(var.ProjectDir)..\Duenna.WPF\bin\Release\GalaSoft.MvvmLight.dll" />
+      </Component>
+      <Component Id="MVVMLightDLL2" Guid="0C5DAF39-A4D8-4ADE-ACC7-570B9045BA94">
+        <File Source="$(var.ProjectDir)..\Duenna.WPF\bin\Release\GalaSoft.MvvmLight.Extras.dll" />
+      </Component>
+      <Component Id="MVVMLightDLL3" Guid="906341AE-CD14-46D4-BE1B-6BC0D7553252">
+        <File Source="$(var.ProjectDir)..\Duenna.WPF\bin\Release\GalaSoft.MvvmLight.Platform.dll" />
+      </Component>
+      <Component Id="MicrosoftDLL" Guid="142E63DC-1D78-459C-9CA0-C58BC185DA5D">
+        <File Source="$(var.ProjectDir)..\Duenna.WPF\bin\Release\Microsoft.Practices.ServiceLocation.dll" />
+      </Component>
+    </ComponentGroup>
+    <ComponentGroup Id="ProductDocuments" Directory="DOCUMENTSFOLDER">
+      <Component Id="MainDocument" Guid="59F9A61E-2A59-44F0-A3F9-ADF4D2A2F603">
+        <File Source="FS Duenna.pdf" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
 </Wix>
