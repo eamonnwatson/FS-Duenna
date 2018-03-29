@@ -1,11 +1,4 @@
-﻿using EW.FlightSimulator.Common.Units;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace EW.Duenna.Map
+﻿namespace EW.Duenna.Map
 {
     internal struct MapPoint
     {

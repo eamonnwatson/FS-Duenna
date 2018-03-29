@@ -1,12 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using EW.Duenna.Enums;
+﻿using EW.Duenna.Enums;
 using EW.Duenna.Rules;
-using EW.FlightSimulator.AirportFinder;
 using EW.FlightSimulator.Common.Data;
 
 namespace EW.Duenna.States

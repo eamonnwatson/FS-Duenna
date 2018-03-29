@@ -1,6 +1,6 @@
-﻿using System.Drawing;
+﻿using EW.FlightSimulator.Common.Interfaces;
+using System.Drawing;
 using System.Threading.Tasks;
-using EW.FlightSimulator.Common.Interfaces;
 
 namespace EW.Duenna.Interfaces
 {

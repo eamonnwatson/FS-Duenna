@@ -1,13 +1,13 @@
-﻿using EW.FlightSimulator.Common.Data;
-using EW.FlightSimulator.Common.Builders.Interface;
+﻿using EW.FlightSimulator.Common.Builders.Interface;
+using EW.FlightSimulator.Common.Data;
+using EW.FlightSimulator.Common.Enums;
+using EW.FlightSimulator.Common.Interfaces;
+using EW.FlightSimulator.Common.Units;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using EW.FlightSimulator.Common.Interfaces;
-using EW.FlightSimulator.Common.Units;
-using EW.FlightSimulator.Common.Enums;
 
 namespace EW.FlightSimulator.Common.Builders
 {

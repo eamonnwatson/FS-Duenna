@@ -2,10 +2,6 @@
 using EW.Duenna.Interfaces;
 using EW.FlightSimulator.Common.Interfaces;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Duenna.WPF.Design
 {

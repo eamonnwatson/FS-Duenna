@@ -1,21 +1,20 @@
-﻿using EW.Duenna.Enums;
+﻿using EW.Duenna;
+using EW.Duenna.Enums;
 using EW.Duenna.Interfaces;
+using EW.FlightSimulator.Common;
 using EW.FlightSimulator.Common.Data;
+using EW.FlightSimulator.Common.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Drawing.Imaging;
+using System.IO;
 using System.Linq;
+using System.Net;
 using System.Net.Http;
 using System.Text;
-using System.Threading.Tasks;
-using System.Net;
-using EW.Duenna;
 using System.Threading;
-using System.Diagnostics;
-using EW.FlightSimulator.Common.Interfaces;
-using EW.FlightSimulator.Common;
-using System.IO;
-using System.Drawing.Imaging;
+using System.Threading.Tasks;
 
 namespace Duenna.WPF.Trackers
 {

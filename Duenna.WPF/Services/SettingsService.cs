@@ -1,12 +1,8 @@
 ﻿using Duenna.WPF.Interfaces;
 using Duenna.WPF.Model;
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.IO.IsolatedStorage;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Xml.Serialization;
 
 namespace Duenna.WPF.Services

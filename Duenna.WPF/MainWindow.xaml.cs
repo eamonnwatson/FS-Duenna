@@ -1,12 +1,8 @@
-﻿using System;
+﻿using Duenna.WPF.Interfaces;
+using Duenna.WPF.ViewModel;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using Duenna.WPF.Interfaces;
-using Duenna.WPF.Model;
-using Duenna.WPF.ViewModel;
-using GalaSoft.MvvmLight.Messaging;
 
 namespace Duenna.WPF
 {

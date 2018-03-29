@@ -1,18 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Drawing;
-using System.Drawing.Imaging;
-using System.Globalization;
-using System.Linq;
-using System.Net.Http;
-using System.Text;
-using System.Threading;
-using System.Threading.Tasks;
-using EW.Duenna.Interfaces;
+﻿using EW.Duenna.Interfaces;
 using EW.Duenna.Map;
 using EW.Duenna.Properties;
 using EW.FlightSimulator.Common;
 using EW.FlightSimulator.Common.Interfaces;
+using System;
+using System.Drawing;
+using System.Drawing.Imaging;
+using System.Globalization;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace EW.Duenna.Builders
 {

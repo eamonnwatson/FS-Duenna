@@ -9,14 +9,10 @@
   DataContext="{Binding Source={StaticResource Locator}, Path=ViewModelName}"
 */
 
-using System;
 using Duenna.WPF.Design;
 using Duenna.WPF.Interfaces;
 using Duenna.WPF.Services;
-using EW.Duenna;
 using EW.Duenna.Interfaces;
-using EW.FlightSimulator.Common.Connector;
-using EW.FlightSimulator.Common.Interfaces;
 using GalaSoft.MvvmLight;
 using GalaSoft.MvvmLight.Ioc;
 using GalaSoft.MvvmLight.Messaging;

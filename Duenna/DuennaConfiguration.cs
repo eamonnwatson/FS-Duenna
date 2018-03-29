@@ -1,11 +1,4 @@
-﻿using EW.Duenna.Builders;
-using EW.Duenna.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using EW.Duenna.Interfaces;
 
 namespace EW.Duenna
 {
