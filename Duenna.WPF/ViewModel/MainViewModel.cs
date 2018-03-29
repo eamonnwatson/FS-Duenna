@@ -210,6 +210,9 @@ namespace Duenna.WPF.ViewModel
 
         #endregion
 
+        /// <summary>
+        /// Will display the Settings window as a modal dialog.
+        /// </summary>
         private void ShowSettings()
         {
             Data.CheckedAutoBaton = false;
@@ -217,6 +220,9 @@ namespace Duenna.WPF.ViewModel
             windowmanager.ShowModalDialog("Settings");
         }
         
+        /// <summary>
+        /// Syncs Flight Simulator's date/time to the system's date/time UTC 
+        /// </summary>
         private void SyncDateTime()
         {
             try
@@ -230,6 +236,9 @@ namespace Duenna.WPF.ViewModel
             }
         }
 
+        /// <summary>
+        /// Tops up Flight Simulators fuel level to 100%
+        /// </summary>
         private void TopUpFuel()
         {
             try
@@ -243,23 +252,35 @@ namespace Duenna.WPF.ViewModel
             }
         }
 
+        /// <summary>
+        /// Opens Flight Link to Fs-Duenna.com
+        /// </summary>
         private void OpenFlightLink()
-        {
-            Process.Start($"http://fs-duenna.com/flights/ShowFlight.php?flight={flightID}");
-        }
+            => Process.Start($"http://fs-duenna.com/flights/ShowFlight.php?flight={flightID}");
 
+        /// <summary>
+        /// Sets the autobaton function
+        /// </summary>
+        /// <param name="autobaton">True / False for Enabled / Diabled.</param>
         private void AutoBatonSet(bool autobaton)
         {
             logger.Log("AutoBaton set to " + autobaton, true);
             monitor.SetAutoBaton(autobaton);
         }
 
+        /// <summary>
+        /// Enables/Disables the Flight Simulator built in Autopilot
+        /// </summary>
+        /// <param name="autopilot">True / False for Enabled / Disabled</param>
         private void AutopilotSet(bool autopilot)
         {
             logger.Log("Autopilot set to " + autopilot, true);
             monitor.SetDisableAutopilot(!autopilot);
         }
 
+        /// <summary>
+        /// Called when program ends, cleans up resources used by the main view.
+        /// </summary>
         public override void Cleanup()
         {
             // Clean up if needed
@@ -268,6 +289,10 @@ namespace Duenna.WPF.ViewModel
             base.Cleanup();
         }
 
+        /// <summary>
+        /// Called by Close Function (X in top right hand corner).  Closes application but confirms with the user first.
+        /// </summary>
+        /// <param name="window">The window object to be closed</param>
         private void CloseWindow(ICloseable window)
         {
             if (window != null)
@@ -281,6 +306,9 @@ namespace Duenna.WPF.ViewModel
 
         }
 
+        /// <summary>
+        /// Connects to Flight Simulator through FSUIPC
+        /// </summary>
         private void ConnectToFS()
         {
             logger.Log("Connecting to Flight Simulator", true);
@@ -303,6 +331,10 @@ namespace Duenna.WPF.ViewModel
             }
         }
 
+        /// <summary>
+        /// Drops the baton after confirming with the user.
+        /// Note: If GroundSpeed is zero no confirmation will be presented.
+        /// </summary>
         private void DropBaton()
         {
             if (monitorData.GroundSpeed == 0 || dialog.ShowMessage("Are you sure you wish to drop the baton?", "FS Duenna", DialogButton.YesNo, DialogIcon.Question) == DialogResult.Yes)
@@ -312,6 +344,14 @@ namespace Duenna.WPF.ViewModel
             }
         }
 
+        /// <summary>
+        /// Gets the airport string used for the Airport Line on the Duenna UI.
+        /// Shows departure airport if baton has been captured.
+        /// </summary>
+        /// <param name="state">The current duenna state (PRE_BATON/ARMED/etc)</param>
+        /// <param name="position">The current position of the aircraft</param>
+        /// <param name="closest">The closest airport to the aircrafts current position</param>
+        /// <returns></returns>
         private string GetAirport(DuennaState state, GeoPosition position, Airport closest)
         {
             if (departureAirport == null && state == DuennaState.BATON_RUNNING)
@@ -323,6 +363,12 @@ namespace Duenna.WPF.ViewModel
             return $"Departed from {departureAirport.ICAO} ({departureAirport.AirportName})";
         }
 
+        /// <summary>
+        /// Populates the main Status text field on the Duenna.
+        /// </summary>
+        /// <param name="flightStatus">The current Flight Status</param>
+        /// <param name="state">The current duenna state</param>
+        /// <returns></returns>
         private string GetStatus(FlightStatus flightStatus, DuennaState state)
         {
             switch (state)
@@ -374,28 +420,11 @@ namespace Duenna.WPF.ViewModel
                     return "NOT CONNECTED";
                     
             }
-            
-
-            //switch (flightStatus)
-            //{
-            //    case FlightStatus.VALID:
-            //        return "FLIGHT VALID";
-            //    case FlightStatus.CAUTION:
-            //        if (state == DuennaState.BATON_ARMED)
-            //            return "BATON ARMED";
-
-            //        return "POSSIBLE VIOLATION";
-            //    case FlightStatus.INVALID:
-            //        return "FLIGHT INVALID";
-            //    case FlightStatus.ABORTED:
-            //        return "FLIGHT ABORTED";
-            //    case FlightStatus.CRASHED:
-            //        return "FLIGHT CRASHED";
-            //    default:
-            //        return "NOT CONNECTED";
-            //}
         }
 
+        /// <summary>
+        /// Updates the flight data section of the Duenna UI.
+        /// </summary>
         private void UpdateFlightData()
         {
             var diff = (DateTime.UtcNow - lastPointUTC).TotalMilliseconds;
@@ -427,6 +456,9 @@ namespace Duenna.WPF.ViewModel
             UpdateDuennaFlightErrors();
         }
 
+        /// <summary>
+        /// Updates the toggle button Enabled state if the duenna state is pre-baton otherwise its just disabled.
+        /// </summary>
         private void UpdateToggleButtons()
         {
             Data.EnabledAutoBaton = monitorData.State == DuennaState.PRE_BATON && monitorData.FlightStatus <= FlightStatus.CAUTION;
@@ -434,6 +466,9 @@ namespace Duenna.WPF.ViewModel
             Data.EnabledAutoPilot = monitorData.State == DuennaState.PRE_BATON && monitorData.FlightStatus <= FlightStatus.CAUTION;
         }
 
+        /// <summary>
+        /// Updates the status of the main buttons on the UI.
+        /// </summary>
         private void UpdateMainButtons()
         {
             switch (monitorData.State)
@@ -482,7 +517,9 @@ namespace Duenna.WPF.ViewModel
             }
         }
 
-
+        /// <summary>
+        /// User has pressed the Reset button and this resets the duenna state back to a pre_baton state and updates the UI
+        /// </summary>
         private void ResetBaton()
         {
             logger.Log("Reset Baton Pressed", true);
@@ -509,6 +546,10 @@ namespace Duenna.WPF.ViewModel
 
         }
 
+        /// <summary>
+        /// Saves the Validation Image to disk
+        /// </summary>
+        /// <param name="validationImage">The validation Image object</param>
         private void SaveGraphicsFile(Image validationImage)
         {
             try
@@ -522,6 +563,10 @@ namespace Duenna.WPF.ViewModel
             }
         }
 
+        /// <summary>
+        /// Saves the validation text output to disk
+        /// </summary>
+        /// <param name="validationText">The validation text output object</param>
         private void SaveTextFile(string validationText)
         {
             try
@@ -540,12 +585,18 @@ namespace Duenna.WPF.ViewModel
             }
         }
 
+        /// <summary>
+        /// Will take the baton when the user presses the Take Baton Button
+        /// </summary>
         private void TakeBaton()
         {
             logger.Log("Take Baton Pressed", true);
             monitor.TakeBaton();
         }
 
+        /// <summary>
+        /// Outputs the Error information on the Status bar as well as in the flight information section.
+        /// </summary>
         private void UpdateDuennaFlightErrors()
         {
             foreach (var item in monitorData.Messages)
@@ -591,13 +642,14 @@ namespace Duenna.WPF.ViewModel
             Data.TextDuennaTooltipMessage = flightErrors.Count == 0 ? null : string.Join(Environment.NewLine, flightErrors).TrimEnd('\n').TrimEnd('\r');
         }
 
+        /// <summary>
+        /// Updates the tracker with the baton/wingman flag.
+        /// </summary>
+        /// <param name="toggle">True / False to toggle the baton/wingman flag on the fs-duenna.com tracker.</param>
         private void BatonWingmanSet(bool toggle)
         {
             fSDuennaComTracker.HasBaton = toggle;
         }
-
-
-
-
+        
     }
 }
