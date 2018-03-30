@@ -2,8 +2,10 @@
 using EW.FlightSimulator.Common.Interfaces;
 using System;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Text;
 
 namespace Duenna.WPF.Services
 {
@@ -30,14 +32,28 @@ namespace Duenna.WPF.Services
 
         public void LogError(Exception exception, [CallerMemberName] string memberName = null)
         {
-            var output = memberName + " : " + exception.Message;
+            var sb = new StringBuilder();
+            sb.Append(memberName);
+            sb.Append($" : Exception - [{exception.GetType().Name}]");
             if (exception.InnerException != null)
-                output += ", Inner Exception : " + exception.InnerException.Message;
-
+                sb.Append($" - Inner Exception - [{exception.GetType().Name}]");
+            sb.AppendLine();
+            sb.AppendLine("\tException Message : " + exception.Message);
+            if (exception.InnerException != null)
+                sb.AppendLine("\tInner Exception Message : " + exception.InnerException.Message);
             if (exception.StackTrace != null)
-                output += Environment.NewLine + exception.StackTrace.Replace(Environment.NewLine, Environment.NewLine + "\t");
+            {
+                sb.AppendLine("----- Exception Stack Trace -----");
+                sb.AppendLine("\t" + exception.StackTrace.Replace(Environment.NewLine, Environment.NewLine + "\t"));
+            }
+            if (exception.InnerException != null && exception.InnerException.StackTrace != null)
+            {
+                sb.AppendLine("----- Inner Exception Stack Trace -----");
+                sb.AppendLine("\t\t" + exception.InnerException.StackTrace.Replace(Environment.NewLine, Environment.NewLine + "\t\t"));
+            }
+            sb.AppendLine(new string('-', 60));
 
-            Log(output);
+            Log(sb.ToString());
         }
 
         public void LogIf(bool condition, string message, bool info = false, [CallerMemberName] string memberName = null)
