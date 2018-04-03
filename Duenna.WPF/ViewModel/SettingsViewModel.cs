@@ -107,10 +107,7 @@ namespace Duenna.WPF.ViewModel
         private readonly FSDuennaComTracker fsDuennaComTracker;
         private ILogger logger = NullLogger.Instance;
 
-        public SettingsViewModel(ISettingsService settings,
-                                 IDialogService ds,
-                                 IOService io, 
-                                 FSDuennaComTracker tracker)
+        public SettingsViewModel(ISettingsService settings, IDialogService ds, IOService io, FSDuennaComTracker tracker)
         {
             settingsService = settings;
             ioService = io;
@@ -292,7 +289,7 @@ namespace Duenna.WPF.ViewModel
         private void OpenNewItemWindow(NewItem newItem)
         {
             var window = new NewItemView();
-            var windowVM = new NewItemViewModel(settingsService, dialog, fsDuennaComTracker);
+            var windowVM = new NewItemViewModel(settingsService, dialog, logger, fsDuennaComTracker);
 
             window.DataContext = windowVM;
 
@@ -314,33 +311,35 @@ namespace Duenna.WPF.ViewModel
             }
             
             window.ShowActivated = true;
-            window.ShowDialog();
+            var result = window.ShowDialog();
 
-            switch (newItem)
+            if (result.HasValue && result.Value)
             {
-                case NewItem.NewUser:
-                    TextUsername = fsDuennaComTracker.Username;
-                    TextPassword = fsDuennaComTracker.Password;
-                    Messenger.Default.Send(new PasswordNotification() { Password = TextPassword });
+                switch (newItem)
+                {
+                    case NewItem.NewUser:
+                        TextUsername = fsDuennaComTracker.Username;
+                        TextPassword = fsDuennaComTracker.Password;
+                        Messenger.Default.Send(new PasswordNotification() { Password = TextPassword });
 
-                    break;
-                case NewItem.NewEvent:
-                    var newEvent = new DuennaEvent()
-                    {
-                        Name = fsDuennaComTracker.EventName,
-                        Hash = fsDuennaComTracker.EventHash,
-                    };
+                        break;
+                    case NewItem.NewEvent:
+                        var newEvent = new DuennaEvent()
+                        {
+                            Name = fsDuennaComTracker.EventName,
+                            Hash = fsDuennaComTracker.EventHash,
+                        };
 
-                    DuennaEvents.Add(newEvent);
-                    SelectedEvent = newEvent;
-                    break;
-                case NewItem.NewTeam:
-                default:
-                    DuennaTeams.Add(fsDuennaComTracker.TeamName);
-                    TextSelectedTeam = fsDuennaComTracker.TeamName;
-                    break;
+                        DuennaEvents.Add(newEvent);
+                        SelectedEvent = newEvent;
+                        break;
+                    case NewItem.NewTeam:
+                    default:
+                        DuennaTeams.Add(fsDuennaComTracker.TeamName);
+                        TextSelectedTeam = fsDuennaComTracker.TeamName;
+                        break;
+                }
             }
-            
         }
 
         private void SetupOutputFolder()

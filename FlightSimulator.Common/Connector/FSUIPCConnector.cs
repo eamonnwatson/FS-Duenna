@@ -433,6 +433,8 @@ namespace EW.FlightSimulator.Common.Connector
         {
             var sw = new Stopwatch();
 
+            Thread.CurrentThread.CurrentCulture = new CultureInfo("en-US");
+
             // Make sure this routine is only ever entered by one thread.  If this routine hasn't completed when it runs again it will be skipped
             // by subsequent threads until this one has completed.
             int sync = Interlocked.CompareExchange(ref syncObject, 1, 0);

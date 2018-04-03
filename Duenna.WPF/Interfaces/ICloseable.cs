@@ -10,4 +10,9 @@
         /// </summary>
         void Close();
     }
+
+    public interface ICloseableAndResult : ICloseable
+    {
+        bool? DialogResult { get; set; }
+    }
 }

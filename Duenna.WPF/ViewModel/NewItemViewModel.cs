@@ -1,5 +1,6 @@
 ﻿using Duenna.WPF.Interfaces;
 using Duenna.WPF.Trackers;
+using EW.FlightSimulator.Common.Interfaces;
 using GalaSoft.MvvmLight;
 using GalaSoft.MvvmLight.CommandWpf;
 using System;
@@ -10,8 +11,8 @@ namespace Duenna.WPF.ViewModel
 {
     public class NewItemViewModel : ViewModelBase
     {
-        public RelayCommand<ICloseable> CloseCommand { get; private set; }
-        public RelayCommand<ICloseable> OKCommand { get; private set; }
+        public RelayCommand<ICloseableAndResult> CloseCommand { get; private set; }
+        public RelayCommand<ICloseableAndResult> OKCommand { get; private set; }
 
         private string textTitle;
         private string textUsername;
@@ -73,24 +74,23 @@ namespace Duenna.WPF.ViewModel
 
         private readonly ISettingsService settingsService;
         private readonly IDialogService dialog;
+        private readonly ILogger logger;
         private readonly FSDuennaComTracker fsDuennaComTracker;
-
-
-        public NewItemViewModel(ISettingsService settings,
-                                 IDialogService ds,
-                                 FSDuennaComTracker tracker)
+        
+        public NewItemViewModel(ISettingsService settings, IDialogService ds, ILogger ls, FSDuennaComTracker tracker)
         {
             settingsService = settings;
             fsDuennaComTracker = tracker;
+            logger = ls;
             dialog = ds;
             
-            CloseCommand = new RelayCommand<ICloseable>(window => window.Close());
-            OKCommand = new RelayCommand<ICloseable>(SaveSettings);
+            CloseCommand = new RelayCommand<ICloseableAndResult>(window => { window.DialogResult = false; window.Close(); });
+            OKCommand = new RelayCommand<ICloseableAndResult>(SaveSettings);
 
             EnabledSaveCancelButtons = true;
         }
 
-        private async void SaveSettings(ICloseable window)
+        private async void SaveSettings(ICloseableAndResult window)
         {
             EnabledSaveCancelButtons = false;
             bool result = false;
@@ -103,7 +103,10 @@ namespace Duenna.WPF.ViewModel
                 result = await SaveNewEvent();
 
             if (result)
+            {
+                window.DialogResult = true;
                 window.Close();
+            }
 
             EnabledSaveCancelButtons = true;
         }
@@ -120,10 +123,19 @@ namespace Duenna.WPF.ViewModel
                 return false;
             }
 
-            var newEvent = await fsDuennaComTracker.CreateEvent(TextNewEvent, false);
+            try
+            {
+                var newEvent = await fsDuennaComTracker.CreateEvent(TextNewEvent, false);
 
-            settingsService.Settings.TrackingEventHash = newEvent.Hash;
-            settingsService.Settings.TrackingEventName = newEvent.Name;
+                settingsService.Settings.TrackingEventHash = newEvent.Hash;
+                settingsService.Settings.TrackingEventName = newEvent.Name;
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex);
+                dialog.ShowError("There was an error creating your event\r\n\r\nError : " + ex.Message, "FS Duenna");
+                return false;
+            }
 
             return true;
         }
@@ -164,10 +176,19 @@ namespace Duenna.WPF.ViewModel
                 return false;
             }
 
-            await fsDuennaComTracker.CreateUser(TextUsername, Password, TextEmail);
+            try
+            {
+                await fsDuennaComTracker.CreateUser(TextUsername, Password, TextEmail);
 
-            settingsService.Settings.TrackingUsername = TextUsername;
-            settingsService.Settings.TrackingPassword = Password;
+                settingsService.Settings.TrackingUsername = TextUsername;
+                settingsService.Settings.TrackingPassword = Password;
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex);
+                dialog.ShowError("There was an error creating your user\r\n\r\nError : " + ex.Message, "FS Duenna");
+                return false;
+            }
 
             return true;
         }

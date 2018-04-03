@@ -78,12 +78,25 @@ namespace Duenna.WPF
                 sim.AttachExporter(export);
             }
 
+            var api = new FSDuennaSoftwareTracker();
+            var currentVersion = Assembly.GetExecutingAssembly().GetName(false).Version;
+
+            try
+            {
+                var ver = api.CheckVersion();
+                if (ver > currentVersion)
+                    MessageBox.Show($"A new version of FS Duenna has been released.\r\n\r\nCurrent Version : {currentVersion}\r\nNew Version : {ver}\r\n\r\nPlease visit http://fsduenna.software to update to the latest version", "FS Duenna", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception)
+            { }
+
             // register default services
             SimpleIoc.Default.Register<ISettingsService>(() => settingsService);
-            SimpleIoc.Default.Register(() => Assembly.GetExecutingAssembly().GetName(false).Version);
+            SimpleIoc.Default.Register(() => currentVersion);
             SimpleIoc.Default.Register<IFlightSimConnector>(() => sim);
             SimpleIoc.Default.Register<IMonitor, EW.Duenna.Monitor>();
             SimpleIoc.Default.Register<FSDuennaComTracker>();
+            SimpleIoc.Default.Register<FSDuennaSoftwareTracker>(() => api);
         }
 
         protected override void OnExit(ExitEventArgs e)

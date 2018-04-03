@@ -8,7 +8,7 @@ namespace Duenna.WPF
     /// <summary>
     /// Interaction logic for NewItemView.xaml
     /// </summary>
-    public partial class NewItemView : Window, ICloseable
+    public partial class NewItemView : Window, ICloseableAndResult
     {
         public NewItemView()
         {
