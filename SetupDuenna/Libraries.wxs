@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+	<Fragment>
+		<ComponentGroup Id="ProductLibraries" Directory="INSTALLFOLDER">
+			<Component Id="MonitorDLL" Guid="2F761B79-FE84-4EFC-907E-3178D5900E9F">
+				<File Source="$(var.Duenna.WPF.TargetDir)DuennaMonitor.dll" />
+			</Component>
+			<Component Id="AirportFinderDLL" Guid="C22B8737-49A4-4C3D-B7FD-9654DBF18B12">
+				<File Source="$(var.Duenna.WPF.TargetDir)FlightSimulator.AirportFinder.dll" />
+			</Component>
+			<Component Id="CommonDLL" Guid="5606E0E1-C481-4256-9BD3-29169715B6B9">
+				<File Source="$(var.Duenna.WPF.TargetDir)FlightSimulator.Common.dll" />
+			</Component>
+			<Component Id="FSUIPCClientDLL" Guid="A6161244-266C-401D-BAAE-92E72FCD37FF">
+				<File Source="$(var.Duenna.WPF.TargetDir)FSUIPCClient.dll" />
+			</Component>
+			<Component Id="MVVMLightDLL1" Guid="51A35F9D-8F39-420B-8E52-C39602F003CC">
+				<File Source="$(var.Duenna.WPF.TargetDir)GalaSoft.MvvmLight.dll" />
+			</Component>
+			<Component Id="MVVMLightDLL2" Guid="0C5DAF39-A4D8-4ADE-ACC7-570B9045BA94">
+				<File Source="$(var.Duenna.WPF.TargetDir)GalaSoft.MvvmLight.Extras.dll" />
+			</Component>
+			<Component Id="MVVMLightDLL3" Guid="906341AE-CD14-46D4-BE1B-6BC0D7553252">
+				<File Source="$(var.Duenna.WPF.TargetDir)GalaSoft.MvvmLight.Platform.dll" />
+			</Component>
+			<Component Id="MicrosoftDLL" Guid="142E63DC-1D78-459C-9CA0-C58BC185DA5D">
+				<File Source="$(var.Duenna.WPF.TargetDir)Microsoft.Practices.ServiceLocation.dll" />
+			</Component>
+			<Component Id="RestSharpDLL" Guid="17B72C4E-080D-481A-A26D-805F888EB2E2">
+				<File Source="$(var.Duenna.WPF.TargetDir)RestSharp.dll" />
+			</Component>
+			<Component Id="SystemVTDLL" Guid="3E93B6ED-5994-4D66-A834-88BBF4B92F57">
+				<File Source="$(var.Duenna.WPF.TargetDir)System.ValueTuple.dll" />
+			</Component>
+			<Component Id="InteractivityDLL" Guid="7DE60B45-C6A3-408E-9376-362B3F853E4B">
+				<File Source="$(var.Duenna.WPF.TargetDir)System.Windows.Interactivity.dll" />
+			</Component>
+		</ComponentGroup>
+	</Fragment>
+</Wix>
