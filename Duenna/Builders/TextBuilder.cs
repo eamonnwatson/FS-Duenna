@@ -37,6 +37,8 @@ namespace EW.Duenna.Builders
             sb.AppendLine($"Flight Log -- from FS-Duenna v" + baton.DuennaVersion.ToString());
 #if BETA
             sb.AppendLine("BETA VERSION");
+#elif
+            sb.AppendLine("RELEASE CANDIDATE VERSION");
 #endif
             sb.AppendLine("-----------------------------------------------------------");
             sb.AppendLine("Please do not change anything below this line.");

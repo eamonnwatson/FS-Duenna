@@ -213,6 +213,8 @@ namespace EW.Duenna.Builders
 
 #if BETA
             graphics.DrawString("BETA", watermarkFont, textFailed, 375, IMAGE_HEIGHT - 35);
+#elif RC
+            graphics.DrawString("RC", watermarkFont, textFailed, 375, IMAGE_HEIGHT - 35);
 #endif 
 
             graphics.TranslateTransform(0, 450);

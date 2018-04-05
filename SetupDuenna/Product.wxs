@@ -19,7 +19,7 @@
     <WixVariable Id="WixUILicenseRtf" Value="license.rtf" />
 
     <Condition Message="This application requires .NET Framework 4.5.2.  Please install the .NET Framework then run this installer again.">
-      <![CDATA[Installed OR NETFRAMEWORK45]]>s
+      <![CDATA[Installed OR NETFRAMEWORK45]]>
     </Condition>
 
     <Condition Message="This application requires Windows 7 or higher">
@@ -51,6 +51,9 @@
                     Advertise="yes" 
                     Icon="MainIcon.ico" />
         </File>
+      </Component>
+      <Component Id="ValidateApplication" Guid="1BD11DAE-981E-41C7-9CEC-47BB62EF2EBF">
+        <File Source="$(var.DuennaValidate.TargetPath)" />
       </Component>
     </ComponentGroup>
     <ComponentGroup Id="ProductDocuments" Directory="DOCUMENTSFOLDER">

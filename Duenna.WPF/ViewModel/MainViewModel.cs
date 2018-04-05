@@ -115,6 +115,8 @@ namespace Duenna.WPF.ViewModel
             Data.TextVersion = $"FS Duenna V{ver.Major}.{ver.Minor}";
 #if BETA
             Data.TextVersion += " BETA";
+#elif RC
+            Data.TextVersion += " RC";
 #endif
             departureAirport = null;
             flightErrors.Clear();

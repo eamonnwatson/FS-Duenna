@@ -22,6 +22,8 @@ namespace Duenna.WPF.ViewModel
             ProgramVersion = $"V{ver}";
 #if BETA
             ProgramVersion += " BETA";
+#elif RC
+            ProgramVersion += " RELEASE CANDIDATE";
 #endif
 
             CloseCommand = new RelayCommand<ICloseable>(window => window.Close());
