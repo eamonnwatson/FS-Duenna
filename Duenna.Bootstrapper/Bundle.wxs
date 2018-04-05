@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi" xmlns:bal="http://schemas.microsoft.com/wix/BalExtension">
-	<Bundle Name="FS Duenna" Version="3.0.2018.0403" Manufacturer="Eamonn Watson" UpgradeCode="187f8f1b-1b9c-4d33-84e2-237620dc8fda">
-		<BootstrapperApplicationRef Id="WixStandardBootstrapperApplication.RtfLargeLicense">
-			<bal:WixStandardBootstrapperApplication LicenseUrl="" ShowVersion="yes" />
+	<Bundle Name="FS Duenna" Version="3.0.2018.0403" Manufacturer="Eamonn Watson" UpgradeCode="187f8f1b-1b9c-4d33-84e2-237620dc8fda"
+					IconSourceFile="C:\Development\Duenna\Duenna.WPF\Duenna.ico">
+		<BootstrapperApplicationRef Id="WixStandardBootstrapperApplication.HyperlinkSidebarLicense">
+			<bal:WixStandardBootstrapperApplication LicenseUrl="https://fsduenna.software/license" ShowVersion="yes" />
 		</BootstrapperApplicationRef>
 			<Chain>
 				<PackageGroupRef Id="NetFx45Web"/>

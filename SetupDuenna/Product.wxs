@@ -28,6 +28,7 @@
 
     <Icon Id="MainIcon.ico" SourceFile="$(var.Duenna.WPF.TargetPath)"/>
     <Property Id="ARPPRODUCTICON" Value="MainIcon.ico" />
+    
   </Product>
 
   <Fragment>
