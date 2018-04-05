@@ -270,7 +270,7 @@ namespace Duenna.WPF.Model
         public bool CheckedAutoBaton
         {
             get { return checkedAutoBaton; }
-            set { CommandTextAutoBaton = value ? "ENABLED" : "DISABLED"; Set(ref checkedAutoBaton, value); }
+            set { CommandTextAutoBaton = value ? "ARMED" : "DISARMED"; Set(ref checkedAutoBaton, value); }
         }
         public bool CheckedAutoPilot
         {
@@ -307,7 +307,7 @@ namespace Duenna.WPF.Model
             TextStatusBarConnection = "NOT CONNECTED";
             TextStatusBarFlightsim = "NONE";
 
-            CommandTextAutoBaton = "DISABLED";
+            CommandTextAutoBaton = "DISARMED";
             CommandTextBatonWingman = "DISABLED";
             CommandTextAutopilot = "DISABLED";
 
