@@ -22,7 +22,7 @@ namespace EW.FlightSimulator.AirportFinder
             Register(typeof(FlightSimulatorX_SE), new Func<AirportEntity, bool>(a => a.InFSX));
             Register(typeof(Prepar3Dv1), new Func<AirportEntity, bool>(a => a.InFSX));
             Register(typeof(Prepar3Dv2), new Func<AirportEntity, bool>(a => a.InP3DV2));
-            Register(typeof(Prepar3Dv3), new Func<AirportEntity, bool>(a => a.InFSX));
+            Register(typeof(Prepar3Dv3), new Func<AirportEntity, bool>(a => a.InP3DV2));
             Register(typeof(Prepar3Dv4), new Func<AirportEntity, bool>(a => a.InP3DV4));
         }
 
