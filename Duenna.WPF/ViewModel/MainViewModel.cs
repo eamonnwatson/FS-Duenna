@@ -187,7 +187,7 @@ namespace Duenna.WPF.ViewModel
                     var returnText = fSDuennaComTracker.UpdateTextOutput(e.ValidationText);
                     SaveTextFile(returnText);
 #pragma warning disable CS4014 // Because this call is not awaited, execution of the current method continues before the call is completed
-                    fSDuennaComTracker.SendTextOutput(returnText);
+                    fSDuennaComTracker.SendTextOutput(returnText.Replace('°','*'));
 #pragma warning restore CS4014 // Because this call is not awaited, execution of the current method continues before the call is completed
                 }
 
