@@ -196,27 +196,35 @@ namespace EW.Duenna
             if (!string.IsNullOrEmpty(validationID))
                 return validationID;
 
-            var sb = new StringBuilder();
-
-            sb.Append(StartLocation.SystemDateTime.ToString("yyyyMMddHHmmss"));
-            sb.Append(EndLocation.SystemDateTime.ToString("yyyyMMddHHmmss"));
-            sb.Append(StartLocation.Airport.ICAO);
-            sb.Append(EndLocation.Airport.ICAO);
-            sb.Append(StartLocation.GrossWeight.TotalKilograms.ToString("N1"));
-            sb.Append(EndLocation.GrossWeight.TotalKilograms.ToString("N1"));
-            sb.Append(StartLocation.Weather);
-            sb.Append(EndLocation.Weather);
-            sb.Append(Aircraft.Name);
-            sb.Append(EnrouteData.FlightDistance.TotalNauticalMiles.ToString("N1"));
-            sb.Append(EnrouteData.FlightTime.ToString("hh\\:mm\\:ss"));
-            sb.Append(FlightStatus);
+            var validationData = GetValidationData();
 
             using (var sha1 = SHA1.Create())
             {
-                validationID = BitConverter.ToString(sha1.ComputeHash(Encoding.UTF8.GetBytes(sb.ToString()))).Replace("-", "").ToLower();
+                validationID = BitConverter.ToString(sha1.ComputeHash(Encoding.UTF8.GetBytes(string.Join("|", validationData.ToArray())))).Replace("-", "").ToLower();
                 return validationID;
             }
             
+        }
+
+        public IEnumerable<string> GetValidationData()
+        {
+            var output = new List<string>
+            {
+                StartLocation.SystemDateTime.ToString("yyyyMMddHHmmss"),
+                EndLocation.SystemDateTime.ToString("yyyyMMddHHmmss"),
+                StartLocation.Airport.ICAO,
+                EndLocation.Airport.ICAO,
+                StartLocation.GrossWeight.TotalKilograms.ToString("N1"),
+                EndLocation.GrossWeight.TotalKilograms.ToString("N1"),
+                StartLocation.Weather.ToString(),
+                EndLocation.Weather.ToString(),
+                Aircraft.Name,
+                EnrouteData.FlightDistance.TotalNauticalMiles.ToString("N1"),
+                EnrouteData.FlightTime.ToString("hh\\:mm\\:ss"),
+                FlightStatus.ToString()
+            };
+
+            return output;
         }
 
         public void StartBaton(FSData data)
