@@ -24,7 +24,7 @@
 				<File Source="$(var.Duenna.WPF.TargetDir)GalaSoft.MvvmLight.Platform.dll" />
 			</Component>
 			<Component Id="MicrosoftDLL" Guid="142E63DC-1D78-459C-9CA0-C58BC185DA5D">
-				<File Source="$(var.Duenna.WPF.TargetDir)Microsoft.Practices.ServiceLocation.dll" />
+				<File Source="$(var.Duenna.WPF.TargetDir)CommonServiceLocator.dll" />
 			</Component>
 			<Component Id="RestSharpDLL" Guid="17B72C4E-080D-481A-A26D-805F888EB2E2">
 				<File Source="$(var.Duenna.WPF.TargetDir)RestSharp.dll" />
