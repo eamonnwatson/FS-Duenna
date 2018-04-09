@@ -17,6 +17,8 @@
 
     <UIRef Id="WixUI_InstallDir" />
     <WixVariable Id="WixUILicenseRtf" Value="license.rtf" />
+    <WixVariable Id="WixUIBannerBmp" Value="wixui_banner.bmp" />
+    <WixVariable Id="WixUIDialogBmp" Value="wixui_bkgd.bmp" />
 
     <Condition Message="This application requires .NET Framework 4.5.2.  Please install the .NET Framework then run this installer again.">
       <![CDATA[Installed OR NETFRAMEWORK45]]>

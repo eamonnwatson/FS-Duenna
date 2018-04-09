@@ -35,6 +35,8 @@
   <ItemGroup>
     <Content Include="FS Duenna.pdf" />
     <Content Include="license.rtf" />
+    <Content Include="wixui_banner.bmp" />
+    <Content Include="wixui_bkgd.bmp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Duenna.WPF\Duenna.WPF.csproj">
