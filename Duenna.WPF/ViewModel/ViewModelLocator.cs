@@ -9,6 +9,7 @@
   DataContext="{Binding Source={StaticResource Locator}, Path=ViewModelName}"
 */
 
+using CommonServiceLocator;
 using Duenna.WPF.Design;
 using Duenna.WPF.Interfaces;
 using Duenna.WPF.Services;
@@ -16,7 +17,6 @@ using EW.Duenna.Interfaces;
 using GalaSoft.MvvmLight;
 using GalaSoft.MvvmLight.Ioc;
 using GalaSoft.MvvmLight.Messaging;
-using Microsoft.Practices.ServiceLocation;
 
 namespace Duenna.WPF.ViewModel
 {

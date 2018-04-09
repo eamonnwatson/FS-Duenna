@@ -1,4 +1,5 @@
-﻿using Duenna.WPF.Interfaces;
+﻿using CommonServiceLocator;
+using Duenna.WPF.Interfaces;
 using Duenna.WPF.Model;
 using Duenna.WPF.Services;
 using Duenna.WPF.Trackers;
@@ -14,7 +15,6 @@ using GalaSoft.MvvmLight;
 using GalaSoft.MvvmLight.CommandWpf;
 using GalaSoft.MvvmLight.Messaging;
 using GalaSoft.MvvmLight.Threading;
-using Microsoft.Practices.ServiceLocation;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
