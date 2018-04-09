@@ -58,6 +58,9 @@
       <Component Id="ValidateApplication" Guid="1BD11DAE-981E-41C7-9CEC-47BB62EF2EBF">
         <File Source="$(var.DuennaValidate.TargetPath)" />
       </Component>
+      <Component Id="ProgramConfig" Guid="9B79AED8-1D71-4F8B-9C76-7072E47C37A4">
+        <File Source="$(var.Duenna.WPF.TargetDir)Duenna.exe.config" />
+      </Component>
     </ComponentGroup>
     <ComponentGroup Id="ProductDocuments" Directory="DOCUMENTSFOLDER">
       <Component Id="MainDocument" Guid="59F9A61E-2A59-44F0-A3F9-ADF4D2A2F603">
