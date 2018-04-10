@@ -74,7 +74,7 @@ namespace EW.Duenna.Builders
             sb.AppendLine("");
             
             sb.AppendLine("Takeoff:");
-            sb.AppendLine($"  System Time UTC :          {OutputDateTime(baton.StartLocation.InternetDateTime, baton.StartLocation.SystemDateTime)}");
+            sb.AppendLine($"  System Time UTC :          {baton.GetStartTime()}");
             sb.AppendLine($"  FS Time UTC :              {baton.StartLocation.FSUTCTime.ToLongString()} UTC");
             sb.AppendLine($"  FS Time Local :            {baton.StartLocation.FSLocalTime.ToLongString()} UTC");
             sb.AppendLine($"  Aircraft gross weight :    {baton.StartLocation.GrossWeight.TotalKilograms:N1} kgs / {baton.StartLocation.GrossWeight.TotalPounds:N1} lbs");
@@ -104,7 +104,7 @@ namespace EW.Duenna.Builders
             sb.AppendLine("");
 
             sb.AppendLine("Landing:");
-            sb.AppendLine($"  System Time UTC :          {OutputDateTime(baton.EndLocation.InternetDateTime, baton.EndLocation.SystemDateTime)}");
+            sb.AppendLine($"  System Time UTC :          {baton.GetEndTime()}");
             sb.AppendLine($"  FS Time UTC :              {baton.EndLocation.FSUTCTime.ToLongString()} UTC");
             sb.AppendLine($"  FS Time Local :            {baton.EndLocation.FSLocalTime.ToLongString()} UTC");
             sb.AppendLine($"  Aircraft gross weight :    {baton.EndLocation.GrossWeight.TotalKilograms:N1} kgs / {baton.EndLocation.GrossWeight.TotalPounds:N1} lbs");
@@ -191,28 +191,28 @@ namespace EW.Duenna.Builders
             return sb.ToString();
         }
 
-        private string OutputDateTime(InternetDateTime iDateTime, DateTime sDateTime)
-        {
-            if (iDateTime.Type == InternetDateTime.DateTimeType.SYSTEM)
-                return iDateTime.NetDateTime.ToLongString() + " UTC (SYSTEM)";
+        //private string OutputDateTime(InternetDateTime iDateTime, DateTime sDateTime)
+        //{
+        //    if (iDateTime.Type == InternetDateTime.DateTimeType.SYSTEM)
+        //        return iDateTime.NetDateTime.ToLongString() + " UTC (SYSTEM)";
 
-            var timeDiff = sDateTime - iDateTime.NetDateTime;
+        //    var timeDiff = sDateTime - iDateTime.NetDateTime;
 
 
-            var sb = new StringBuilder();
-            sb.Append(iDateTime.NetDateTime.ToLongString());
-            sb.Append(" UTC (INTERNET) ");
+        //    var sb = new StringBuilder();
+        //    sb.Append(iDateTime.NetDateTime.ToLongString());
+        //    sb.Append(" UTC (INTERNET) ");
 
-            if (timeDiff.TotalSeconds > 0)
-            {
-                sb.Append(" : SYSTEM ");
-                sb.Append(timeDiff.TotalSeconds.ToString("+#;-#;0"));
-                sb.Append(" SECONDS");
-            }
+        //    if (timeDiff.TotalSeconds > 0)
+        //    {
+        //        sb.Append(" : SYSTEM ");
+        //        sb.Append(timeDiff.TotalSeconds.ToString("+#;-#;0"));
+        //        sb.Append(" SECONDS");
+        //    }
 
-            return sb.ToString();
+        //    return sb.ToString();
 
-        }
+        //}
 
         private string OutputFlightStatus()
         {

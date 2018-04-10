@@ -131,13 +131,13 @@ namespace EW.Duenna.Builders
             baton = batondata;
 
 
-            graphics.DrawString(OutputDateTime(baton.StartLocation.InternetDateTime, baton.StartLocation.SystemDateTime), valueFont, foreground, LEFT_TEXT_VALUES, TOP_HEADER_SECTION_1 + (12 * 1));
+            graphics.DrawString(baton.GetStartTime(true), valueFont, foreground, LEFT_TEXT_VALUES, TOP_HEADER_SECTION_1 + (12 * 1));
             graphics.DrawString(baton.StartLocation.FSLocalTime.ToLongString(), valueFont, foreground, LEFT_TEXT_VALUES, TOP_HEADER_SECTION_1 + (12 * 2));
             graphics.DrawString($"{baton.StartLocation.GrossWeight.TotalKilograms:N1} kgs", valueFont, foreground, LEFT_TEXT_VALUES, TOP_HEADER_SECTION_1 + (12 * 3));
             graphics.DrawString(baton.StartLocation.Position.ToString(true, "s", 1), valueFont, foreground, LEFT_TEXT_VALUES, TOP_HEADER_SECTION_1 + (12 * 4));
             graphics.DrawString($"{baton.StartLocation.Airport.ICAO} - {baton.StartLocation.AirportDistance.TotalNauticalMiles:N1} nm", valueFont, foreground, LEFT_TEXT_VALUES, TOP_HEADER_SECTION_1 + (12 * 5));
 
-            graphics.DrawString(OutputDateTime(baton.EndLocation.InternetDateTime, baton.EndLocation.SystemDateTime), valueFont, foreground, LEFT_TEXT_VALUES, TOP_HEADER_SECTION_2 + (12 * 1));
+            graphics.DrawString(baton.GetEndTime(true), valueFont, foreground, LEFT_TEXT_VALUES, TOP_HEADER_SECTION_2 + (12 * 1));
             graphics.DrawString(baton.EndLocation.FSLocalTime.ToLongString(), valueFont, foreground, LEFT_TEXT_VALUES, TOP_HEADER_SECTION_2 + (12 * 2));
             graphics.DrawString($"{baton.EndLocation.GrossWeight.TotalKilograms:N1} kgs", valueFont, foreground, LEFT_TEXT_VALUES, TOP_HEADER_SECTION_2 + (12 * 3));
             graphics.DrawString(baton.EndLocation.Position.ToString(true, "s", 1), valueFont, foreground, LEFT_TEXT_VALUES, TOP_HEADER_SECTION_2 + (12 * 4));
@@ -157,13 +157,13 @@ namespace EW.Duenna.Builders
             return this;
         }
 
-        private string OutputDateTime(InternetDateTime iDateTime, DateTime sDateTime)
-        {
-            if (iDateTime.Type == InternetDateTime.DateTimeType.INTERNET)
-                return iDateTime.NetDateTime.ToLongString() + " (I)";
-            else
-                return sDateTime.ToLongString() + " (S)";
-        }
+        //private string OutputDateTime(InternetDateTime iDateTime, DateTime sDateTime)
+        //{
+        //    if (iDateTime.Type == InternetDateTime.DateTimeType.INTERNET)
+        //        return iDateTime.NetDateTime.ToLongString() + " (I)";
+        //    else
+        //        return sDateTime.ToLongString() + " (S)";
+        //}
 
         public async Task<Image> BuildAsync()
         {

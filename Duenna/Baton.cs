@@ -191,6 +191,55 @@ namespace EW.Duenna
 
         }
 
+        public string GetStartTime(bool abbr = false)
+            => GetTime("start", abbr);
+
+        public string GetEndTime(bool abbr = false)
+            => GetTime("end", abbr);
+
+        private string GetTime(string time, bool abbr = false)
+        {
+            DateTime fDateTime;
+            TimeSpan diff;
+
+            if (StartLocation.InternetDateTime.Type == InternetDateTime.DateTimeType.INTERNET && 
+                EndLocation.InternetDateTime.Type == InternetDateTime.DateTimeType.INTERNET)
+            {
+                if (time == "start")
+                {
+                    fDateTime = StartLocation.InternetDateTime.NetDateTime;
+                    diff = StartLocation.SystemDateTime - StartLocation.InternetDateTime.NetDateTime;
+                }
+                else
+                {
+                    fDateTime = EndLocation.InternetDateTime.NetDateTime;
+                    diff = EndLocation.SystemDateTime - EndLocation.InternetDateTime.NetDateTime;
+                }
+
+                if (abbr)
+                    return fDateTime.ToLongString() + " (I)";
+                else
+                {
+                    var output = fDateTime.ToLongString() + " UTC (INTERNET)";
+                    if (diff.TotalSeconds > 0)
+                        output += " : SYSTEM " + diff.TotalSeconds.ToString("+#;-#;0") + " SECONDS";
+                    return output;
+                }
+            }
+            else
+            {
+                if (time == "start")
+                    fDateTime = StartLocation.SystemDateTime;
+                else
+                    fDateTime = EndLocation.SystemDateTime;
+
+                if (abbr)
+                    return fDateTime.ToLongString() + " (S)";
+                else
+                    return fDateTime.ToLongString() + " UTC (SYSTEM)";
+            }
+        }
+
         public string GetValidationID()
         {
             if (!string.IsNullOrEmpty(validationID))
