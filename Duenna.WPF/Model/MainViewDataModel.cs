@@ -321,7 +321,6 @@ namespace Duenna.WPF.Model
             DisplayErrorMessage = false;
             DisplaySettingsButton = false;
 
-            StyleTrackerErrorMessage = false;
             StyleFlightStatus = FlightStatus.INVALID;
 
             CheckedAutoBaton = false;
@@ -348,6 +347,7 @@ namespace Duenna.WPF.Model
             TextErrorMessage = string.Empty;
             TextDuennaTooltipMessage = string.Empty;
 
+            StyleTrackerErrorMessage = false;
             DisplayFlightLinkButton = false;
         }
 
