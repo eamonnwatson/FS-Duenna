@@ -181,7 +181,7 @@ namespace EW.Duenna.Builders
 
             sb.AppendLine("@TRACKINGDATA@");
             sb.AppendLine($"This file was created on {DateTime.UtcNow.ToLongString()} UTC");
-            sb.AppendLine($"Created by FS-Duenna - V{baton.DuennaVersion} Copyright (c) 2015-{DateTime.UtcNow.Year} Eamonn Watson. All Rights Reserved. http://fsduenna.software");
+            sb.AppendLine($"Created by FS-Duenna - V{baton.DuennaVersion} Copyright (c) 2015-{DateTime.UtcNow.Year} Eamonn Watson. All Rights Reserved. https://fsduenna.software");
             sb.AppendLine("Original Duenna Written by Johannes Mueller - http://johannesmueller.com/fs/web/duenna/");
             sb.AppendLine("");
             sb.AppendLine("Uses the FSUIPC Client DLL for .NET by Paul Henty");

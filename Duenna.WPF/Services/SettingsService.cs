@@ -51,9 +51,8 @@ namespace Duenna.WPF.Services
             Settings = new SettingsModal()
             {
                 ConnectAutomatically = false,
-                //CustomINILocation = "Automatic",
                 FileOutputLocation = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "FS-Duenna"),
-                VerboseLogging = true,
+                VerboseLogging = false,
             };
         }
     }

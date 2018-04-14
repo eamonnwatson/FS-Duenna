@@ -35,7 +35,7 @@
         <CheckBox Content="" Template="{StaticResource CheckBoxTemplate}" IsChecked="{Binding CheckboxConnectAutomatically}" Grid.Row="1" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="160,32,0,0" />
 
         <TextBlock TextWrapping="Wrap" Text="Verbose Logging" Grid.Row="1" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="234,32,0,0" />
-        <CheckBox Content="" Template="{StaticResource CheckBoxTemplate}" IsChecked="{Binding CheckboxVerboseMode}" IsEnabled="False" Grid.Row="1" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="363,32,0,0" />
+        <CheckBox Content="" Template="{StaticResource CheckBoxTemplate}" IsChecked="{Binding CheckboxVerboseMode}" Grid.Row="1" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="363,32,0,0" />
 
         <TextBlock TextWrapping="Wrap" Text="File Output Location" HorizontalAlignment="Left" VerticalAlignment="Top" Grid.Row="1" Margin="18,59,0,0" />
         <TextBox Height="23" TextWrapping="Wrap" Text="{Binding TextOutputLocation}" Width="253" Style="{StaticResource TextBoxStyle}" VerticalContentAlignment="Center" Grid.Row="1" Margin="160,55,80,195" HorizontalAlignment="Left" />
