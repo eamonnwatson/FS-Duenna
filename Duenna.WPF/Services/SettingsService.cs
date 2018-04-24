@@ -53,6 +53,13 @@ namespace Duenna.WPF.Services
                 ConnectAutomatically = false,
                 FileOutputLocation = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "FS-Duenna"),
                 VerboseLogging = false,
+                EnableFlightTracking = false,
+                PrivateTracking = false,
+                TrackingEventHash = string.Empty,
+                TrackingEventName = string.Empty,
+                TrackingPassword = string.Empty,
+                TrackingTeam = string.Empty,
+                TrackingUsername = string.Empty,
             };
         }
     }

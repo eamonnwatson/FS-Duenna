@@ -240,8 +240,6 @@ namespace Duenna.WPF.ViewModel
                 settingsService.Settings.TrackingUsername = TextUsername;
                 settingsService.Settings.TrackingPassword = TextPassword;
                 settingsService.Settings.TrackingTeam = TextSelectedTeam;
-                settingsService.Settings.TrackingEventHash = SelectedEvent.Hash;
-                settingsService.Settings.TrackingEventName = SelectedEvent.Name;
 
                 fsDuennaComTracker.Username = TextUsername;
                 fsDuennaComTracker.Password = TextPassword;
@@ -249,8 +247,16 @@ namespace Duenna.WPF.ViewModel
                 fsDuennaComTracker.ServerPrivate = CheckboxPrivateTracking;
                 fsDuennaComTracker.TeamName = TextSelectedTeam;
                 fsDuennaComTracker.DuennaVersion = ver;
-                fsDuennaComTracker.EventHash = SelectedEvent.Hash;
-                fsDuennaComTracker.EventName = SelectedEvent.Name;
+
+                if (SelectedEvent != null)
+                {
+                    settingsService.Settings.TrackingEventHash = SelectedEvent.Hash;
+                    settingsService.Settings.TrackingEventName = SelectedEvent.Name;
+
+                    fsDuennaComTracker.EventHash = SelectedEvent.Hash;
+                    fsDuennaComTracker.EventName = SelectedEvent.Name;
+                }
+
             }
 
             if (!settingsService.Settings.FileOutputLocation.Equals(TextOutputLocation, StringComparison.InvariantCultureIgnoreCase))
