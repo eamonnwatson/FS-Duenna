@@ -36,7 +36,7 @@ namespace Duenna.WPF.Services
             sb.Append(memberName);
             sb.Append($" : Exception - [{exception.GetType().Name}]");
             if (exception.InnerException != null)
-                sb.Append($" - Inner Exception - [{exception.GetType().Name}]");
+                sb.Append($" - Inner Exception - [{exception.InnerException.GetType().Name}]");
             sb.AppendLine();
             sb.AppendLine("\tException Message : " + exception.Message);
             if (exception.InnerException != null)
