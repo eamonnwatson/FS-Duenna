@@ -45,6 +45,7 @@ namespace EW.Duenna.States
             new OverspeedRule(),
             new MachRule(),
             new RefuelledRule(),
+            new RunningFSINIValidRule(),
             new SlewRule(),
             new SimRateRule(),
             new TimeChangeRule(),
