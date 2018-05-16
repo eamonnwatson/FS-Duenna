@@ -54,7 +54,7 @@ namespace EW.Duenna.Map
         public IExpectMapZoom SetSize(int height, int width)
         {
             if (height < 0 || height > 480) throw new ArgumentException("Height must be between 0 and 480 pixels", "height");
-            if (width < 0 || width > 640) throw new ArgumentException("Width must be between 0 and 480 pixels", "width");
+            if (width < 0 || width > 640) throw new ArgumentException("Width must be between 0 and 640 pixels", "width");
 
             this.height = height;
             this.width = width;

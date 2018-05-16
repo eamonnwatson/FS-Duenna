@@ -42,9 +42,8 @@ namespace EW.Duenna.Map
 
             return sb.ToString().TrimEnd('|');
         }
-
-
-        private string EncodePolyline()
+        
+        public string EncodePolyline()
         {
             var sb = new StringBuilder();
 
