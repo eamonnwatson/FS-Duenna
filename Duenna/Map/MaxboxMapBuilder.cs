@@ -3,13 +3,14 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
 
 namespace EW.Duenna.Map
 {
-    class MaxboxMapBuilder : IMapBuilder, IExpectMapSize, IExpectMapZoom, IExpectMapCenter, IExpectMapImageFormat, IExpectMapType, IExpectMapMarkers,
+    sealed class MaxboxMapBuilder : IMapBuilder, IExpectMapSize, IExpectMapZoom, IExpectMapCenter, IExpectMapImageFormat, IExpectMapType, IExpectMapMarkers,
         IExpectMapPath, IExpectBuild
     {
         private string url = "https://api.mapbox.com/styles/v1/mapbox/{0}/static/{1}/{2}/{3}?access_token={4}&logo=false";
@@ -24,9 +25,17 @@ namespace EW.Duenna.Map
         private List<Marker> markers;
         private PolyLine path;
 
-        public MaxboxMapBuilder(string api)
+        private MaxboxMapBuilder(string api)
         {
             apiKey = api;
+        }
+
+        public static IMapBuilder CreateBuilder(string api)
+        {
+            if (string.IsNullOrWhiteSpace(api))
+                throw new ArgumentNullException("api", "API Key must be provided");
+
+            return new MaxboxMapBuilder(api);
         }
 
         public IExpectMapSize Initialize()
@@ -174,7 +183,6 @@ namespace EW.Duenna.Map
            
             var center = "auto";
             var size = string.Empty;
-            var format = string.Empty;
             var type = string.Empty;
             var mrkrs = string.Empty;
             var pathStr = string.Empty;
@@ -203,28 +211,25 @@ namespace EW.Duenna.Map
             {
                 string marker = "";
 
-                if (item.Size != MarkerSize.NORMAL)
+                switch (item.Size)
                 {
-                    switch (item.Size)
-                    {
-                        case MarkerSize.TINY:
-                            marker += "pin-s-";
-                            break;
-                        case MarkerSize.MID:
-                            marker += "pin-l-";
-                            break;
-                        case MarkerSize.SMALL:
-                            marker += "pin-m-";
-                            break;
-                        default:
-                            break;
-                    }
+                    case MarkerSize.MID:
+                        marker += "pin-l-";
+                        break;
+                    case MarkerSize.TINY:
+                    case MarkerSize.SMALL:
+                        marker += "pin-m-";
+                        break;
+                    case MarkerSize.NORMAL:
+                    default:
+                        marker += "pin-m-";
+                        break;
                 }
                 
                 if (string.IsNullOrWhiteSpace(item.Label))
                     marker += "airport+";
                 else
-                    marker += item.Label + "+";
+                    marker += item.Label.ToLower() + "+";
                         
 
                 if (item.Color != default(Color))
@@ -243,22 +248,21 @@ namespace EW.Duenna.Map
                 var sb = new StringBuilder();
 
                 sb.Append("path-");
+                sb.Append($"{path.Weight}+");
+                sb.Append(ConvertToHex(path.LineColor) + "-");
+                sb.Append((path.LineColor.A / 255.0).ToString("0.00"));
 
-                if (path.Weight != 5)
-                    sb.Append($"{path.Weight}+");
+                var poly = path.EncodePolyline();
+                poly = WebUtility.UrlEncode(poly);
 
-                if (path.LineColor != default(Color))
-                    sb.Append(ConvertToHexAlpha(path.LineColor) + "+");
-
-                if (path.FillColor != default(Color))
-                    sb.Append(ConvertToHexAlpha(path.FillColor) + "");
-
-                sb.Append($"({path.EncodePolyline()})");
+                sb.Append($"({poly})");
 
                 pathStr = sb.ToString();
+
+                mrkrs += "," + pathStr;
             }
 
-            return string.Format(url, format, mrkrs, center, size, apiKey);
+            return string.Format(url, type, mrkrs, center, size, apiKey);
         }
 
         private string ConvertToHex(Color c)
