@@ -98,5 +98,39 @@ namespace EW.FlightSimulator.Common.Units
         public bool Equals(GeoPosition other) 
             => other != null && Lat.Equals(other.Lat) && Long.Equals(other.Long);
 
+        public static GeoPosition GetCentralGeoPosition(IList<GeoPosition> geoCoordinates)
+        {
+            if (geoCoordinates.Count == 1)
+            {
+                return geoCoordinates.Single();
+            }
+
+            double x = 0;
+            double y = 0;
+            double z = 0;
+
+            foreach (var geoCoordinate in geoCoordinates)
+            {
+                var latitude = geoCoordinate.Lat.DecimalDegrees * Math.PI / 180;
+                var longitude = geoCoordinate.Long.DecimalDegrees * Math.PI / 180;
+
+                x += Math.Cos(latitude) * Math.Cos(longitude);
+                y += Math.Cos(latitude) * Math.Sin(longitude);
+                z += Math.Sin(latitude);
+            }
+
+            var total = geoCoordinates.Count;
+
+            x = x / total;
+            y = y / total;
+            z = z / total;
+
+            var centralLongitude = Math.Atan2(y, x);
+            var centralSquareRoot = Math.Sqrt(x * x + y * y);
+            var centralLatitude = Math.Atan2(z, centralSquareRoot);
+
+            return new GeoPosition(centralLatitude * 180 / Math.PI, centralLongitude * 180 / Math.PI);
+        }
+
     }
 }

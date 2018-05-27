@@ -4,18 +4,18 @@ using System.Threading.Tasks;
 
 namespace EW.Duenna.Interfaces
 {
-    interface IImageBuilder
+    public interface IImageBuilder
     {
         IExpectBatonData Initialize();
         void AttachLogger(ILogger logger);
     }
 
-    interface IExpectBatonData
+    public interface IExpectBatonData
     {
         IExpectImageBuilder AddBatonData(Baton batondata);
     }
     
-    interface IExpectImageBuilder
+    public interface IExpectImageBuilder
     {
         Task<Image> BuildAsync();
         Image Build();

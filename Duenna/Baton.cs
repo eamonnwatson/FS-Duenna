@@ -15,7 +15,7 @@ using System.Threading.Tasks;
 
 namespace EW.Duenna
 {
-    sealed class Baton
+    public sealed class Baton
     {
 
         private IList<Velocity> iasPoints;
@@ -350,7 +350,7 @@ namespace EW.Duenna
 
     }
 
-    class Location
+    public class Location
     {
         public InternetDateTime InternetDateTime { get; set; }
         public DateTime SystemDateTime { get; set; }
@@ -364,7 +364,7 @@ namespace EW.Duenna
         public Distance AirportDistance { get; set; }
     }
 
-    class Sim
+    public class Sim
     {
         public string FSUIPCVersion { get; set; }
         public Version FSUIPCClientVersion { get; set; }
@@ -380,7 +380,7 @@ namespace EW.Duenna
         
     }
 
-    class FlightPoint
+    public class FlightPoint
     {
         public DateTime PointDateTime { get; set; }
         public GeoPosition Position { get; set; }
@@ -406,14 +406,14 @@ namespace EW.Duenna
         }
     }
 
-    class FlightError
+    public class FlightError
     {
         public DateTime ErrorDateTime { get; set; }
         public FlightPoint FlightPoint { get; set; }
         public string ErrorMessage { get; set; }
     }
 
-    class EnrouteData
+    public class EnrouteData
     {
         public double MaxGs { get; set; }
         public double MinGs { get; set; }

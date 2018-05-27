@@ -1,11 +1,11 @@
 ﻿namespace EW.Duenna.Interfaces
 {
-    interface ITextBuilder
+    public interface ITextBuilder
     {
         IExpectTextBuilder AddBatonData(Baton batondata);
     }
 
-    interface IExpectTextBuilder
+    public interface IExpectTextBuilder
     {
         string Build();
     }

@@ -35,6 +35,12 @@
 			<Component Id="InteractivityDLL" Guid="7DE60B45-C6A3-408E-9376-362B3F853E4B">
 				<File Source="$(var.Duenna.WPF.TargetDir)System.Windows.Interactivity.dll" />
 			</Component>
+			<Component Id="UnityContainerDLL" Guid="7A320E4B-686F-42C5-988B-C45F6DDF6FD7">
+				<File Source="$(var.Duenna.WPF.TargetDir)Unity.Container.dll" />
+			</Component>
+			<Component Id="UnityAbstractionsDLL" Guid="686E9DA7-BF69-4521-B1CD-F94345303B91">
+				<File Source="$(var.Duenna.WPF.TargetDir)Unity.Abstractions.dll" />
+			</Component>
 		</ComponentGroup>
 	</Fragment>
 </Wix>

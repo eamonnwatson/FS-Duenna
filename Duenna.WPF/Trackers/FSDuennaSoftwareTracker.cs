@@ -20,10 +20,13 @@ namespace Duenna.WPF.Trackers
             var request = new RestRequest("version.html", Method.GET);
             var response = client.Execute(request);
 
+            var ver = response.Content.Trim(new char[] { '\uFEFF', '\u200B' });
+
             if (response.ErrorException != null)
                 throw response.ErrorException;
 
-           return new Version(response.Content);
+
+           return new Version(ver);
         }
 
 

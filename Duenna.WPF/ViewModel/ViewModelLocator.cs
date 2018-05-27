@@ -31,31 +31,32 @@ namespace Duenna.WPF.ViewModel
     {
         static ViewModelLocator()
         {
-            ServiceLocator.SetLocatorProvider(() => SimpleIoc.Default);
+            //ServiceLocator.SetLocatorProvider(() => SimpleIoc.Default);
 
-            if (ViewModelBase.IsInDesignModeStatic)
-            {
-                
-                if (!SimpleIoc.Default.IsRegistered<IMonitor>())
-                    SimpleIoc.Default.Register<IMonitor, DesignMonitor>();
-                
-                SimpleIoc.Default.Register<IWindowManager, DesignWindowManager>();
-                SimpleIoc.Default.Register<IDialogService, DesignDialogService>();
-                SimpleIoc.Default.Register<IOService, DesignIOService>();
-                SimpleIoc.Default.Register<ISettingsService, DesignSettings>();
-            }
-            else
-            {
-                SimpleIoc.Default.Register<IWindowFactory, WindowFactory>();
-                SimpleIoc.Default.Register<IWindowManager, WindowManager>();
-                SimpleIoc.Default.Register<IDialogService, DialogService>();
-                SimpleIoc.Default.Register<IOService, FileDialogService>();
-            }
+            //if (ViewModelBase.IsInDesignModeStatic)
+            //{
+            //    ServiceLocator.SetLocatorProvider(() => SimpleIoc.Default);
 
-            SimpleIoc.Default.Register<MainViewModel>();
-            SimpleIoc.Default.Register<AboutViewModel>();
-            SimpleIoc.Default.Register<ReviewViewModel>();
-            SimpleIoc.Default.Register<SettingsViewModel>();
+            //    if (!SimpleIoc.Default.IsRegistered<IMonitor>())
+            //        SimpleIoc.Default.Register<IMonitor, DesignMonitor>();
+
+            //    SimpleIoc.Default.Register<IWindowManager, DesignWindowManager>();
+            //    SimpleIoc.Default.Register<IDialogService, DesignDialogService>();
+            //    SimpleIoc.Default.Register<IOService, DesignIOService>();
+            //    SimpleIoc.Default.Register<ISettingsService, DesignSettings>();
+            //}
+            //else
+            //{
+            //    SimpleIoc.Default.Register<IWindowFactory, WindowFactory>();
+            //    SimpleIoc.Default.Register<IWindowManager, WindowManager>();
+            //    SimpleIoc.Default.Register<IDialogService, DialogService>();
+            //    SimpleIoc.Default.Register<IOService, FileDialogService>();
+            //}
+
+            //SimpleIoc.Default.Register<MainViewModel>();
+            //SimpleIoc.Default.Register<AboutViewModel>();
+            //SimpleIoc.Default.Register<ReviewViewModel>();
+            //SimpleIoc.Default.Register<SettingsViewModel>();
         }
 
         /// <summary>
