@@ -11,7 +11,7 @@ using System.Threading;
 
 namespace EW.Duenna.Builders
 {
-    class TextBuilder : ITextBuilder, IExpectTextBuilder
+    public class TextBuilder : ITextBuilder, IExpectTextBuilder
     {
         private Baton baton;
 

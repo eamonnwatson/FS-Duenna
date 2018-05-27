@@ -26,9 +26,7 @@ namespace Duenna.Test
                 .AddPath(TestData.GetPolyLine())
                 .Render();
 
-            var newimage = new Bitmap(output);
-
-            newimage.Save("mapboxtestimage.png", ImageFormat.Png);
+            output.Save("mapboxtestimage.png", ImageFormat.Png);
 
             Assert.IsTrue(output != null);
 

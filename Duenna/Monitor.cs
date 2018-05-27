@@ -30,32 +30,22 @@ namespace EW.Duenna
         private Version version;
         private ILogger logger = NullLogger.Instance;
         private IList<ITracker> trackers = new List<ITracker>();
-        private IReadOnlyList<byte> gk = new List<byte>() { 65, 73, 122, 97, 83, 121, 66, 68, 70, 72, 102, 51, 45, 90, 86, 85, 79, 45, 49, 69, 119, 95, 118, 51, 69, 54, 51, 77, 90, 102, 71, 87, 103, 81, 81, 77, 49, 80, 119 };
 
         public event EventHandler<MonitorEventArgs> DataReceived;
         public event EventHandler<ValidationEventArgs> ValidationReceived;
         public event EventHandler AutoBatonDisarmed;
 
-        public Monitor(IFlightSimConnector sim, Version programVersion)
+        public Monitor(MonitorConfiguration config)
         {
-            version = programVersion;
-            connector = sim;
+            version = config.ApplicationVersion;
+            connector = config.FlightSim;
             connector.SimulatorDataReceived += Sim_SimulatorDataReceived;
             connector.SimulatorError += Sim_SimulatorError;
 
-            var gmapBuilder = GoogleMapBuilder
-                .CreateBuilder(Encoding.ASCII.GetString(gk.ToArray()));
-
-            var tBuilder = TextBuilder
-                .CreateBuilder();
-
-            var iBuilder = ImageBuilder
-                .CreateBuilder(gmapBuilder, Resources.DuennaIcon);
-
-            airportFinder = new AirportFinder();
+            airportFinder = config.AirportFinder;
 
             baton = new Baton(version, airportFinder);
-            duennaConfiguration = new DuennaConfiguration() { AutoBaton = false, TextBuilder = tBuilder, ImageBuilder = iBuilder };
+            duennaConfiguration = new DuennaConfiguration() { AutoBaton = false, TextBuilder = config.TextBuilder, ImageBuilder = config.ImageBuilder };
             stateConstructor = new StateConstructorData()
             {
                 Baton = baton,

@@ -1,59 +1,71 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Threading.Tasks;
 
 namespace EW.Duenna.Map
 {
-    interface IMapBuilder
+    public interface IMapBuilder
     {
-        IExpectMapSize Initialize();
+        void SetOptions(MapOptions options);
+        void SetOptions(Action<MapOptions> configureOptions);
+        Image GetLargeMap();
+        Image GetSmallMap();
+        Task<Image> GetLargeMapAsync();
+        Task<Image> GetSmallMapAsync();
     }
 
-    interface IExpectMapSize
-    {
-        IExpectMapZoom SetSize(int height, int width);
-    }
+    //public interface IMapBuilder
+    //{
+    //    IExpectMapSize Initialize();
+    //}
 
-    interface IExpectMapZoom
-    {
-        IExpectMapCenter SetZoom(int zoom);
-        IExpectMapCenter NoZoom();
-    }
+    //public interface IExpectMapSize
+    //{
+    //    IExpectMapZoom SetSize(int height, int width);
+    //}
 
-    interface IExpectMapCenter
-    {
-        IExpectMapImageFormat SetCenter(double lat, double @long);
-        IExpectMapImageFormat NoCenter();
-    }
+    //public interface IExpectMapZoom
+    //{
+    //    IExpectMapCenter SetZoom(int zoom);
+    //    IExpectMapCenter NoZoom();
+    //}
 
-    interface IExpectMapImageFormat
-    {
-        IExpectMapType SetImageFormat(MapImageFormat format);
-    }
+    //public interface IExpectMapCenter
+    //{
+    //    IExpectMapImageFormat SetCenter(double lat, double @long);
+    //    IExpectMapImageFormat NoCenter();
+    //}
 
-    interface IExpectMapType
-    {
-        IExpectMapMarkers SetMapType(MapType type);
-    }
+    //public interface IExpectMapImageFormat
+    //{
+    //    IExpectMapType SetImageFormat(MapImageFormat format);
+    //}
 
-    interface IExpectMapMarkers
-    {
-        IExpectMapMarkers AddMarker(Marker marker);
-        IExpectMapMarkers AddMarker(MarkerSize size, Color color, string label, double lat, double @long);
-        IExpectMapMarkers AddMarkers(IEnumerable<Marker> markers);
-        IExpectMapPath AddNoMarkers();
-        IExpectMapPath NoMoreMarkers();
-    }
+    //public interface IExpectMapType
+    //{
+    //    IExpectMapMarkers SetMapType(MapType type);
+    //}
 
-    interface IExpectMapPath
-    {
-        IExpectBuild AddPath(PolyLine polyLine);
-        IExpectBuild AddNoPath();
-    }
+    //public interface IExpectMapMarkers
+    //{
+    //    IExpectMapMarkers AddMarker(Marker marker);
+    //    IExpectMapMarkers AddMarker(MarkerSize size, Color color, string label, double lat, double @long);
+    //    IExpectMapMarkers AddMarkers(IEnumerable<Marker> markers);
+    //    IExpectMapPath AddNoMarkers();
+    //    IExpectMapPath NoMoreMarkers();
+    //}
 
-    interface IExpectBuild
-    {
-        Image Render();
-        Task<Image> RenderAsync();
-    }
+    //public interface IExpectMapPath
+    //{
+    //    IExpectBuild AddPath(PolyLine polyLine);
+    //    IExpectBuild AddNoPath();
+    //}
+
+    //public interface IExpectBuild
+    //{
+    //    Image Render();
+    //    Task<Image> RenderAsync();
+    //}
+
 }

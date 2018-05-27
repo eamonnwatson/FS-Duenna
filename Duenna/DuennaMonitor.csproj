@@ -56,7 +56,10 @@
     <Compile Include="Interfaces\IImageBuilder.cs" />
     <Compile Include="Interfaces\ITextBuilder.cs" />
     <Compile Include="Interfaces\ITracker.cs" />
+    <Compile Include="Map\MapBoxBuilder.cs" />
+    <Compile Include="Map\MapOptions.cs" />
     <Compile Include="Map\MaxboxMapBuilder.cs" />
+    <Compile Include="MonitorConfiguration.cs" />
     <Compile Include="Rules\AircraftConfigValidRule.cs" />
     <Compile Include="Rules\AircraftReloadRule.cs" />
     <Compile Include="Rules\AirportNameDisplayRule.cs" />

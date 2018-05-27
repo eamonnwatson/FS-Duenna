@@ -88,8 +88,8 @@
     <Reference Include="GalaSoft.MvvmLight.Platform, Version=5.4.1.0, Culture=neutral, PublicKeyToken=5f873c45e98af8a1, processorArchitecture=MSIL">
       <HintPath>..\packages\MvvmLightLibs.5.4.1\lib\net45\GalaSoft.MvvmLight.Platform.dll</HintPath>
     </Reference>
-    <Reference Include="RestSharp, Version=106.2.1.0, Culture=neutral, PublicKeyToken=598062e77f915f75, processorArchitecture=MSIL">
-      <HintPath>..\packages\RestSharp.106.2.1\lib\net452\RestSharp.dll</HintPath>
+    <Reference Include="RestSharp, Version=106.2.2.0, Culture=neutral, PublicKeyToken=598062e77f915f75, processorArchitecture=MSIL">
+      <HintPath>..\packages\RestSharp.106.2.2\lib\net452\RestSharp.dll</HintPath>
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.Data" />
@@ -110,6 +110,12 @@
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Xaml">
       <RequiredTargetFramework>4.0</RequiredTargetFramework>
+    </Reference>
+    <Reference Include="Unity.Abstractions, Version=3.3.0.0, Culture=neutral, PublicKeyToken=6d32ff45e0ccc69f, processorArchitecture=MSIL">
+      <HintPath>..\packages\Unity.Abstractions.3.3.0\lib\net45\Unity.Abstractions.dll</HintPath>
+    </Reference>
+    <Reference Include="Unity.Container, Version=5.8.6.0, Culture=neutral, PublicKeyToken=489b6accfaf20ef0, processorArchitecture=MSIL">
+      <HintPath>..\packages\Unity.Container.5.8.6\lib\net45\Unity.Container.dll</HintPath>
     </Reference>
     <Reference Include="WindowsBase" />
     <Reference Include="PresentationCore" />
@@ -150,11 +156,13 @@
     <Compile Include="Services\FileDialogService.cs" />
     <Compile Include="Interfaces\ISettingsService.cs" />
     <Compile Include="Services\SettingsService.cs" />
+    <Compile Include="Services\UnityServiceLocator.cs" />
     <Compile Include="Services\WindowFactory.cs" />
     <Compile Include="Services\WindowManager.cs" />
     <Compile Include="SettingsView.xaml.cs">
       <DependentUpon>SettingsView.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Startup.cs" />
     <Compile Include="Trackers\FSDuennaComTracker.cs" />
     <Compile Include="Trackers\FSDuennaSoftwareTracker.cs" />
     <Compile Include="Trackers\TrackerUpload.cs" />
@@ -240,6 +248,10 @@
     <ProjectReference Include="..\Duenna\DuennaMonitor.csproj">
       <Project>{96BDEC40-C928-429A-99C9-696EEDDD8890}</Project>
       <Name>DuennaMonitor</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\FlightSimulator.AirportFinder\FlightSimulator.AirportFinder.csproj">
+      <Project>{AAFEED49-32BC-4E99-AC5B-9884A68939A3}</Project>
+      <Name>FlightSimulator.AirportFinder</Name>
     </ProjectReference>
     <ProjectReference Include="..\FlightSimulator.Common\FlightSimulator.Common.csproj">
       <Project>{D23B32C5-FBC0-4832-AFCF-F2B36B797332}</Project>
