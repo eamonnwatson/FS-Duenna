@@ -150,6 +150,7 @@
     <Compile Include="ReviewWindow.xaml.cs">
       <DependentUpon>ReviewWindow.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Secret.cs" />
     <Compile Include="Services\DialogService.cs" />
     <Compile Include="Converters\StatusToStyleConverter.cs" />
     <Compile Include="Services\DuennaLogger.cs" />

@@ -30,8 +30,6 @@ namespace Duenna.WPF
     {
         public static void Start(string[] args)
         {
-            var gk = new List<byte>() { 65, 73, 122, 97, 83, 121, 66, 68, 70, 72, 102, 51, 45, 90, 86, 85, 79, 45, 49, 69, 119, 95, 118, 51, 69, 54, 51, 77, 90, 102, 71, 87, 103, 81, 81, 77, 49, 80, 119 };
-            var mk = new List<byte>() { 112, 107, 46, 101, 121, 74, 49, 73, 106, 111, 105, 90, 88, 66, 51, 89, 88, 82, 122, 98, 50, 52, 105, 76, 67, 74, 104, 73, 106, 111, 105, 89, 50, 112, 111, 79, 71, 82, 48, 98, 87, 86, 116, 77, 68, 66, 50, 97, 68, 78, 107, 98, 110, 90, 105, 77, 84, 90, 111, 97, 122, 90, 122, 98, 121, 74, 57, 46, 82, 106, 45, 72, 81, 81, 88, 102, 78, 87, 114, 98, 72, 79, 79, 70, 118, 105, 68, 74, 107, 65 };
 
             var uc = new UnityContainer();
             var sim = new FSUIPCConnector();
@@ -40,7 +38,7 @@ namespace Duenna.WPF
             var logger = CreateLoggingService(settings.Settings);
 
             var map = MapBoxBuilder
-                .CreateBuilder(Encoding.ASCII.GetString(mk.ToArray()));
+                .CreateBuilder(Encoding.ASCII.GetString(Secret.MapBoxKey.ToArray()));
 
             var monitorConfig = new MonitorConfiguration()
             {
