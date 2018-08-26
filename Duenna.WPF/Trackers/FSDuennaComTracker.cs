@@ -102,6 +102,8 @@ namespace Duenna.WPF.Trackers
                 var url = SERVER_URL + "DataFlightTrack.php?";
                 url += GetURL(urlParams);
 
+                logger.Log("URL : " + url, true);
+
                 using (var http = new HttpClient())
                 {
                     var retVal = await http.GetStringAsync(url);
@@ -188,6 +190,8 @@ namespace Duenna.WPF.Trackers
 
                 var url = SERVER_URL + "DataFlightStart.php?";
                 url += GetURL(urlParams);
+
+                logger.Log("URL : " + url, true);
 
                 using (var http = new HttpClient())
                 {
@@ -279,6 +283,8 @@ namespace Duenna.WPF.Trackers
 
                 var url = SERVER_URL + "DataFlightStop.php?";
                 url += GetURL(urlParams);
+
+                logger.Log("URL : " + url, true);
 
                 using (var http = new HttpClient())
                 {
@@ -418,6 +424,8 @@ namespace Duenna.WPF.Trackers
             var url = SERVER_URL + "DataUserAdd.php?";
             url += GetURL(urlParams);
 
+            logger.Log("URL : " + url, true);
+
             using (var http = new HttpClient())
             {
                 var retVal = await http.GetStringAsync(url);
@@ -446,6 +454,8 @@ namespace Duenna.WPF.Trackers
 
             var url = SERVER_URL + "DataValidateAll.php?";
             url += GetURL(urlParams);
+
+            logger.Log("URL : " + url, true);
 
             using (var http = new HttpClient())
             {

@@ -40,6 +40,11 @@ namespace EW.FlightSimulator.AirportFinder
             return value;
         }
 
+        /// <summary>
+        /// Registers the type of airport predicate
+        /// </summary>
+        /// <param name="flightSim">Type of flightsim</param>
+        /// <param name="predicate">Function that takes an Airport Entity and returns a boolean</param>
         private void Register(Type flightSim, Func<AirportEntity, bool> predicate)
             => dictionary.Add(flightSim, predicate);
     }

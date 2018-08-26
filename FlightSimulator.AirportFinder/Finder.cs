@@ -192,7 +192,12 @@ namespace EW.FlightSimulator.AirportFinder
                 return closestAirport;
             }
         }
-
+    
+        /// <summary>
+        /// Mapping function that takes an AiportEntity from database file and returns an Airport Object.
+        /// </summary>
+        /// <param name="entity">Airport Entity from database</param>
+        /// <returns>Airport Objects</returns>
         private Airport MapEntity(AirportEntity entity)
         {
             return new Airport()
