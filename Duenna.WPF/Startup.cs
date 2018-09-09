@@ -26,13 +26,21 @@ using Unity.Injection;
 
 namespace Duenna.WPF
 {
+    /// <summary>
+    /// Startup class, sets up all initial objects.
+    /// </summary>
     static class Startup
     {
+        /// <summary>
+        /// Creates IOC Container, sets up all initial objects for Duenna.
+        /// </summary>
+        /// <param name="args">Command Line arguments</param>
         public static void Start(string[] args)
         {
 
             var uc = new UnityContainer();
             var sim = new FSUIPCConnector();
+            var ver = new FSDuennaSoftwareTracker();
 
             var settings = CreateSettingService();
             var logger = CreateLoggingService(settings.Settings);
@@ -50,13 +58,14 @@ namespace Duenna.WPF
             };
             
             CheckForExport(args, sim, settings.Settings);
-            CheckForNewVersion();
+            CheckForNewVersion(ver);
 
 
             //Container Setup
             uc.RegisterInstance<ILogger>(logger);
             uc.RegisterInstance<ISettingsService>(settings);
             uc.RegisterInstance<IFlightSimConnector>(sim);
+            uc.RegisterInstance<IVersionChecker>(ver);
             uc.RegisterInstance<MonitorConfiguration>(monitorConfig);
             uc.RegisterType<IMonitor, Monitor>();
             uc.RegisterType<FSDuennaComTracker>();
@@ -76,14 +85,17 @@ namespace Duenna.WPF
             ServiceLocator.SetLocatorProvider(() => new UnityServiceLocator(uc));
         }
 
-        private static void CheckForNewVersion()
+        /// <summary>
+        /// Will check to see if there is a new version of the software and display a message to user if there is.
+        /// </summary>
+        /// <param name="versionChecker">The Version Checker service to use</param>
+        private static void CheckForNewVersion(IVersionChecker versionChecker)
         {
-            var api = new FSDuennaSoftwareTracker();
             var currentVersion = Assembly.GetExecutingAssembly().GetName(false).Version;
 
             try
             {
-                var ver = api.CheckVersion();
+                var ver = versionChecker.CheckVersion();
                 if (ver > currentVersion)
                     MessageBox.Show($"A new version of FS Duenna has been released.\r\n\r\nCurrent Version : {currentVersion}\r\nNew Version : {ver}\r\n\r\nPlease visit http://fsduenna.software to update to the latest version", "FS Duenna", MessageBoxButton.OK, MessageBoxImage.Information);
             }
@@ -92,6 +104,12 @@ namespace Duenna.WPF
 
         }
 
+        /// <summary>
+        /// Checks to see if user put exportdata as an argument in the command line and will attach a csv exporter to the simulator connector to output the raw data.
+        /// </summary>
+        /// <param name="args">Command Line Arguments</param>
+        /// <param name="sim">Simulator connector object</param>
+        /// <param name="settings">Settings entity</param>
         private static void CheckForExport(string[] args, FSUIPCConnector sim, SettingsModal settings)
         {
             if (args.Contains("exportdata", StringComparer.InvariantCultureIgnoreCase))
@@ -102,6 +120,11 @@ namespace Duenna.WPF
             }
         }
 
+        /// <summary>
+        /// Creates the logger service used for Duenna logging.
+        /// </summary>
+        /// <param name="settings">The Duenna Settings entity</param>
+        /// <returns>Logger Service object</returns>
         private static ILogger CreateLoggingService(SettingsModal settings)
         {
             try
@@ -116,7 +139,12 @@ namespace Duenna.WPF
             }
         }
 
-        private static SettingsService CreateSettingService()
+        /// <summary>
+        /// Creates Settings Service and loads all the program settings from the settings file.  If an error is encountered 
+        /// reading the file the settings will be set to default values.
+        /// </summary>
+        /// <returns>Settings Service object</returns>
+        private static ISettingsService CreateSettingService()
         {
             var settings = new SettingsService();
 

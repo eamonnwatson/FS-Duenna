@@ -22,7 +22,6 @@ namespace EW.FlightSimulator.AirportFinder
         private DateTime lastUpdated = DateTime.MinValue;
         private Airport lastAirport;
         private IFlightSim versionLoaded;
-        private long msLastRun;
         private Dictionary<Airport, Distance> airports;
 
         private const int INTERVAL = 30;
@@ -47,7 +46,7 @@ namespace EW.FlightSimulator.AirportFinder
         /// <summary>
         /// The length of time in milliseconds it took to get the airport on the last run
         /// </summary>
-        public long LastRunTime { get { return msLastRun; } }
+        public long LastRunTime { get; private set; }
 
         /// <summary>
         /// Loads the airports into a local variable
@@ -145,7 +144,7 @@ namespace EW.FlightSimulator.AirportFinder
                     //lastAirport.Distance = position.DistanceTo(lastAirport.Position);
                     //lastAirport.Bearing = position.BearingTo(lastAirport.Position);
                     //lastAirport.DirectionFrom = position.DirectionFrom(lastAirport.Bearing);
-                    msLastRun = sw.ElapsedMilliseconds;
+                    LastRunTime = sw.ElapsedMilliseconds;
                     sw.Stop();
 
                     return lastAirport;
@@ -186,7 +185,7 @@ namespace EW.FlightSimulator.AirportFinder
                 lastAirport = closestAirport;
                 lastUpdated = DateTime.UtcNow;
 
-                msLastRun = sw.ElapsedMilliseconds;
+                LastRunTime = sw.ElapsedMilliseconds;
                 sw.Stop();
 
                 return closestAirport;

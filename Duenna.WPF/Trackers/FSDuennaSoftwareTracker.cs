@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace Duenna.WPF.Trackers
 {
-    class FSDuennaSoftwareTracker : ITracker
+    class FSDuennaSoftwareTracker : ITracker, IVersionChecker
     {
         private const string API_URL = "https://fsduenna.software";
         

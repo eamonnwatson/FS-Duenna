@@ -1,21 +1,12 @@
-﻿using CommonServiceLocator;
-using Duenna.WPF.Interfaces;
-using Duenna.WPF.Services;
-using Duenna.WPF.Trackers;
-using EW.Duenna.Interfaces;
-using EW.FlightSimulator.Common.Connector;
-using EW.FlightSimulator.Common.Export;
-using EW.FlightSimulator.Common.Interfaces;
+﻿using EW.FlightSimulator.Common.Interfaces;
 using GalaSoft.MvvmLight.Ioc;
 using GalaSoft.MvvmLight.Threading;
 using System;
 using System.IO;
-using System.Linq;
 using System.Reflection;
 using System.Threading;
 using System.Windows;
 using System.Windows.Threading;
-using Unity;
 
 namespace Duenna.WPF
 {
@@ -26,10 +17,32 @@ namespace Duenna.WPF
     {
         private Mutex instanceMutex = null;
 
-        protected override void OnStartup(StartupEventArgs e)
+        /// <summary>
+        /// Start point for application
+        /// </summary>
+        static App()
         {
-            base.OnStartup(e);
+            DispatcherHelper.Initialize();
+        }
 
+        /// <summary>
+        /// Constructor for our WPF application.
+        /// </summary>
+        public App()
+        {
+            Startup += App_Startup;
+            Exit += App_Exit;
+        }
+
+        /// <summary>
+        /// Application Startup Event Handler which is called when the application starts.
+        /// Will setup and create initial objects
+        /// </summary>
+        /// <param name="sender">Application object</param>
+        /// <param name="e">Startup Event Arguments</param>
+        private void App_Startup(object sender, StartupEventArgs e)
+        {
+            // Setup the object to prevent more then one instance from being loaded.
             var uniqueName = string.Format("{0}_{1}_{2}", Environment.MachineName, Environment.UserName, Path.GetFileName(Assembly.GetEntryAssembly().GetName().Name));
             instanceMutex = new Mutex(true, uniqueName, out bool createdNew);
             if (!createdNew)
@@ -45,77 +58,26 @@ namespace Duenna.WPF
             DispatcherHelper.UIDispatcher.UnhandledException += UIDispatcher_UnhandledException;
 
             WPF.Startup.Start(Environment.GetCommandLineArgs());
-
-            ////var uc = new UnityContainer();
-            ////ServiceLocator.SetLocatorProvider(() => new UnityServiceLocator(uc));
-
-
-            //// Setup settings service and load settings
-            //var settingsService = new SettingsService();
-            //try
-            //{
-            //    settingsService.LoadSettings();
-            //}
-            //catch (Exception ex)
-            //{
-            //    MessageBox.Show(string.Format("There was an error accessing the program settings. Settings will be reset.\r\n\r\nError : {0}", ex.Message), "FS Duenna Exception", MessageBoxButton.OK, MessageBoxImage.Error);
-            //    settingsService.ResetSettings();
-            //}
-
-            //// setup logger
-            //var logLocation = settingsService.Settings.FileOutputLocation;
-            //try
-            //{
-            //    var logger = new DuennaLogger(logLocation) { Verbose = settingsService.Settings.VerboseLogging };
-            //    SimpleIoc.Default.Register<ILogger>(() => logger);
-            //}
-            //catch (Exception ex)
-            //{
-            //    MessageBox.Show(string.Format("There was an error accessing the program log location.\r\n\r\nError : {0}", ex.Message), "FS Duenna Logger Exception", MessageBoxButton.OK, MessageBoxImage.Error);
-            //    Current.Shutdown();
-            //}
-
-            //// setup sim connector
-            //var sim = new FSUIPCConnector();
-
-            //// check to see if exportdata argument added and if so attach the exporter
-            //var args = Environment.GetCommandLineArgs();
-            //if (args.Contains("exportdata", StringComparer.InvariantCultureIgnoreCase))
-            //{
-            //    MessageBox.Show("Export Data function has been activated.  This will generate a large csv file containing all the FSUIPC output, this file is only written on Duenna Exit, therefore the memory needed for Duenna will expand during use.  Please do not run Duenna in this mode for very long as it may cause performance degradation.  Thank you", "FS Duenna Export Data", MessageBoxButton.OK, MessageBoxImage.Exclamation);
-            //    var export = new FSExport(logLocation);
-            //    sim.AttachExporter(export);
-            //}
-
-            //var api = new FSDuennaSoftwareTracker();
-            //var currentVersion = Assembly.GetExecutingAssembly().GetName(false).Version;
-
-            //try
-            //{
-            //    var ver = api.CheckVersion();
-            //    if (ver > currentVersion)
-            //        MessageBox.Show($"A new version of FS Duenna has been released.\r\n\r\nCurrent Version : {currentVersion}\r\nNew Version : {ver}\r\n\r\nPlease visit http://fsduenna.software to update to the latest version", "FS Duenna", MessageBoxButton.OK, MessageBoxImage.Information);
-            //}
-            //catch (Exception)
-            //{ }
-
-            //// register default services
-            //SimpleIoc.Default.Register<ISettingsService>(() => settingsService);
-            //SimpleIoc.Default.Register(() => currentVersion);
-            //SimpleIoc.Default.Register<IFlightSimConnector>(() => sim);
-            //SimpleIoc.Default.Register<IMonitor, EW.Duenna.Monitor>();
-            //SimpleIoc.Default.Register<FSDuennaComTracker>();
-            //SimpleIoc.Default.Register<FSDuennaSoftwareTracker>(() => api);
         }
 
-        protected override void OnExit(ExitEventArgs e)
+        /// <summary>
+        /// Application Exit Event Handler which is called when the application exits.
+        /// Releases Mutex object to allow this application be run again.
+        /// </summary>
+        /// <param name="sender">Application object</param>
+        /// <param name="e">Exit Event Arguments</param>
+        private void App_Exit(object sender, ExitEventArgs e)
         {
             if (instanceMutex != null)
                 instanceMutex.ReleaseMutex();
-
-            base.OnExit(e);
         }
 
+        /// <summary>
+        /// Dispatched Unhandled Exception Event handler which is called if an exception occures during Dispatched Invoke or BeginInvoke methods.
+        /// Shows the exception to the user, logs it and closes application as the exception is unhandled as the state of the application is unknown.
+        /// </summary>
+        /// <param name="sender">Application object</param>
+        /// <param name="e">Dispatched Unhandled Exception Event Arguments</param>
         private void UIDispatcher_UnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
         {
             var ex = e.Exception;
@@ -125,6 +87,12 @@ namespace Duenna.WPF
             Current.Shutdown();
         }
 
+        /// <summary>
+        /// Unhandled Exception Event handler which is called if an exception occures and is not captured.
+        /// Shows the exception to the user, logs it and closes application as the exception is unhandled as the state of the application is unknown.
+        /// </summary>
+        /// <param name="sender">Application object</param>
+        /// <param name="e">Unhandled Exception Event Arguments</param>
         private void CurrentDomain_UnhandledException(object sender, UnhandledExceptionEventArgs e)
         {
             var ex = e.ExceptionObject as Exception;
@@ -134,6 +102,10 @@ namespace Duenna.WPF
             Current.Shutdown();
         }
 
+        /// <summary>
+        /// Shows a message to the user and logs it to the logger.
+        /// </summary>
+        /// <param name="ex">Exception object to be logged</param>
         private void GlobalExceptionShowException(Exception ex)
         {
             try
@@ -148,13 +120,6 @@ namespace Duenna.WPF
                 MessageBox.Show(string.Format(message, ex.Message, ex.InnerException?.Message), "FS Duenna Unhandled Exception", MessageBoxButton.OK, MessageBoxImage.Error);
             }
             catch (Exception) { }
-        }
-
-
-        static App()
-        {
-            // Start point for application
-            DispatcherHelper.Initialize();
         }
 
     }

@@ -126,7 +126,7 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
-    <Compile Include="AboutView.xaml.cs">
+    <Compile Include="Views\AboutView.xaml.cs">
       <DependentUpon>AboutView.xaml</DependentUpon>
     </Compile>
     <Compile Include="Converters\BoolToStyleConverter.cs" />
@@ -144,10 +144,10 @@
     <Compile Include="Model\MainViewDataModel.cs" />
     <Compile Include="Model\PasswordNotification.cs" />
     <Compile Include="Model\SettingsModal.cs" />
-    <Compile Include="NewItemView.xaml.cs">
+    <Compile Include="Views\NewItemView.xaml.cs">
       <DependentUpon>NewItemView.xaml</DependentUpon>
     </Compile>
-    <Compile Include="ReviewWindow.xaml.cs">
+    <Compile Include="Views\ReviewWindow.xaml.cs">
       <DependentUpon>ReviewWindow.xaml</DependentUpon>
     </Compile>
     <Compile Include="Secret.cs" />
@@ -160,7 +160,7 @@
     <Compile Include="Services\UnityServiceLocator.cs" />
     <Compile Include="Services\WindowFactory.cs" />
     <Compile Include="Services\WindowManager.cs" />
-    <Compile Include="SettingsView.xaml.cs">
+    <Compile Include="Views\SettingsView.xaml.cs">
       <DependentUpon>SettingsView.xaml</DependentUpon>
     </Compile>
     <Compile Include="Startup.cs" />
@@ -173,7 +173,7 @@
     <Compile Include="ViewModel\ReviewViewModel.cs" />
     <Compile Include="ViewModel\SettingsViewModel.cs" />
     <Compile Include="ViewModel\ViewModelLocator.cs" />
-    <Page Include="AboutView.xaml">
+    <Page Include="Views\AboutView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -181,7 +181,7 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="MainWindow.xaml">
+    <Page Include="Views\MainWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
@@ -189,19 +189,19 @@
       <DependentUpon>App.xaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="MainWindow.xaml.cs">
+    <Compile Include="Views\MainWindow.xaml.cs">
       <DependentUpon>MainWindow.xaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
-    <Page Include="NewItemView.xaml">
+    <Page Include="Views\NewItemView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="ReviewWindow.xaml">
+    <Page Include="Views\ReviewWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="SettingsView.xaml">
+    <Page Include="Views\SettingsView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
