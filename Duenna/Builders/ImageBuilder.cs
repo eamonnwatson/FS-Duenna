@@ -15,7 +15,7 @@ using System.Threading.Tasks;
 
 namespace EW.Duenna.Builders
 {
-    public sealed class ImageBuilder : IImageBuilder, IExpectBatonData, IExpectImageBuilder
+    public sealed class ImageBuilder : IImageBuilder
     {
         private const int IMAGE_WIDTH = 500;
         private const int IMAGE_HEIGHT = 450;
@@ -60,6 +60,7 @@ namespace EW.Duenna.Builders
         {
             mapBuilder = map;
             this.watermark = watermark;
+            Initialize();
         }
 
         private void AddWatermarkImage(Image watermark)
@@ -81,7 +82,7 @@ namespace EW.Duenna.Builders
             return new ImageBuilder(map, watermarkImage);
         }
 
-        public IExpectBatonData Initialize()
+        private void Initialize()
         {
             largeMap = Resources.staticmap;
             smallMap = null;
@@ -124,10 +125,9 @@ namespace EW.Duenna.Builders
 
             graphics.DrawString("Validation:", valueFont, foreground, LEFT_TEXT_HEADINGS, TOP_HEADER_SECTION_2 + (12 * 7));
   
-            return this;
         }
 
-        public IExpectImageBuilder AddBatonData(Baton batondata)
+        private void AddBatonData(Baton batondata)
         {
             Thread.CurrentThread.CurrentCulture = new CultureInfo("en-US");
 
@@ -160,18 +160,9 @@ namespace EW.Duenna.Builders
             graphics.DrawString($"{baton.GetBatonTime("hh\\:mm\\:ss", true)}", valueFont, foreground, RIGHT_TEXT_VALUES, TOP_HEADER_SECTION_2 + (12 * 3));
             graphics.DrawString($"{baton.GetValidationID()}", valueFont, foreground, LEFT_TEXT_VALUES, TOP_HEADER_SECTION_2 + (12 * 7));
 
-            return this;
         }
 
-        //private string OutputDateTime(InternetDateTime iDateTime, DateTime sDateTime)
-        //{
-        //    if (iDateTime.Type == InternetDateTime.DateTimeType.INTERNET)
-        //        return iDateTime.NetDateTime.ToLongString() + " (I)";
-        //    else
-        //        return sDateTime.ToLongString() + " (S)";
-        //}
-
-        public async Task<Image> BuildAsync()
+        public async Task<Image> BuildAsync(Baton batondata)
         {
             Thread.CurrentThread.CurrentCulture = new CultureInfo("en-US");
 
@@ -236,97 +227,13 @@ namespace EW.Duenna.Builders
             return outputImage;
         }
 
-        public Image Build()
-            => BuildAsync().Result;
+        public void AttachLogger(ILogger logger)
+        {
+            this.logger = logger;
+        }
 
-        //private async Task GetGoogleImages()
-        //{
-        //    var path = new PolyLine()
-        //    {
-        //        EncodePoints = true,
-        //        LineColor = Color.FromArgb(128,0,255,255),
-        //        Geodesic = true,
-        //        Weight = 5
-        //    };
-
-        //    foreach (var item in baton.FlightPoints)
-        //    {
-        //        path.AddPoint(item.Position.Lat.DecimalDegrees, item.Position.Long.DecimalDegrees);
-        //    }
-
-        //    largeMap = await mapBuilder
-        //        .Initialize()
-        //        .SetSize(250, 496)
-        //        .NoZoom()
-        //        .NoCenter()
-        //        .SetImageFormat(MapImageFormat.PNG32)
-        //        .SetMapType(MapType.HYBRID)
-        //        .AddMarker(MarkerSize.NORMAL, Color.Green, "A", baton.StartLocation.Position.Lat.DecimalDegrees, baton.StartLocation.Position.Long.DecimalDegrees)
-        //        .AddMarker(MarkerSize.NORMAL, Color.Red, "B", baton.EndLocation.Position.Lat.DecimalDegrees, baton.EndLocation.Position.Long.DecimalDegrees)
-        //        .NoMoreMarkers()
-        //        .AddPath(path)
-        //        .RenderAsync();
-
-        //    smallMap = await mapBuilder
-        //        .Initialize()
-        //        .SetSize(80, 80)
-        //        .SetZoom(0)
-        //        .NoCenter()
-        //        .SetImageFormat(MapImageFormat.PNG32)
-        //        .SetMapType(MapType.TERRAIN)
-        //        .AddMarker(MarkerSize.TINY, Color.Green, string.Empty, baton.StartLocation.Position.Lat.DecimalDegrees, baton.StartLocation.Position.Long.DecimalDegrees)
-        //        .AddMarker(MarkerSize.TINY, Color.Red, string.Empty, baton.EndLocation.Position.Lat.DecimalDegrees, baton.EndLocation.Position.Long.DecimalDegrees)
-        //        .NoMoreMarkers()
-        //        .AddNoPath()
-        //        .RenderAsync();
-
-        //}
-
-        //private async Task GetMapBoxImages()
-        //{
-        //    var path = new PolyLine()
-        //    {
-        //        EncodePoints = true,
-        //        LineColor = Color.FromArgb(128, 0, 255, 255),
-        //        Geodesic = true,
-        //        Weight = 5
-        //    };
-
-        //    foreach (var item in baton.FlightPoints)
-        //    {
-        //        path.AddPoint(item.Position.Lat.DecimalDegrees, item.Position.Long.DecimalDegrees);
-        //    }
-
-        //    largeMap = await mapBuilder
-        //        .Initialize()
-        //        .SetSize(250, 496)
-        //        .NoZoom()
-        //        .NoCenter()
-        //        .SetImageFormat(MapImageFormat.PNG32)
-        //        .SetMapType(MapType.HYBRID)
-        //        .AddMarker(MarkerSize.NORMAL, Color.FromArgb(255,0,255,128), "airport", baton.StartLocation.Position.Lat.DecimalDegrees, baton.StartLocation.Position.Long.DecimalDegrees)
-        //        .AddMarker(MarkerSize.NORMAL, Color.Red, "airport", baton.EndLocation.Position.Lat.DecimalDegrees, baton.EndLocation.Position.Long.DecimalDegrees)
-        //        .NoMoreMarkers()
-        //        .AddPath(path)
-        //        .RenderAsync();
-
-        //    var centerImage = GeoPosition.GetCentralGeoPosition(new List<GeoPosition>() { baton.StartLocation.Position, baton.EndLocation.Position });
-
-        //    smallMap = await mapBuilder
-        //        .Initialize()
-        //        .SetSize(80, 80)
-        //        .SetZoom(0)
-        //        .SetCenter(centerImage.Lat.DecimalDegrees, centerImage.Long.DecimalDegrees)
-        //        .SetImageFormat(MapImageFormat.PNG32)
-        //        .SetMapType(MapType.TERRAIN)
-        //        .AddMarker(MarkerSize.TINY, Color.FromArgb(255, 0, 255, 128), "a", baton.StartLocation.Position.Lat.DecimalDegrees, baton.StartLocation.Position.Long.DecimalDegrees)
-        //        .AddMarker(MarkerSize.TINY, Color.Red, "b", baton.EndLocation.Position.Lat.DecimalDegrees, baton.EndLocation.Position.Long.DecimalDegrees)
-        //        .NoMoreMarkers()
-        //        .AddNoPath()
-        //        .RenderAsync();
-
-
-        //}
+        public Image Build(Baton batondata)
+            => BuildAsync(batondata).Result;
 
         private async Task GetMapImages()
         {
@@ -341,9 +248,5 @@ namespace EW.Duenna.Builders
             smallMap = await mapBuilder.GetSmallMapAsync();
         }
 
-        public void AttachLogger(ILogger logger)
-        {
-            this.logger = logger;
-        }
     }
 }

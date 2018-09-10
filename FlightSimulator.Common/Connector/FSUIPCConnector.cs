@@ -531,8 +531,8 @@ namespace EW.FlightSimulator.Common.Connector
             {
                 FSUIPCConnection.Process("~monitor");
                 payload.RefreshData();
-                dtZulu = FSUIPCConnection.UTCDateTime; //fsVersion.GetDateTime(ofzuluYear.Value, ofzuluMonth.Value, ofzuluDay.Value, ofZuluHour.Value, ofZuluMinute.Value, ofSecond.Value, ofdayOfYear.Value);
-                dtLocal = FSUIPCConnection.LocalDateTime; //dtZulu.AddMinutes(-oftimeOffset.Value);
+                dtZulu = FSUIPCConnection.UTCDateTime; 
+                dtLocal = FSUIPCConnection.LocalDateTime; 
             }
             catch (Exception ex)
             {

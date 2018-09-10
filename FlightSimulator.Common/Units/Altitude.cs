@@ -9,7 +9,6 @@ namespace EW.FlightSimulator.Common.Units
     /// <summary>
     /// Altitude Value Type
     /// </summary>
-
     public struct Altitude : IEquatable<Altitude>
     {
         // conversion constants

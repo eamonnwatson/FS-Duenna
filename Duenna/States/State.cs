@@ -110,14 +110,9 @@ namespace EW.Duenna.States
 
             try
             {
-                text = configuration.TextBuilder
-                                            .AddBatonData(baton)
-                                            .Build();
+                text = configuration.TextBuilder.Build(baton);
 
-                image = await configuration.ImageBuilder
-                                                    .Initialize()
-                                                    .AddBatonData(baton)
-                                                    .BuildAsync();
+                image = await configuration.ImageBuilder.BuildAsync(baton);
             }
             catch (Exception ex)
             {

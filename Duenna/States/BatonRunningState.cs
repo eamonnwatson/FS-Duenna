@@ -36,7 +36,7 @@ namespace EW.Duenna.States
 
         private FlightStateCheck stateCheck;
         
-        private IRule[] rules = new IRule[]
+        private readonly IRule[] rules = new IRule[]
         {
             new AircraftReloadRule(),
             new AircraftChangedRule(),

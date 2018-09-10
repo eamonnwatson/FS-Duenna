@@ -1,5 +1,6 @@
 ﻿using EW.Duenna.Enums;
 using EW.Duenna.Interfaces;
+using EW.Duenna.Util;
 using EW.FlightSimulator.Common;
 using System;
 using System.Collections.Generic;
@@ -11,7 +12,7 @@ using System.Threading;
 
 namespace EW.Duenna.Builders
 {
-    public class TextBuilder : ITextBuilder, IExpectTextBuilder
+    public class TextBuilder : ITextBuilder
     {
         private Baton baton;
 
@@ -22,15 +23,11 @@ namespace EW.Duenna.Builders
             return new TextBuilder();
         }
 
-        public IExpectTextBuilder AddBatonData(Baton batondata)
-        {
-            baton = batondata;
-            return this;
-        }
-
-        public string Build()
+        public string Build(Baton batondata)
         {
             Thread.CurrentThread.CurrentCulture = new CultureInfo("en-US");
+
+            baton = batondata;
 
             var sb = new StringBuilder();
 
@@ -169,13 +166,7 @@ namespace EW.Duenna.Builders
 
             sb.Append("[/CERTIFY][CERTIFY-ID]");
 
-            var certifyText = sb.ToString().Substring(sb.ToString().IndexOf("[CERTIFY]") + 9);
-            certifyText = certifyText.Substring(0, certifyText.IndexOf("[/CERTIFY]"));
-
-            using (var sha1 = SHA1.Create())
-            {
-                sb.Append(BitConverter.ToString(sha1.ComputeHash(Encoding.UTF8.GetBytes(certifyText))).Replace("-", "").ToLower());
-            }
+            sb.Append(TextCertifier.CertifyTextFile(sb.ToString()));
 
             sb.AppendLine("[/CERTIFY-ID]");
 
@@ -190,29 +181,6 @@ namespace EW.Duenna.Builders
 
             return sb.ToString();
         }
-
-        //private string OutputDateTime(InternetDateTime iDateTime, DateTime sDateTime)
-        //{
-        //    if (iDateTime.Type == InternetDateTime.DateTimeType.SYSTEM)
-        //        return iDateTime.NetDateTime.ToLongString() + " UTC (SYSTEM)";
-
-        //    var timeDiff = sDateTime - iDateTime.NetDateTime;
-
-
-        //    var sb = new StringBuilder();
-        //    sb.Append(iDateTime.NetDateTime.ToLongString());
-        //    sb.Append(" UTC (INTERNET) ");
-
-        //    if (timeDiff.TotalSeconds > 0)
-        //    {
-        //        sb.Append(" : SYSTEM ");
-        //        sb.Append(timeDiff.TotalSeconds.ToString("+#;-#;0"));
-        //        sb.Append(" SECONDS");
-        //    }
-
-        //    return sb.ToString();
-
-        //}
 
         private string OutputFlightStatus()
         {
@@ -246,64 +214,6 @@ namespace EW.Duenna.Builders
             return $"{item.ErrorDateTime.ToLongString(),-19}; {item.FlightPoint.Position.Lat,-16}; {item.FlightPoint.Position.Long,-17}; {item.FlightPoint.Altitude.TotalFeet,8:N1}; " +
                         $"{item.FlightPoint.GS.TotalKnots,7:N1}; {item.ErrorMessage}";
         }
-
-        //private string OutputSimConfigDifferences()
-        //{
-        //    var sb = new StringBuilder();
-        //    sb.AppendLine("");
-        //    sb.AppendLine("Simulator File Changes");
-
-        //    var diff = baton.SimConfigDiff;
-        //    var old = baton.StartingSimConfig.Split('\n');
-        //    var @new = baton.EndingSimConfig.Split('\n');
-
-        //    for (int i = 0; i < diff.Length; i++)
-        //    {
-        //        var item = diff[i];
-        //        for (int x = 0; x < item.deletedA; x++)
-        //        {
-        //            sb.AppendLine("REMOVED  : " + old[item.StartA + x].Replace('\r', '\0'));
-        //        }
-
-        //        for (int x = item.StartB; x < item.StartB + item.insertedB; x++)
-        //        {
-        //            sb.AppendLine("INSERTED : " + @new[x].Replace('\r', '\0'));
-        //        }
-        //        sb.AppendLine("----------------------------------------------------");
-        //    }
-
-        //    return sb.ToString();
-
-        //}
-
-        //private string OutputAirConfigDifferences()
-        //{
-        //    var sb = new StringBuilder();
-        //    sb.AppendLine("");
-        //    sb.AppendLine("Aircraft.CFG File Changes");
-
-        //    var diff = baton.SimConfigDiff;
-        //    var old = baton.StartingAircraftConfig.Split('\n');
-        //    var @new = baton.EndingAircraftConfig.Split('\n');
-
-        //    for (int i = 0; i < diff.Length; i++)
-        //    {
-        //        var item = diff[i];
-        //        for (int x = 0; x < item.deletedA; x++)
-        //        {
-        //            sb.AppendLine("REMOVED  : " + old[item.StartA + x].Replace('\r', '\0'));
-        //        }
-
-        //        for (int x = item.StartB; x < item.StartB + item.insertedB; x++)
-        //        {
-        //            sb.AppendLine("INSERTED : " + @new[x].Replace('\r', '\0'));
-        //        }
-        //        sb.AppendLine("----------------------------------------------------");
-        //    }
-
-        //    return sb.ToString();
-
-        //}
 
     }
 }

@@ -2,11 +2,6 @@
 {
     public interface ITextBuilder
     {
-        IExpectTextBuilder AddBatonData(Baton batondata);
-    }
-
-    public interface IExpectTextBuilder
-    {
-        string Build();
+        string Build(Baton batondata);
     }
 }

@@ -47,5 +47,11 @@
   <ItemGroup>
     <None Include="App.config" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Duenna\DuennaMonitor.csproj">
+      <Project>{96bdec40-c928-429a-99c9-696eeddd8890}</Project>
+      <Name>DuennaMonitor</Name>
+    </ProjectReference>
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

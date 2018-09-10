@@ -1,4 +1,5 @@
-﻿using System;
+﻿using EW.Duenna.Util;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -51,13 +52,14 @@ namespace DuennaValidate
                 return;
             }
 
-            var certifyText = contents.Substring(contents.IndexOf("[CERTIFY]") + 9);
-            certifyText = certifyText.Substring(0, certifyText.IndexOf("[/CERTIFY]"));
+            //var certifyText = contents.Substring(contents.IndexOf("[CERTIFY]") + 9);
+            //certifyText = certifyText.Substring(0, certifyText.IndexOf("[/CERTIFY]"));
 
             var certification = contents.Substring(contents.IndexOf("[CERTIFY-ID]") + 12);
             certification = certification.Substring(0, certification.IndexOf("[/CERTIFY-ID]"));
 
-            var newCert = GetCert(certifyText);
+            //var newCert = GetCert(certifyText);
+            var newCert = TextCertifier.CertifyTextFile(contents);
 
             Console.WriteLine($"Check Validation on {filename}");
             Console.Write($"Validation ID - {certification} - [");
@@ -83,13 +85,13 @@ namespace DuennaValidate
             Console.WriteLine("Usage - DuennaValidate.exe [FileToValidate]");
         }
 
-        static string GetCert(string certText)
-        {
-            using (var sha1 = SHA1.Create())
-            {
-                var newCert = BitConverter.ToString(sha1.ComputeHash(Encoding.UTF8.GetBytes(certText))).Replace("-", "").ToLower();
-                return newCert;
-            }
-        }
+        //static string GetCert(string certText)
+        //{
+        //    using (var sha1 = SHA1.Create())
+        //    {
+        //        var newCert = BitConverter.ToString(sha1.ComputeHash(Encoding.UTF8.GetBytes(certText))).Replace("-", "").ToLower();
+        //        return newCert;
+        //    }
+        //}
     }
 }
