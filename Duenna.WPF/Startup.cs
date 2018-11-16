@@ -45,8 +45,11 @@ namespace Duenna.WPF
             var settings = CreateSettingService();
             var logger = CreateLoggingService(settings.Settings);
 
+            // Secret file which is not included in Repo..
+            ISecret secret = new Secret();
+
             var map = MapBoxBuilder
-                .CreateBuilder(Encoding.ASCII.GetString(Secret.MapBoxKey.ToArray()));
+                .CreateBuilder(Encoding.ASCII.GetString(secret.MapBoxKey.ToArray()));
 
             var monitorConfig = new MonitorConfiguration()
             {
