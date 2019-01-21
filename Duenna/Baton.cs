@@ -50,6 +50,8 @@ namespace EW.Duenna
         public Location EndLocation { get; private set; }
         public EnrouteData EnrouteData { get; private set; }
 
+        public Action SetupTracker { get; internal set; }
+
         public Baton(Version version, AirportFinder finder)
         {
             DuennaVersion = version;
@@ -279,6 +281,8 @@ namespace EW.Duenna
         public void StartBaton(FSData data)
         {
             var airport = airportFinder.FindClosestAirport(data.Aircraft.Position, data.Simulator.SimulatorVersion, true);
+
+            SetupTracker();
 
             trackers.ForEach(a => a.StartTrackingAsync(data, airport));
 

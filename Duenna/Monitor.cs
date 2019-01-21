@@ -73,6 +73,11 @@ namespace EW.Duenna
             stateConstructor.Logger = logger;
         }
 
+        public void AddDelegate(Action delegateMethod)
+        {
+            baton.SetupTracker = delegateMethod;
+        }
+
         public void DropBaton()
             => state.Stop();
 

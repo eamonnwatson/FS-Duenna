@@ -62,5 +62,10 @@ namespace Duenna.WPF.Design
         {
             
         }
+
+        public void AddDelegate(Action delegateMethod)
+        {
+            
+        }
     }
 }

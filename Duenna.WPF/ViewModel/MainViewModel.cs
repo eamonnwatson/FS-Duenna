@@ -47,6 +47,7 @@ namespace Duenna.WPF.ViewModel
         private readonly IWindowManager windowmanager;
         private readonly ISettingsService settingsService;
         private readonly FSDuennaComTracker fSDuennaComTracker;
+        private readonly FSDuennaSoftwareTracker fSDuennaSoftwareTracker;
 
         private Airport departureAirport;
         private DateTime lastPointUTC;
@@ -66,7 +67,8 @@ namespace Duenna.WPF.ViewModel
                              IDialogService ds, 
                              IWindowManager wm, 
                              ISettingsService settingsService,
-                             FSDuennaComTracker tracker)
+                             FSDuennaComTracker tracker,
+                             FSDuennaSoftwareTracker secondTracker)
         {
             monitor = inMonitor;
             dialog = ds;
@@ -74,6 +76,7 @@ namespace Duenna.WPF.ViewModel
             this.settingsService = settingsService;
             fileLocation = this.settingsService.Settings.FileOutputLocation;
             fSDuennaComTracker = tracker;
+            fSDuennaSoftwareTracker = secondTracker;
             Data = new MainViewDataModel();
             Commands = new MainViewCommandModel();
 
@@ -96,6 +99,7 @@ namespace Duenna.WPF.ViewModel
 
             // Setup tracker
             monitor.AddTracker(fSDuennaComTracker);
+            monitor.AddTracker(fSDuennaSoftwareTracker);
             fSDuennaComTracker.DuennaVersion = ver;
             fSDuennaComTracker.EventHash = settingsService.Settings.TrackingEventHash;
             fSDuennaComTracker.EventName = settingsService.Settings.TrackingEventName;
@@ -105,12 +109,14 @@ namespace Duenna.WPF.ViewModel
             fSDuennaComTracker.TrackingEnabled = settingsService.Settings.EnableFlightTracking;
             fSDuennaComTracker.Username = settingsService.Settings.TrackingUsername;
             fSDuennaComTracker.AddLogger(logger);
+            fSDuennaSoftwareTracker.AddLogger(logger);
 
             // Setup events
             monitor.DataReceived += Monitor_DataReceived;
             monitor.ValidationReceived += Monitor_ValidationReceived;
             monitor.AutoBatonDisarmed += Monitor_AutoBatonDisarmed;
-
+            monitor.AddDelegate(SetupFSDuennaSoftwareTracker);
+            
             // Set Title
             Data.TextVersion = $"FS Duenna V{ver.Major}.{ver.Minor}";
 #if BETA
@@ -131,6 +137,15 @@ namespace Duenna.WPF.ViewModel
                 Data.DisplayConnectButton = true;
 
         }
+
+        private void SetupFSDuennaSoftwareTracker()
+        {
+            fSDuennaSoftwareTracker.EventName = fSDuennaComTracker.EventName;
+            fSDuennaSoftwareTracker.HasBaton = fSDuennaComTracker.HasBaton;
+            fSDuennaSoftwareTracker.TeamName = fSDuennaComTracker.TeamName;
+            fSDuennaSoftwareTracker.Username = fSDuennaComTracker.Username;
+        }
+
 
         /// <summary>
         /// Sets up the command objects to react to button presses

@@ -9,6 +9,7 @@ namespace EW.Duenna.Interfaces
         event EventHandler<ValidationEventArgs> ValidationReceived;
         event EventHandler AutoBatonDisarmed;
 
+        void AddDelegate(Action delegateMethod);
         void AddTracker(ITracker tracker);
         void AttachLogger(ILogger logger);
         void DropBaton();

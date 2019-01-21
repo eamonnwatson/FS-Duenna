@@ -166,6 +166,8 @@ namespace EW.Duenna.Builders
         {
             Thread.CurrentThread.CurrentCulture = new CultureInfo("en-US");
 
+            AddBatonData(batondata);
+
             try
             {
                 //await GetGoogleImages();
@@ -175,6 +177,9 @@ namespace EW.Duenna.Builders
             {
                 logger.LogError(ex);
             }
+
+            if (largeMap == null)
+                largeMap = Resources.staticmap;
 
             graphics.DrawImage(largeMap, 2, 2);
 

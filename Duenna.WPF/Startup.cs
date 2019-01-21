@@ -70,6 +70,7 @@ namespace Duenna.WPF
             uc.RegisterInstance<IFlightSimConnector>(sim);
             uc.RegisterInstance<IVersionChecker>(ver);
             uc.RegisterInstance<MonitorConfiguration>(monitorConfig);
+            uc.RegisterInstance<FSDuennaSoftwareTracker>(ver);
             uc.RegisterType<IMonitor, Monitor>();
             uc.RegisterType<FSDuennaComTracker>();
 
