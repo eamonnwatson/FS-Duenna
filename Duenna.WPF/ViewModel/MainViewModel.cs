@@ -144,6 +144,7 @@ namespace Duenna.WPF.ViewModel
             fSDuennaSoftwareTracker.HasBaton = fSDuennaComTracker.HasBaton;
             fSDuennaSoftwareTracker.TeamName = fSDuennaComTracker.TeamName;
             fSDuennaSoftwareTracker.Username = fSDuennaComTracker.Username;
+            fSDuennaSoftwareTracker.TrackingEnabled = fSDuennaComTracker.TrackingEnabled;
         }
 
 

@@ -33,6 +33,7 @@ namespace Duenna.WPF.Trackers
 
         public string Username { get; set; }
         public string EventName { get; set; }
+        public bool TrackingEnabled { get; set; }
         public string TeamName { get; set; }
         public bool HasBaton { get; set; }
         public string Flight_ID { get; private set; }
@@ -143,6 +144,8 @@ namespace Duenna.WPF.Trackers
                     string.IsNullOrWhiteSpace(EventName))
                     return string.Empty;
 
+                if (!TrackingEnabled)
+                    return string.Empty;
 
                 if (data == null)
                     throw new ArgumentNullException("data");
