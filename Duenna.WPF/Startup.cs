@@ -71,8 +71,8 @@ namespace Duenna.WPF
             uc.RegisterInstance<IVersionChecker>(ver);
             uc.RegisterInstance<MonitorConfiguration>(monitorConfig);
             uc.RegisterInstance<FSDuennaSoftwareTracker>(ver);
+            uc.RegisterInstance<FSDuennaComTracker>(new FSDuennaComTracker());
             uc.RegisterType<IMonitor, Monitor>();
-            uc.RegisterType<FSDuennaComTracker>();
 
             //WPF needed services
             uc.RegisterType<IWindowFactory, WindowFactory>();

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
-  <Product Id="*" Name="Duenna" Language="1033" Version="3.0.19028" Manufacturer="Eamonn Watson" UpgradeCode="fe94b004-a66b-445e-ae9d-274c0cf1d6f6">
+  <Product Id="*" Name="Duenna" Language="1033" Version="3.0.19030" Manufacturer="Eamonn Watson" UpgradeCode="fe94b004-a66b-445e-ae9d-274c0cf1d6f6">
     <Package InstallerVersion="200" Compressed="yes" InstallScope="perMachine" />
 
     <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
