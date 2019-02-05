@@ -9,6 +9,7 @@ namespace EW.Duenna.Interfaces
         void AttachLogger(ILogger logger);
         Task<Image> BuildAsync(Baton batondata);
         Image Build(Baton batondata);
+        void ReInitialize();
     }
 
 }

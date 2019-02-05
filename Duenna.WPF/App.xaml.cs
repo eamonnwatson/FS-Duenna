@@ -2,6 +2,7 @@
 using GalaSoft.MvvmLight.Ioc;
 using GalaSoft.MvvmLight.Threading;
 using System;
+using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Threading;
@@ -42,6 +43,12 @@ namespace Duenna.WPF
         /// <param name="e">Startup Event Arguments</param>
         private void App_Startup(object sender, StartupEventArgs e)
         {
+            var culture = new CultureInfo("en-US");
+            CultureInfo.DefaultThreadCurrentCulture = culture;
+            CultureInfo.DefaultThreadCurrentUICulture = culture;
+            Thread.CurrentThread.CurrentCulture = culture;
+            Thread.CurrentThread.CurrentUICulture = culture;
+
             // Setup the object to prevent more then one instance from being loaded.
             var uniqueName = string.Format("{0}_{1}_{2}", Environment.MachineName, Environment.UserName, Path.GetFileName(Assembly.GetEntryAssembly().GetName().Name));
             instanceMutex = new Mutex(true, uniqueName, out bool createdNew);

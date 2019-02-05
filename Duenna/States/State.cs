@@ -111,8 +111,9 @@ namespace EW.Duenna.States
             try
             {
                 text = configuration.TextBuilder.Build(baton);
-
                 image = await configuration.ImageBuilder.BuildAsync(baton);
+
+                configuration.ImageBuilder.ReInitialize();
             }
             catch (Exception ex)
             {

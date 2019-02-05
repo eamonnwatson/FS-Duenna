@@ -253,5 +253,10 @@ namespace EW.Duenna.Builders
             smallMap = await mapBuilder.GetSmallMapAsync();
         }
 
+        public void ReInitialize()
+        {
+            Initialize();
+            mapBuilder.Reset();
+        }
     }
 }

@@ -146,5 +146,12 @@ namespace EW.Duenna.Map
             }
             sb.Append((char)(rem + 63));
         }
+
+        public void Reset()
+        {
+            startingPosition = new GeoPosition(0, 0);
+            endingPosition = new GeoPosition(0, 0);
+            path = new List<GeoPosition>();
+        }
     }
 }

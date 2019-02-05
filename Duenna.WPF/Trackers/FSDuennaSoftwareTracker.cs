@@ -8,6 +8,7 @@ using RestSharp;
 using RestSharp.Deserializers;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
@@ -58,6 +59,8 @@ namespace Duenna.WPF.Trackers
 
         public async Task SendTrackingPointAsync(FSData data)
         {
+            Thread.CurrentThread.CurrentCulture = new CultureInfo("en-US");
+
             int sync = Interlocked.CompareExchange(ref syncObject, 1, 0);
             if (sync != 0)
                 return;

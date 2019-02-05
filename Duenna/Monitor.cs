@@ -31,6 +31,8 @@ namespace EW.Duenna
         private ILogger logger = NullLogger.Instance;
         private IList<ITracker> trackers = new List<ITracker>();
 
+        private Action trackerDelagate;
+
         public event EventHandler<MonitorEventArgs> DataReceived;
         public event EventHandler<ValidationEventArgs> ValidationReceived;
         public event EventHandler AutoBatonDisarmed;
@@ -76,6 +78,7 @@ namespace EW.Duenna
         public void AddDelegate(Action delegateMethod)
         {
             baton.SetupTracker = delegateMethod;
+            trackerDelagate = delegateMethod;
         }
 
         public void DropBaton()
@@ -105,6 +108,8 @@ namespace EW.Duenna
                 {
                     baton.AddTracker(item);
                 }
+
+                baton.SetupTracker = trackerDelagate;
                 stateConstructor.Baton = baton;
                 state = new PreBatonState(stateConstructor);
             }

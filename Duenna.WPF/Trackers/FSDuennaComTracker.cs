@@ -8,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Imaging;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -59,6 +60,8 @@ namespace Duenna.WPF.Trackers
 
         public async Task SendTrackingPointAsync(FSData data)
         {
+            Thread.CurrentThread.CurrentCulture = new CultureInfo("en-US");
+
             int sync = Interlocked.CompareExchange(ref syncObject, 1, 0);
             if (sync != 0)
                 return;

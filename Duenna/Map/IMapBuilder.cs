@@ -12,5 +12,6 @@ namespace EW.Duenna.Map
         Image GetSmallMap();
         Task<Image> GetLargeMapAsync();
         Task<Image> GetSmallMapAsync();
+        void Reset();
     }
 }
