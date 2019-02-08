@@ -461,8 +461,8 @@ namespace Duenna.WPF.ViewModel
             if (monitorData.State == DuennaState.BATON_RUNNING)
             {
                 Data.TextTrackerMaxValues = $"GS: {monitorData.MaxGroundSpeed.TotalKnots:N0} kts / IAS: {monitorData.MaxIndicatedAirSpeed.TotalKnots:N0} kts / ALT: {monitorData.MaxAltitude.TotalFeet:N0} ft / M{monitorData.MaxMach.TotalMACH:0.00}";
-                Data.TextTrackerOverspeed = $"{monitorData.NumOverspeed:N0} Times: {monitorData.OverSpeed.TotalMinutes:00}:{monitorData.OverSpeed.Seconds:00}";
-                Data.TextTrackerInverted = $"{monitorData.NumInverted:N0} Times: {monitorData.Inverted.TotalMinutes:00}:{monitorData.Inverted.Seconds:00}";
+                Data.TextTrackerOverspeed = $"{monitorData.NumOverspeed:N0} Times: {monitorData.OverSpeed:mm\\:ss}";
+                Data.TextTrackerInverted = $"{monitorData.NumInverted:N0} Times: {monitorData.Inverted:mm\\:ss}";
                 Data.TextTrackerBaton = $"Grabbed: {monitorData.BatonGrabbed:HH:mm:ss} Time: {monitorData.BatonDuration:hh\\:mm\\:ss} Distance: {monitorData.BatonDistance.TotalNauticalMiles:N1} nm";
                 Data.TextTrackerNumBatonErrors = monitorData.NumBatonErrors == 0 ? "NO ERRORS" : $"({monitorData.NumBatonErrors}) ERROR(S)";
                 if (monitorData.NumBatonErrors > 0)
