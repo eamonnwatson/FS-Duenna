@@ -208,6 +208,54 @@ namespace EW.FlightSimulator.Common.Data
             => fsuipc >= new Version(5,100);
     }
 
+    public sealed class Prepar3Dv5 : IFlightSim
+    {
+        public string Name => "Prepar3D v5";
+        public string ShortName => "P3Dv5";
+        public SimConfig SimulatorConfig { get; } = NullConfig.NullInstance;
+        public string FlightSimulatorPath { get; }
+        public string FSEXEVersion { get; }
+        public int OverspeedTimeLimit { get; } = 90;
+        public string FSUIPCVersionNeeded => "6.0";
+
+        internal Prepar3Dv5(string fsLocation)
+        {
+            var cfgPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"Lockheed Martin\Prepar3D v5\Prepar3D.cfg");
+            if (File.Exists(cfgPath))
+                SimulatorConfig = new P3DConfig(cfgPath);
+            else
+                SimulatorConfig.ErrorMessage = cfgPath + " NOT FOUND";
+
+            FlightSimulatorPath = fsLocation;
+            if (File.Exists(Path.Combine(fsLocation, "prepar3d.exe")))
+                FSEXEVersion = FileVersionInfo.GetVersionInfo(Path.Combine(fsLocation, "prepar3d.exe")).ProductVersion;
+        }
+
+        public bool CheckFSUIPCVersion(Version fsuipc)
+            => fsuipc >= new Version(6, 0);
+    }
+
+    public sealed class FlightSim2020 : IFlightSim
+    {
+        public string Name => "Microsoft Flight Simulator";
+        public string ShortName => "FS2020";
+        public SimConfig SimulatorConfig { get; } = NullConfig.NullInstance;
+        public string FlightSimulatorPath { get; }
+        public string FSEXEVersion { get; }
+        public int OverspeedTimeLimit { get; } = 90;
+        public string FSUIPCVersionNeeded => "7.0";
+
+        public FlightSim2020(string fsLocation)
+        {
+            SimulatorConfig = new FS2020Config();
+        }
+        public bool CheckFSUIPCVersion(Version fsuipc)
+        {
+            return fsuipc >= new Version(7, 0);
+        }
+    }
+
+
     public sealed class UnknownFlightSimulator : IFlightSim
     {
         public string Name => "Unknown";

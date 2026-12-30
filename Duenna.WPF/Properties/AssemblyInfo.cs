@@ -10,7 +10,7 @@ using System.Windows;
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyProduct("Flight Simulator Duenna")]
 [assembly: AssemblyCompany("Eamonn Watson")]
-[assembly: AssemblyCopyright("Copyright ©Eamonn Watson 2018")]
+[assembly: AssemblyCopyright("Copyright ©Eamonn Watson 2020")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 
@@ -49,7 +49,7 @@ using System.Windows;
 // You can specify all the values or you can default the Build and Revision Numbers 
 // by using the '*' as shown below:
 // [assembly: AssemblyVersion("1.0.*")]
-[assembly: AssemblyVersion("3.0.2019.0208")]
-[assembly: AssemblyFileVersion("3.0.2019.0208")]
+[assembly: AssemblyVersion("3.0.2020.1102")]
+[assembly: AssemblyFileVersion("3.0.2020.1102")]
 [assembly: Guid("a12035c8-687f-4ca2-b3a3-0ecce3bb2428")]
 

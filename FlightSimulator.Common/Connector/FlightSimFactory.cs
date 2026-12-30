@@ -36,10 +36,17 @@ namespace EW.FlightSimulator.Common.Connector
                     else
                         return UnknownFlightSimulator.Instance;
                 case 12:
-                    if (simSpecificVersion.Between(40, 49))
+                    if (simSpecificVersion.Between(50, 59))
+                        return new Prepar3Dv5(fsLocation);
+                    else if (simSpecificVersion.Between(40, 49))
                         return new Prepar3Dv4(fsLocation);
                     else
                         return UnknownFlightSimulator.Instance;
+                //case 13:
+                //    if (simSpecificVersion.Equals(110))
+                //        return new FlightSim2020(fsLocation);
+                //    else
+                //        return UnknownFlightSimulator.Instance;
                 default:
                     return UnknownFlightSimulator.Instance;
             }

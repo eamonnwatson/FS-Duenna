@@ -34,9 +34,17 @@ namespace Duenna.WPF.ViewModel
         private const string DIALOG_CAPTION = "FS Duenna";
         private const string CLOSE_DIALOG_TEXT = "Closing Application\r\n\r\nAre you sure you wish to terminate the application?";
         private const string CONNECT_ERROR_TEXT = "There was an error connecting to Flight Simulator. Please be sure you are using one of the following:\r\n" +
-            "  Microsoft Flight Simulator 2004\r\n  Microsoft Flight Simulator X\r\n  Microosft Flight Simulator X : Steam Edition\r\n  Lockheed Martin Prepar3D v2\r\n  Lockheed Martin Prepar3D v3\r\n  Lockheed Martin Prepar3D v4\r\n\r\n" +
-            "Also please be sure you are using the correct version of FSUIPC (available at http://www.schiratti.com/dowson.html)\r\n  Version 3.999z is required for FS2004\r\n  Version 4.950 is minimum required for FSX/FSX-SE/P3D V2/V3\r\n" + 
-            "  Version 5.1 is minimum required for P3D V4\r\n\r\n" +
+            "  Microsoft Flight Simulator 2004\r\n" +
+            "  Microsoft Flight Simulator X\r\n" +
+            "  Microosft Flight Simulator X : Steam Edition\r\n" +
+            "  Lockheed Martin Prepar3D v2\r\n" +
+            "  Lockheed Martin Prepar3D v3\r\n" +
+            "  Lockheed Martin Prepar3D v4\r\n" +
+            "  Lockheed Martin Prepar3D v5\r\n\r\n" +
+            "Also please be sure you are using the correct version of FSUIPC (available at http://www.schiratti.com/dowson.html)\r\n  Version 3.999z is required for FS2004\r\n" +
+            "  Version 4.950 is minimum required for FSX/FSX-SE/P3D V2/V3\r\n" + 
+            "  Version 5.1 is minimum required for P3D V4\r\n" +
+            "  Version 6.0 is minimum required for P3D V5\r\n\r\n" +
             "Error Message : {0}";
         private const string DATETIME_SYNC_ERROR = "There was an error syncing the date/time.\r\n\r\nError : {0}";
         private const string FUEL_TOPUP_ERROR = "There was an error topping up the fuel.\r\n\r\nError : {0}";
@@ -187,7 +195,7 @@ namespace Duenna.WPF.ViewModel
         private void Monitor_DataReceived(object sender, MonitorEventArgs e)
         {
             monitorData = e.Data;
-
+            Debug.Print(DateTime.UtcNow + " Data Received");
             UpdateFlightData();
             UpdateNavButtons();
             UpdateMainButtons();

@@ -12,12 +12,12 @@ namespace EW.FlightSimulator.Common.Configuration
         internal INIParser parser;
         private const int INTERVAL = 300;
 
-        public bool FileExists { get; private set; }
+        public bool FileExists { get; internal set; }
         public bool IsError { get; protected set; }
         public bool IsValid { get; protected set; }
         public DateTime LastUpdated { get; private set; }
         public string ErrorMessage { get; internal set; }
-        public ConfigMessage Message { get; private set; }
+        public ConfigMessage Message { get; internal set; }
         public FileInfo ConfigFile { get; private set; }
 
         public SimConfig(string location)
@@ -137,6 +137,16 @@ namespace EW.FlightSimulator.Common.Configuration
     {
         public P3DConfig(string location) : base(location)
         {
+        }
+    }
+
+    public class FS2020Config : SimConfig
+    {
+        public FS2020Config()
+        {
+            Message = new ConfigMessage();
+            FileExists = true;
+            IsValid = true;
         }
     }
 
